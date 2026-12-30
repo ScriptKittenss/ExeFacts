@@ -157,9 +157,11 @@ export async function lookInside(b, exe, known, help, depth, path, to = exe, gro
     for (const f of box.files) {
       const size = f.missing || f.bytes.length;
       all += size;
-      if (f.missing || f.locked || help.late) { dark += size; continue; }
+      const skip = f.missing || f.locked || help.late, named = f.name || !skip && (box.by === 'UPX' ? 'the unpacked code' : ownName(f)) || `${box.by === 'program' ? 'program' : 'packed part'} ${++n}`;
+      const name = [path, named].filter(Boolean).join(' › ');
+      to.files?.push({ name, bytes: f.bytes, closed: f.password ? 'password' : skip ? 'locked' : '' }); // only archives keep this list
+      if (skip) { dark += size; continue; }
       help.use(size);
-      const name = [path, f.name || (box.by === 'UPX' ? 'the unpacked code' : ownName(f) || `${box.by === 'program' ? 'program' : 'packed part'} ${++n}`)].filter(Boolean).join(' › ');
       dark += await sortOut({ ...f, name }, box, to, into, help, depth + 1);
       await help.breathe();
     }

@@ -228,7 +228,7 @@ export function disorder(bytes, at, look) {
 }
 
 // Cuts the file into up to 120 pieces, start to end, for the picture on the page.
-function drawMap(bytes, ranges) {
+export function drawMap(bytes, ranges) {
   const pieces = Math.max(1, Math.min(120, Math.floor(bytes.length / 2048))), step = bytes.length / pieces;
   return Array.from({ length: pieces }, (_, i) => {
     const look = Math.min(4096, Math.floor(step)), from = Math.floor(i * step), level = disorder(bytes, from, look), middle = from + step / 2;

@@ -13,11 +13,32 @@ const HARMLESS = [
 ];
 const ZIPS = [ // file types that are a ZIP inside
   ['office', 'an Office document', 'This page can’t check documents. If it asks you to turn on macros, don’t.'],
+  ['macroOffice', 'an Office document that can hold macros', 'This page can’t check documents. If it asks you to turn on macros, don’t.'],
   ['java', 'a Java program (.jar)', 'It can do as much as an .exe, but this page can’t read Java yet. Look it up on VirusTotal before you open it.'],
   ['android', 'an Android app', 'It does not run on Windows, and this page can’t check it.'],
   ['windowsPackage', 'a Windows app package', 'This page can’t open it yet. Look it up on VirusTotal before you install it.'],
 ];
 const isScript = name => isType(name, 'shellScript', 'windowsScript', 'appCode');
+
+const startsWith = (bytes, mark) => [...mark].every((c, i) => bytes[i] === c.charCodeAt(0));
+
+/** Archives that the page can open: gives the kind, or '' for everything else. A document or an app that is a ZIP underneath is not one. */
+export function archiveKind(bytes, name) {
+  const has = mark => startsWith(bytes, mark);
+  if (has('PK\x03\x04') || has('PK\x05\x06')) return ZIPS.some(([type]) => isType(name, type)) ? '' : 'ZIP';
+  return has('7z\xbc\xaf\x27\x1c') ? '7-Zip' : has('MSCF') ? 'CAB' : has('\xd0\xcf\x11\xe0') && isType(name, 'windowsInstaller') ? 'MSI' : '';
+}
+
+const CLOSED = { // files in an archive that can start something and that this page can't read
+  java: 'A Java program. It can do as much as an .exe.', windowsPackage: 'A Windows app package.', disc: 'A disc image. It can hold programs.',
+  macroOffice: 'A document that can hold macros. If it asks you to turn them on, don’t.', oldOffice: 'A document that can hold macros. If it asks you to turn them on, don’t.',
+};
+
+/** Why a file from an archive can't be checked here, or ''. */
+export function closedKind(bytes, name) {
+  if (startsWith(bytes, 'Rar!')) return 'A RAR archive. It can hold programs.';
+  return CLOSED[Object.keys(CLOSED).find(type => isType(name, type))] || '';
+}
 
 /** Returns { is, next, script, hides }. script holds the text of a script or the command of a shortcut, which the command checker can read.
  * hides is only there for a shortcut with a command. */
@@ -35,6 +56,7 @@ export function whatIsIt(bytes, name) {
     return zip ? says(zip[1], zip[2]) : says('a ZIP archive', TAKE_OUT);
   }
   const packed = PACKED_KINDS.find(([mark]) => has(mark));
+  if (has('Rar!')) return says('a RAR archive', `This page can’t open RAR yet. ${TAKE_OUT}`);
   if (packed) return says(packed[1], TAKE_OUT);
   if (has('\xd0\xcf\x11\xe0')) return isType(name, 'oldOffice') ? says(ZIPS[0][1], ZIPS[0][2])
     : says('a Windows installer package (.msi)', 'This page can’t open it yet. Look it up on VirusTotal before you install it.');

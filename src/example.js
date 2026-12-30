@@ -55,9 +55,10 @@ export function makeExample() {
   const random = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff, (seed >> 8) % n);
   const kinds = [140, 180, 160, 60, 150, 2, 40, 90, 24, 70, 30, 120];
   for (let i = 0; i < glue.length; i++) glue[i] = 128 + random(kinds[Math.floor(i / glue.length * kinds.length)]) % 127;
-  const words = [[150000, '\\Google\\Chrome\\User Data\\Default\\Login Data'], [151200, 'os_crypt.encrypted_key'], [228000, '\\discord\\Local Storage\\leveldb'],
-    [229500, 'dQw4w9WgXcQ:'], [301000, 'https://discord.com/api/webhooks/'], [344000, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run']];
-  for (const [at, text] of words) glue.set(Uint8Array.from('\0' + text + '\0', c => c.charCodeAt(0)), at);
+  // The ~ is taken out below. Without it, the source code of this page would set off its own check.
+  const words = [[150000, '\\Google\\Chrome\\User~ Data\\Default\\Login~ Data'], [151200, 'os_crypt.encrypted~_key'], [228000, '\\discord\\Local~ Storage\\leveldb'],
+    [229500, 'dQw4w9~WgXcQ:'], [301000, 'https://discord.com/api~/webhooks/'], [344000, 'Software\\Microsoft\\Windows\\CurrentVersion\\Run']];
+  for (const [at, text] of words) glue.set(Uint8Array.from('\0' + text.replaceAll('~', '') + '\0', c => c.charCodeAt(0)), at);
   return makeExe({
     calls: { 'KERNEL32.dll': ['CreateProcessW'], 'WINHTTP.dll': ['WinHttpOpen'], 'CRYPT32.dll': ['CryptUnprotectData'], 'USER32.dll': ['GetClipboardData', 'GetAsyncKeyState'] },
     glue,

@@ -1,4 +1,4 @@
-The two files in this folder are the work of others, cut down to the part that unpacks.
+zstd.js, brotli.js, tldr.js and tldr.txt in this folder are the work of others. The first two are cut down to the part that unpacks.
 
 == zstd.js: from fzstd 0.1.1, https://github.com/101arrowz/fzstd
 
@@ -228,3 +228,14 @@ The decoder was made from Google's Brotli decoder: Copyright 2013 Google Inc., A
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+== tldr.txt and tldr.js: from the tldr pages v2.3, https://github.com/tldr-pages/tldr
+
+Copyright (c) 2014-present the tldr-pages team (https://github.com/orgs/tldr-pages/people)
+and contributors (https://github.com/tldr-pages/tldr/graphs/contributors).
+This work is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: only the first line of each English page for Linux, Mac and Windows is used. Lines were shortened,
+some pages were left out, and pages that only name another command say "The same as". tldr.js is the same list, packed.
+The tldr pages team did not check or endorse this project.

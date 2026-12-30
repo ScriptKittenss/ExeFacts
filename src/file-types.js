@@ -5,9 +5,9 @@ export const FILE_TYPES = {
   oddProgram: ['scr', 'com', 'pif'], // programs too, but few people know that
   programPart: ['dll', 'sys', 'ocx', 'pyd'],
 
-  shellScript: ['bat', 'cmd', 'ps1', 'psm1', 'sh', 'command'], // lines of commands
+  shellScript: ['bat', 'cmd', 'ps1', 'sh', 'command'], // lines of commands
   windowsScript: ['vbs', 'vbe', 'jse', 'wsf', 'hta', 'reg'], // a double click runs them, or puts them in the registry
-  appCode: ['js', 'py', 'pyw', 'ahk', 'lua'], // scripts too, but normal apps hold hundreds of them
+  appCode: ['js', 'py', 'pyw', 'ahk', 'lua', 'psm1'], // scripts too, but normal apps hold hundreds of them
   packedCode: ['pyc'], // app code that is no longer text, so nobody can paste it
 
   shortcut: ['lnk'],
@@ -16,13 +16,15 @@ export const FILE_TYPES = {
   picture: ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
   media: ['mp4', 'mp3'],
   document: ['pdf', 'txt'],
-  office: ['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm'],
-  oldOffice: ['doc', 'xls', 'ppt', 'dot', 'xlt'],
+  office: ['docx', 'xlsx', 'pptx'],
+  macroOffice: ['docm', 'xlsm', 'pptm'], // these can hold macros
+  oldOffice: ['doc', 'xls', 'ppt', 'dot', 'xlt'], // so can these
   webPage: ['htm', 'html'],
   archive: ['zip', 'rar'], // no 7z: names like PortableGit.7z.exe are normal
 
   java: ['jar'],
   android: ['apk', 'xapk', 'apks'],
+  windowsInstaller: ['msi', 'msp'],
   windowsPackage: ['msix', 'msixbundle', 'appx', 'appxbundle'],
   mac: ['dmg', 'pkg'],
   disc: ['iso', 'img'],

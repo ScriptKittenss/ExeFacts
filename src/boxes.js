@@ -67,16 +67,18 @@ export async function openXz(b, at, help) {
   return files.length ? { by: 'XZ', end: from + foot + 2, files } : null;
 }
 
+const zipName = (b, at, size, flags) => new TextDecoder(flags & 0x800 ? 'utf-8' : 'latin1').decode(b.subarray(at, at + size));
+
 // ---- ZIP. It reads the entries one after another, so it also works when the list at the end is missing.
 export async function openZip(b, at, help) {
   const v = view(b), files = [], start = at;
   let locked = 0;
   while (at + 30 < b.length && v.getUint32(at, true) === 0x04034b50) {
-    const flags = v.getUint16(at + 6, true), how = v.getUint16(at + 8, true), name = latin1(b.subarray(at + 30, at + 30 + v.getUint16(at + 26, true)));
+    const flags = v.getUint16(at + 6, true), how = v.getUint16(at + 8, true), nameSize = v.getUint16(at + 26, true), name = zipName(b, at + 30, nameSize, flags);
     const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
     let packed = v.getUint32(at + 18, true), size = v.getUint32(at + 22, true), got = null;
-    if (packed === 0xffffffff) { packed = v.getUint32(at + 30 + name.length + 12, true); size = v.getUint32(at + 30 + name.length + 4, true); }
-    if (name.length > 1000 || how > 99) break;
+    if (packed === 0xffffffff) { packed = v.getUint32(at + 30 + nameSize + 12, true); size = v.getUint32(at + 30 + nameSize + 4, true); }
+    if (nameSize > 1000 || how > 99) break;
     const late = flags & 8 && !packed; // the sizes come after the data
     if (late && how !== 8) { const next = indexOf(b.subarray(from), 'PK\x07\x08'); if (next < 0) break; packed = next; size = -1; }
     if (from + packed > b.length) break;
@@ -87,14 +89,20 @@ export async function openZip(b, at, help) {
     else if (how === 14) got = await help.unpack(sink => lzmaAlone(b, from + 4, from + packed, sink, size));
     else if (how === 93) got = await help.unpack(sink => unZstd(b.subarray(from, from + packed), sink));
     else if (how === 95) got = (await openXz(b, from, help))?.files[0] || null;
-    if (got?.bytes.length) files.push({ name, bytes: got.bytes });
-    else if (!got) files.push({ name, bytes: b.subarray(from, from + packed), locked: true });
+    if (got?.bytes.length) files.push({ name, place: at - start, bytes: got.bytes });
+    else if (!got && packed) files.push({ name, place: at - start, bytes: b.subarray(from, from + packed), locked: true, password: !!(flags & 1) });
     if (late && how === 8) { if (!got || got.part) { at = Math.max(from, got?.end || 0); break; } at = got.end; } else at = from + packed;
     if (flags & 8) { if (v.getUint32(at, true) === 0x08074b50) at += 4; at += 12; if (v.getUint16(at, true) !== 0x4b50 && v.getUint16(at + 8, true) === 0x4b50) at += 8; }
     if (help.over) break;
   }
   // The list of files at the end belongs to the box too
-  while (at + 46 < b.length && v.getUint32(at, true) === 0x02014b50) at += 46 + v.getUint16(at + 28, true) + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  const byPlace = new Map(files.map(f => [f.place, f]));
+  while (at + 46 < b.length && v.getUint32(at, true) === 0x02014b50) {
+    // Windows goes by the name in this list, so a different one in front of the file is only decoration
+    const size = v.getUint16(at + 28, true), file = byPlace.get(v.getUint32(at + 42, true));
+    if (file && size) file.name = zipName(b, at + 46, size, v.getUint16(at + 8, true));
+    at += 46 + size + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
   return files.some(f => f.name) ? { by: 'ZIP', end: Math.max(at, start + 4), files, locked: locked > 0 } : null;
 }
 
@@ -148,12 +156,13 @@ export async function openSeven(b, at, help) {
   const files = [], names = list.names.filter((_, i) => !list.empty[i]);
   let n = 0;
   for (const f of list.folders) {
-    const got = help.over ? null : await folder(f);
+    const secret = f.coders.some(c => c.id === '6f10701'), got = help.over || secret ? null : await folder(f);
+    locked ||= secret;
     let from = 0;
     for (const size of f.parts) {
       const name = names[n++] || '';
       if (got && from + size <= got.bytes.length) files.push({ name, bytes: got.bytes.subarray(from, from + size) });
-      else files.push({ name, bytes: new Uint8Array(0), missing: size });
+      else files.push({ name, bytes: new Uint8Array(0), missing: size, password: secret });
       from += size;
     }
   }

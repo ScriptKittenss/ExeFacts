@@ -1,6 +1,8 @@
 // Holds the rules against what reader.js found, and picks the big answer.
-import { BUILT_IN, readCommand } from './command.js';
+import { BAD_SCRIPT, checkFiles, fileAnswer, readArchive, riskyParts, shownName, textOf } from './archive.js';
+import { readCommand } from './command.js';
 import { cutEnding, isType } from './file-types.js';
+import { archiveKind } from './kinds.js';
 import { Help } from './open.js';
 import { latin1, readExe } from './reader.js';
 import { judgeShortcut, readShortcut } from './shortcut.js';
@@ -10,26 +12,36 @@ const CHUNK = 8 << 20, OVERLAP = 512;
 /** Returns { answer, blind, partly, found: [{ rule, seen: [{ text, at, inside }] }], exe }.
  * commandRules are for the scripts and shortcuts that are packed inside. answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
 export async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, commandRules = []) {
-  const help = new Help({ pause: () => tick(null, start - help.files), ...limits }), start = help.files, exe = await readExe(bytes, help);
+  const help = new Help({ pause: () => tick(null, start - help.files), ...limits }), start = help.files, kind = archiveKind(bytes, fileName);
+  const exe = kind ? await readArchive(bytes, kind, help) : await readExe(bytes, help);
   // Signs must come together in one program, or in files that were packed next to each other
-  const units = [exe, ...exe.programs.map(p => p.exe), ...exe.groups].filter(u => u.layers.length);
+  const parts = [exe, ...exe.programs.map(p => p.exe), ...exe.groups].filter(u => u.layers.length), code = parts.filter(u => u.code), warnings = rules.filter(r => r.level !== 'info');
+  const units = parts.filter(u => !u.code);
+  for (let i = 0; i < code.length; i += 64) units.push({ code: true, many: code.slice(i, i + 64), layers: code.slice(i, i + 64).flatMap(u => u.layers) });
   const total = units.reduce((n, u) => n + u.layers.reduce((n, l) => n + l.bytes.length, 0), 0);
   let done = 0, rest = Date.now();
   const step = async n => { done += n; if (Date.now() - rest > 30) { await tick(done / total); rest = Date.now(); } };
   const all = new Map(), stop = Math.max(help.until, Date.now()) + 60000; // rule -> what was seen
   for (const unit of units) {
     if (Date.now() > stop) { exe.full = true; break; }
-    for (const { rule: whole, seen, expected } of await hold(unit, rules, step)) {
+    for (const { rule: whole, seen, expected } of unit.code ? await holdMany(unit.many, warnings, step) : await hold(unit, rules, step)) {
       const rule = expected ? mild(whole, expected) : whole, before = all.get(rule);
       if (before) before.push(...seen.filter(s => !before.some(t => t.text === s.text && t.inside === s.inside))); else all.set(rule, seen);
     }
   }
   // Where it is expected, the sign is only an ability. One place where it is not makes it a warning again.
   const found = [...all].filter(([rule]) => !rule.expected?.big || !all.has(rule.expected.big)).map(([rule, seen]) => ({ rule, seen }));
-  const scripts = commandRules.length ? await badScripts(units, commandRules, () => step(0)) : [];
+  const files = kind ? await checkFiles(exe, commandRules, () => step(0)) : null;
+  if (files) {
+    exe.full ||= files.full;
+    for (const f of [...found]) if (f.rule.level === 'careful') { f.seen = f.seen.filter(s => !files.quiet.has(s.inside)); if (!f.seen.length) found.splice(found.indexOf(f), 1); }
+    for (const f of files.found) { const same = found.find(x => x.rule === f.rule); if (same) same.seen.push(...f.seen); else found.push(f); }
+    for (const { name } of exe.files) { const trick = nameTrick(shownName(name), true); if (trick) found.push({ rule: trick, seen: [{ text: showMarks(shownName(name)), at: -1, inside: name }] }); }
+  }
+  const scripts = commandRules.length ? await badScripts(units, commandRules, () => step(0), new Set(exe.files?.map(f => f.name))) : [];
   if (scripts.length) found.push({ rule: BAD_SCRIPT, seen: scripts });
   const trick = nameTrick(fileName);
-  if (trick) found.unshift({ rule: trick, seen: [{ text: fileName.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '[hidden mark]'), at: -1, inside: '' }] });
+  if (trick) found.unshift({ rule: trick, seen: [{ text: showMarks(fileName), at: -1, inside: '' }] });
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
   if (bytes.length > 100e6 && exe.map.filter(p => p.level < 0.01).length > exe.map.length * 0.6)
     found.push({ rule: FILLER, seen: [{ text: 'Long runs of empty bytes', at: Math.floor(exe.map.findLastIndex(p => p.level < 0.01) / exe.map.length * bytes.length), inside: '' }] });
@@ -37,25 +49,27 @@ export async function scan(bytes, fileName, rules, tick = async () => {}, limits
   found.sort((a, b) => order[a.rule.level] - order[b.rule.level]);
   const has = level => found.some(f => f.rule.level === level);
   // Programs inside it that can't be read count too, even when they are small
-  const shut = exe.programs.filter(p => p.exe.blind && p.exe.blind.why !== 'limit').map(p => ({ name: p.name, ...p.exe.blind }));
+  const shut = [...exe.programs.filter(p => p.exe.blind && p.exe.blind.why !== 'limit').map(p => ({ name: p.name, ...p.exe.blind })), ...files?.shut || []];
   const partly = exe.full || exe.unread > 1 / 3 || shut.length > 0;
+  // In an archive, each file that can start something has its own answer, the worst one first
+  const worst = ['stop', 'careful', 'blind', 'none'];
+  const names = new Set(exe.files?.map(f => f.name)), marked = found.filter(f => f.rule.level !== 'info').flatMap(f => f.seen.map(s => s.inside)).filter(inside => names.has(inside));
+  exe.items = [...new Set([...files?.items || [], ...marked])].map(name => ({ name, answer: fileAnswer(name, found, shut) })).sort((a, b) => worst.indexOf(a.answer) - worst.indexOf(b.answer) || isType(b.name, 'program') - isType(a.name, 'program'));
+  if (kind && !exe.items.length && !exe.blind && !partly && !files.quiet.size && !found.some(f => f.rule.level !== 'info')) return { answer: 'empty', blind: null, partly, shut, found, exe };
   return { answer: has('stop') ? 'stop' : exe.blind ? 'blind' : has('careful') ? 'careful' : partly ? 'partly' : 'none', blind: exe.blind, partly, shut, found, exe };
 }
 
-// Scripts and shortcuts inside it go through the command checker. Only a strong sign there counts, and not the tricks
-// of BUILT_IN: in a long script they are often only a signature or a list of letters.
-async function badScripts(units, rules, step) {
+// Scripts and shortcuts that are packed inside a program go through the command checker too.
+async function badScripts(units, rules, step, done) {
   const seen = [], stop = Date.now() + 5000;
   for (const l of units.flatMap(u => u.layers)) {
-    if (!isType(l.name, 'shellScript', 'windowsScript', 'shortcut') || l.bytes.length > 60000 || seen.length > 7 || Date.now() > stop) continue;
+    if (!isType(l.name, 'shellScript', 'windowsScript', 'shortcut') || l.bytes.length > 60000 || seen.length > 7 || Date.now() > stop || done.has(l.name)) continue;
     await step();
     try {
-      const link = isType(l.name, 'shortcut') && readShortcut(l.bytes), wide = l.bytes[0] === 0xff && l.bytes[1] === 0xfe;
-      const text = link ? link.script : new TextDecoder(wide ? 'utf-16le' : 'utf-8').decode(l.bytes);
+      const link = isType(l.name, 'shortcut') && readShortcut(l.bytes), text = link ? link.script : textOf(l.bytes);
       if (!text.trim()) continue;
-      let r = await readCommand(text, rules);
-      if (link) r = judgeShortcut(r, link.hides);
-      for (const f of r.found) if (f.rule.level === 'stop' && !BUILT_IN[f.rule.id]) seen.push({ text: f.rule.title, at: -1, inside: l.name });
+      const r = await readCommand(text, rules);
+      seen.push(...riskyParts(link ? judgeShortcut(r, link.hides) : r, l.name).flatMap(f => f.seen));
     } catch { /* not a script that it can read */ }
   }
   return seen;
@@ -66,6 +80,14 @@ const milds = new Map();
 function mild(rule, expected) {
   if (!milds.has(expected)) milds.set(expected, { ...rule, level: 'info', expected: { big: rule, what: expected.what } });
   return milds.get(expected);
+}
+
+// The same for many small files that must not add up. First all of them together: if that finds nothing, none of them has it.
+async function holdMany(units, rules, step) {
+  const found = await hold({ layers: units.flatMap(u => u.layers) }, rules, units.length > 1 ? async () => {} : step);
+  if (units.length === 1 || !found.length) { if (units.length > 1) await step(units.reduce((n, u) => n + u.layers[0].bytes.length, 0)); return found; }
+  const half = units.length >> 1;
+  return [...await holdMany(units.slice(0, half), rules, step), ...await holdMany(units.slice(half), rules, step)];
 }
 
 // Holds the rules against one program, or against one group of files
@@ -170,17 +192,14 @@ function around(text, i, size) {
 }
 
 // "photo.jpg.exe" and names written backwards are old tricks to look like another kind of file.
-function nameTrick(name) {
+const showMarks = name => name.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '[hidden mark]').replace(/\s{8,}/g, ' [long gap] ');
+function nameTrick(name, packed = false) {
   if (/[\u202a-\u202e\u2066-\u2069]/.test(name)) return { ...NAME_TRICK, level: 'stop' };
-  return isType(name, 'program', 'oddProgram') && isType(cutEnding(name), 'picture', 'media', 'document', 'office', 'oldOffice', 'archive') ? NAME_TRICK : null;
+  return isType(name, 'program', 'oddProgram', ...packed ? ['shortcut', 'shellScript', 'windowsScript'] : []) && isType(cutEnding(name), 'picture', 'media', 'document', 'office', 'oldOffice', 'archive') ? NAME_TRICK : null;
 }
 const NAME_TRICK = {
   id: 'fake-file-name', level: 'stop', title: 'Its name pretends to be another kind of file',
   why: 'It wants you to think it is a picture or a document, but it is a program.', normal: 'Almost no normal program does this.',
-};
-const BAD_SCRIPT = {
-  id: 'bad-script', level: 'careful', title: 'Has a script inside that does something risky',
-  why: 'One of the script files packed inside it would get “Don’t run” in the command checker.', normal: 'Some tools for experts have scripts like this. A game or a mod should not.',
 };
 const FILLER = {
   id: 'empty-filler', level: 'careful', title: 'Made much bigger with empty data',

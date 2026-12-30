@@ -2,6 +2,7 @@
 // Nothing here ever runs the command.
 import { commandName, lastPart } from './file-types.js';
 import { OPTIONS, PHRASES, PROGRAMS, STARTERS } from './programs.js';
+import { systemOf, whatFor } from './tldr.js';
 
 export const KNOWN = new Map(Object.entries(PROGRAMS).flatMap(([names, says]) => names.split(' ').map(n => [n, says])));
 const SHELLS = /^(powershell|pwsh|cmd|bash|sh|zsh|dash|sudo|doas|start|conhost|env|nohup|time|xargs|su|gsudo|iex|invoke-expression|eval|exec|foreach-object|%|command)$/;
@@ -9,7 +10,8 @@ const UNSEEN = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\u{e0000}
 const LOOKALIKES = Object.fromEntries([...'аacсeеoоpрxхyуiіjјsѕhһdԁlӏAАBВCСEЕHНKКMМOОPРTТXХoοvνOΟAΑ'].join('').match(/[a-zA-Z][^a-zA-Z]|[^a-zA-Z][a-zA-Z]/g).map(p => /[a-zA-Z]/.test(p[0]) ? [p[1], p[0]] : [p[0], p[1]]));
 const SHORT = /^(bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly|rb\.gy|goo\.gl|shorturl\.at|tiny\.cc|ow\.ly|t\.ly|s\.id|v\.gd)$/;
 
-/** Returns { answer, layers: [{ text, how, parts }], found, blind, strange, unknown, hosts }.
+/** Returns { answer, layers: [{ text, how, parts }], found, blind, strange, described, unknown, hosts }.
+ * strange: no part is known here. described: but tldr says what each program is for.
  * answer: stop, blind, careful or none. */
 export async function readCommand(typed, rules) {
   const layers = [], found = new Map(), queue = [{ text: typed.trim(), how: '', depth: 0 }];
@@ -49,10 +51,10 @@ export async function readCommand(typed, rules) {
   const list = [...found.values()].sort((a, b) => order[a.rule.level] - order[b.rule.level]);
   const has = level => list.some(f => f.rule.level === level);
   const hosts = [...new Set(layers.flatMap(l => urls(straighten(l.text).flat)).map(hostOf).filter(Boolean))];
-  const unknown = [...new Set(layers.flatMap(l => l.parts).filter(p => p.unknown && !p.file).map(p => p.unknown))];
+  const unknown = [...new Set(layers.flatMap(l => l.parts).filter(p => p.unknown && !p.file && !p.tldr).map(p => p.unknown))];
   // With no part it knows, "no warning signs" would mean nothing.
   const strange = layers[0].parts.every(p => p.unknown) && !has('careful');
-  return { answer: has('stop') ? 'stop' : blind || strange ? 'blind' : has('careful') ? 'careful' : 'none', layers, found: list, blind, strange, unknown, hosts };
+  return { answer: has('stop') ? 'stop' : blind || strange ? 'blind' : has('careful') ? 'careful' : 'none', layers, found: list, blind, strange, described: strange && layers[0].parts.every(p => p.tldr), unknown, hosts };
 }
 
 // Takes out the tricks that make a command hard to read, so that the rules see the plain words.
@@ -213,7 +215,7 @@ async function unpack(raw) {
 }
 
 // ---- explaining it
-export function explain(flat, depth = 0) {
+export function explain(flat, depth = 0, system = systemOf(flat)) {
   const parts = [];
   for (const text of split(flat)) {
     const part = { text, says: '', depth };
@@ -230,9 +232,11 @@ export function explain(flat, depth = 0) {
     if (!part.says) {
       part.unknown = shorten(name || words);
       part.file = /[\\/.]/.test(words.split(/\s/)[0]);
-      part.says = part.file ? 'Runs a file. What the file does can’t be seen from here.' : 'Runs a program that this page doesn’t know.';
+      const first = words.match(/^\S+/)?.[0] || '';
+      part.tldr = whatFor(first, words.slice(first.length), system);
+      part.says = part.tldr || (part.file ? 'Runs a file. What the file does can’t be seen from here.' : 'Runs a program that this page doesn’t know.');
     }
-    if (depth < 3) for (const inner of insides(words, name)) if (inner.trim() && inner.trim() !== text) parts.push(...explain(inner, depth + 1));
+    if (depth < 3) for (const inner of insides(words, name)) if (inner.trim() && inner.trim() !== text) parts.push(...explain(inner, depth + 1, system));
   }
   return parts;
 }

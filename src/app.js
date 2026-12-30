@@ -2,8 +2,9 @@ import { checkRule } from './check-rule.js';
 import { BUILT_IN, readCommand, showHidden } from './command.js';
 import { makeExample, SAMPLE_COMMAND } from './example.js';
 import { examine } from './work.js';
+import { shownName } from './archive.js';
 import { judgeShortcut } from './shortcut.js';
-import { ANSWERS, BLIND, COMMAND_ANSWERS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS } from './words.js';
+import { ANSWERS, ARCHIVE_ANSWERS, ARCHIVES, BLIND, COMMAND_ANSWERS, FILE_LEVELS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS } from './words.js';
 import { COMMAND_RULES, RULES } from './rules-list.js';
 
 const $ = id => document.getElementById(id);
@@ -30,7 +31,11 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 // ---- the report
 function report(r, name, hash, sample) {
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
-  const answer = ANSWERS[r.answer], strong = signs.filter(f => f.rule.level === 'stop').length;
+  const { archive, items } = r.exe, worst = items[0] && signs.some(f => f.seen.some(s => s.inside)) ? items[0].name : name;
+  const fill = text => text.replace('{what}', ARCHIVES[archive]).replace('{file}', () => shownName(worst));
+  // The number of strong signs of the worst file only, because the answer names that file
+  const strong = signs.filter(f => f.rule.level === 'stop' && (!archive || worst === name || f.seen.some(s => s.inside === worst || s.inside.startsWith(worst + ' › ')))).length;
+  const words = (archive ? ARCHIVE_ANSWERS : ANSWERS)[r.answer], answer = { title: fill(words.title), say: fill(words.say(strong)) };
   const say = b => BLIND[b.why].replace('{by}', b.by), blind = r.blind && say(r.blind);
   const fact = (name, ...value) => el('div', el('dt', name), el('dd', value));
   $('report').replaceChildren(
@@ -39,16 +44,16 @@ function report(r, name, hash, sample) {
       el('h1', { tabindex: '-1' }, answer.title),
       r.answer === 'blind' && el('p', blind),
       r.answer === 'partly' && el('p', notRead(r)),
-      el('p', answer.say(strong)),
+      el('p', answer.say),
       el('p.file', name),
     ]),
     el('div.wide.columns', el('div.side', el('h2.facts', 'File Facts'), el('dl',
-        fact('Size', size(r.exe.size)), fact('Type', `${r.exe.library && r.exe.made === 'normal' ? 'Windows library (.dll)' : MADE[r.exe.made]}, ${r.exe.arch}`),
-        r.exe.opened.length > 0 && fact('Opened inside', insideWords(r)),
-        fact('Signature', r.exe.signed ? 'Has one, not verified here' : 'None'),
+        fact('Size', size(r.exe.size)), fact('Type', archive ? `${ARCHIVES[archive][0].toUpperCase()}${ARCHIVES[archive].slice(1)}, ${count(r.exe.files, 'file')}` : `${r.exe.library && r.exe.made === 'normal' ? 'Windows library (.dll)' : MADE[r.exe.made]}, ${r.exe.arch}`),
+        !archive && r.exe.opened.length > 0 && fact('Opened inside', insideWords(r)),
+        !archive && fact('Signature', r.exe.signed ? 'Has one, not verified here' : 'None'),
         fact('Fingerprint (SHA-256)', hash ? el('code', hash) : sample ? 'None, this is a sample' : 'This browser can’t make one here'),
       )),
-      el('div.main-part', ...mapView(r, signs),
+      el('div.main-part', items.length > 0 && itemsView(items), ...archive && r.exe.unread < 0.03 ? [] : mapView(r, signs),
       (r.answer === 'stop' || r.answer === 'careful') && (blind || r.partly) && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind || notRead(r)),
       r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), s.why === 'hidden' ? 'Most of it is packed or encrypted data.' : say(s)))),
         r.shut.length > 8 && el('p.note', `And ${r.shut.length - 8} more.`)),
@@ -62,13 +67,21 @@ function report(r, name, hash, sample) {
   );
 }
 
-const percent = share => `${Math.min(99, Math.max(1, Math.round(share * 100)))}%`;
+// The files of an archive that can start something, the worst one first
+function itemsView(items) {
+  const row = i => el(`li.${i.answer}`, el('span.title', i.name), el('span.level', FILE_LEVELS[i.answer]));
+  return el('section.items', el('h2', 'What can run in it'), el('ul', items.slice(0, 12).map(row)),
+    items.length > 12 && el('details.programs', el('summary', el('span.title', `${items.length - 12} more`)), el('ul', items.slice(12, 300).map(row))),
+    items.length > 300 && el('p.note', `And ${(items.length - 300).toLocaleString('en')} more.`));
+}
+
+const percent = share => share >= 1 ? '100%' : `${Math.min(99, Math.max(1, Math.round(share * 100)))}%`;
 const count = (n, what) => `${n.toLocaleString('en')} ${what}${n === 1 ? '' : 's'}`;
 
 function notRead(r) {
   if (r.exe.full) return 'It holds more than this page can open here, so only a part was read.';
   if (r.exe.unread > 1 / 3) return `About ${percent(r.exe.unread)} of it is packed or locked in a way that can’t be opened here.`;
-  return `${count(r.shut.length, 'program')} inside it can’t be read.`;
+  return `${count(r.shut.length, r.exe.archive ? 'file' : 'program')} inside it can’t be read.`;
 }
 
 // "NSIS and 7-Zip: 12 programs and 430 other files"
@@ -101,7 +114,7 @@ function sign({ rule, seen }, number, where, source = 'Found in the file') {
 // ---- the report on a command
 function commandReport(r, sample, file) {
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
-  const answer = (file ? SHORTCUT_ANSWERS : COMMAND_ANSWERS)[r.answer === 'blind' && !r.blind ? 'strange' : r.answer];
+  const answer = (file ? SHORTCUT_ANSWERS : COMMAND_ANSWERS)[r.answer !== 'blind' || r.blind ? r.answer : r.described ? 'described' : 'strange'];
   const where = s => s.layer < 0 ? 'The shortcut' : s.layer ? `Hidden part ${s.layer}` : 'Main command';
   const list = (f, i) => sign(f, i, where, 'Found in the command');
   const ran = r.found.some(f => f.rule.id === 'download-and-run' || f.rule.id === 'hidden-window' || f.rule.id === 'runs-a-web-page');
@@ -120,8 +133,9 @@ function commandReport(r, sample, file) {
         r.layers.map((l, i) => [
           i > 0 && el('h3.hidden-part', `Hidden part ${i}`), i > 0 && el('p.note', `${l.how}. This is what was inside.`),
           (l.parts.length > 1 || showHidden(l.text) !== l.parts[0]?.text) && el('pre.command', { tabindex: '0', 'aria-label': i ? `Hidden part ${i}` : 'The command' }, showHidden(l.text)),
-          el('ol.parts', l.parts.map(p => { const li = el('li', el('code', p.text.length > 160 ? p.text.slice(0, 157) + '...' : p.text), el('p', p.says)); li.style.setProperty('--depth', p.depth); return li; })),
+          el('ol.parts', l.parts.map(p => { const li = el('li', el('code', p.text.length > 160 ? p.text.slice(0, 157) + '...' : p.text), el('p', p.says, p.tldr && el('span.from', 'tldr'))); li.style.setProperty('--depth', p.depth); return li; })),
         ]).flat(),
+        r.layers.some(l => l.parts.some(p => p.tldr)) && el('p.note', 'Lines marked tldr come from the ', el('a', { href: 'https://github.com/tldr-pages/tldr', target: '_blank', rel: 'noreferrer noopener' }, 'tldr pages'), ', written by many people (CC BY 4.0, shortened). They say what a program with that name is for, not what this command does, and they don’t change the answer above.'),
         ran && el('p', el('strong', 'It brings in more code. '), 'What that code does can’t be checked here, because this page does not open web addresses.'),
         r.unknown.length > 0 && el('p', el('strong', 'Not known here: '), r.unknown.slice(0, 6).join(', ') + '. This page can’t say what that does.'),
       ),
@@ -175,14 +189,15 @@ function mapView(r, signs) {
     return pin;
   }));
   row.style.setProperty('--rows', rows.length);
-  const share = f => map.filter(f).length / map.length, opened = share(p => p.kind === 'opened'), media = share(p => p.kind === 'media'), packed = share(p => p.packed && !p.kind);
+  const share = f => map.filter(f).length / map.length, opened = share(p => p.kind === 'opened'), media = share(p => p.kind === 'media');
+  const packed = r.exe.unread > 1 / 3 ? r.exe.unread : share(p => p.packed && !p.kind); // the same number as in the answer on top
   const key = (kind, share, what) => share > 0 && el('li', el(`i.${kind}`), `${percent(share)} ${what}`);
   return [el('section.map', el('h2', 'Inside the file'), row, bars,
     el('div.scale', el('span', 'Start'), el('span', size(all))),
     opened + media + packed > 0 && el('ul.key', key('opened', opened, 'was packed, and was opened and read'), key('packed', packed, 'is packed or locked, and can’t be read here'), key('media', media, 'is pictures, sound or fonts')),
     el('p.note', 'Each bar is a piece of the file. Taller bars hold denser data.', opened + media + packed === 0 && ' No packed pieces were seen.',
       pins.length > 0 && ' The numbers show where the warning signs are.'),
-    r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
+    !r.exe.archive && r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
       el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
 }
 

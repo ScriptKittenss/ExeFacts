@@ -146,6 +146,7 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 .parts { list-style: none; margin: 8px 0 20px; padding: 0; }
 .parts li { padding: 12px 0 12px calc(var(--depth) * 24px); border-bottom: 1px solid var(--line); }
 .parts li code { font-weight: 700; }
+.parts .from { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; color: var(--soft); }
 .parts li p { margin: 2px 0 0; }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: 0 clamp(32px, 5vw, 72px); padding-top: 44px; }
 .columns:not(:has(> .side, > .second)) { grid-template-columns: minmax(0, 1fr); }
@@ -169,7 +170,7 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 .verdict.stop { background: var(--stop); color: #fff; }
 .verdict.careful { background: var(--careful); color: #1c1500; }
 .verdict.blind, .verdict.partly { background: #343a46; color: #fff; }
-.verdict.none { background: light-dark(#e4e8f0, #232832); }
+.verdict.none, .verdict.empty { background: light-dark(#e4e8f0, #232832); }
 .tally { width: 268px; border-top: 8px solid; }
 .tally div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid; padding: 7px 0; font-size: 17px; }
 .tally b { font-size: 26px; font-weight: 900; line-height: 1.1; order: 1; }
@@ -187,6 +188,13 @@ dd code { font-weight: 400; }
 .key i { display: inline-block; width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
 .programs { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); margin-top: 14px; }
 .programs ul { margin: 0 0 18px; padding: 0 0 0 20px; max-height: 320px; overflow: auto; font-size: 16px; overflow-wrap: anywhere; }
+.items ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.items li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 20px; border-top: 1px solid var(--line); padding: 11px 0; }
+.items .title { font-size: 17px; font-weight: 600; min-width: 0; }
+.items .none .level, .items .blind .level { color: var(--soft); font-weight: 400; }
+.items .programs { margin-top: 0; border-top: 0; }
+.items .programs ul { padding: 0 8px 0 0; }
+.items + .map { margin-top: 44px; }
 .shut { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .shut li { border-top: 1px solid var(--line); padding: 12px 0; }
 .scale { display: flex; justify-content: space-between; font-size: 14px; color: var(--soft); margin: 4px 0 8px; }

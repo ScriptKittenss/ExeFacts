@@ -14,6 +14,6 @@ export async function examine({ file, bytes, name, rules, commandRules, limits, 
   }
   const hash = sample || !globalThis.crypto?.subtle ? '' : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   // Only what the report shows goes back, not the bytes
-  const { size, opened, full, unread, map, made, library, arch, signed, programs } = r.exe;
-  return { hash, r: { ...r, exe: { size, opened, full, unread, map, made, library, arch, signed, programs: programs.map(p => ({ name: p.name, blind: p.exe.blind })) } } };
+  const { size, opened, full, unread, map, made, library, arch, signed, programs, archive, items, files } = r.exe;
+  return { hash, r: { ...r, exe: { size, opened, full, unread, map, made, library, arch, signed, archive, items, files: files?.length, programs: programs.map(p => ({ name: p.name, blind: p.exe.blind })) } } };
 }

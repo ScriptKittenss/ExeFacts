@@ -34,17 +34,21 @@ An `.exe` holds code, text, and a list of the Windows functions that the program
 
 Most downloads are packed, so it also looks inside: UPX, ZIP, 7-Zip and CAB, installers made with NSIS, Inno Setup, WiX or MSI, single-file .NET programs, Python programs made with PyInstaller, and apps made with Tauri. Every program it finds in there gets the same check, and the report says in which file a sign was found. What it can't open, it says so: RAR, files with a password, and protectors like VMProtect and Themida.
 
+**ZIP files:** drop a `.zip` as it is, and every program, script and shortcut in it gets its own answer, with the worst one on top. It works for `.7z`, `.cab` and `.msi` files too. If a file in it needs a password or can't be read, the report says so.
+
 It reads `.dll` files too. A big installer can take a minute. The page shows how far it is, stays usable, and has a Cancel button.
 
 **Shortcuts:** a `.lnk` file can start a hidden command, and fake invoices and games use that. Drop one, and you see the whole command, checked like any other, and the tricks that hide it.
 
-If you drop something else, like a ZIP or an `.msi`, it tells you what that is and what to do next. The text of a script, like a `.bat` or a `.ps1`, can go straight to the command checker.
+If you drop something else, like a RAR or a disc image, it tells you what that is and what to do next. The text of a script, like a `.bat` or a `.ps1`, can go straight to the command checker.
 
 ## Commands
 
 Many websites now trick people with "paste this command to prove that you are human", and the command installs malware. Paste it into ExeFacts instead of your terminal.
 
 It cuts the command into steps and says what each step does. It opens parts that are written in Base64, hex or backwards, and finds words that are cut up or spelled with lookalike letters. It knows PowerShell, the Windows command prompt, and the shells on Mac and Linux.
+
+It has its own words for about 370 commands, including the ones that scams like. For thousands of others it shows one line from the [tldr pages](https://github.com/tldr-pages/tldr), marked with their name. Those lines only explain. They never change the answer.
 
 ## Add a warning sign
 
@@ -68,6 +72,8 @@ Each sign is one small rule file, and you don't need to know how to code. Read [
 
 **Installers:** 26 big downloads were opened too, like the setup files of Git, OBS Studio, ShareX, Audacity, Notepad++, Mod Organizer, Vortex and Playnite. None got "don't run this file". 5 got "be careful", and each one has what the report says: Mod Organizer, Vortex, Sandboxie and Audacity hold a program that can change other running programs, and yt-dlp can read browser cookies.
 
+**ZIP files:** 23 downloads that come as a ZIP or 7z, like the portable versions of OBS Studio, Notepad++, Git, PowerShell and FFmpeg. 17 had no warning signs, 4 got "be careful", 2 had a file that can't be read, and none got "don't run".
+
 Many normal apps have a browser engine, Node.js or FFmpeg inside, and those can do unusual things by design. The report lists that as a common ability and says where it comes from. If any other part of the same file can do it too, it is a warning again.
 
 It has not been tried on real malware yet.
@@ -85,10 +91,12 @@ You need [Node.js](https://nodejs.org) 20 or newer. There is nothing else to ins
 ```
 node build.mjs    checks every rule and writes index.html
 node --test       runs the tests
+node tools/tldr.mjs   makes the list of explanations again, from a fixed tldr release
 ```
 
 - `src/reader.js` reads the `.exe`, `src/open.js` finds what is packed inside, `src/boxes.js` and `src/unpack.js` open it, and `src/scan.js` holds the rules against it
 - `src/command.js` reads a command, and `src/programs.js` says what well-known programs do
+- `src/archive.js` gives each file in a ZIP its own answer
 - `src/kinds.js` says what a file is when it is not an `.exe`, and `src/shortcut.js` reads shortcuts
 - `src/work.js` runs the slow part in a worker, so that the page does not freeze
 - `src/app.js`, `src/words.js`, `src/page.html` and `src/style.css` are the page
@@ -99,4 +107,4 @@ The tests use pretend programs that only hold words (some of them packed with th
 
 ## Licence
 
-MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). Zstandard and Brotli are unpacked with code from [fzstd](https://github.com/101arrowz/fzstd) and [brotli.js](https://github.com/devongovett/brotli.js), see [vendor/LICENSES.txt](vendor/LICENSES.txt). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt).
+MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). The one-line explanations of commands come from the [tldr pages](https://github.com/tldr-pages/tldr) by the tldr-pages contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened. Zstandard and Brotli are unpacked with code from [fzstd](https://github.com/101arrowz/fzstd) and [brotli.js](https://github.com/devongovett/brotli.js), see [vendor/LICENSES.txt](vendor/LICENSES.txt). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt).

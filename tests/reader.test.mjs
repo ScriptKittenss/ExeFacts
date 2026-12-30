@@ -83,7 +83,6 @@ test('names that pretend are caught', async () => {
 
 test('files that are not an .exe are refused, never guessed', async () => {
   const why = async bytes => { try { await scan(bytes, 'a.exe', rules); } catch (e) { return e.why; } };
-  assert.equal(await why(Buffer.from('PK\x03\x04 zip')), 'zip');
   assert.equal(await why(Buffer.from('hello')), 'type');
   assert.equal(await why(new Uint8Array()), 'empty');
   assert.equal(await why(Buffer.from('MZ')), 'broken');

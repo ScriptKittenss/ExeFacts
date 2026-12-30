@@ -2,13 +2,15 @@
 
 Know what it does before you run it.
 
+**[Open ExeFacts](https://scriptkittenss.github.io/ExeFacts/)**
+
 Check an `.exe` you downloaded, or a command that a website told you to paste. You get a plain report on what it can do to your PC, with the evidence.
 
 ![A sample report that says: don't run this file](docs/report.png)
 
 - **Private:** nothing leaves your PC. The page is blocked from connecting to the internet.
-- **Nothing to install:** double click `index.html`.
-- **Honest:** it never says that something is safe. When it can't see inside, it says that.
+- **Nothing to install:** open the site, or download this project and double click `index.html`. It works offline too.
+- **Honest:** it never says that something is safe. It can miss things, and it does not replace your antivirus.
 
 ## Files
 

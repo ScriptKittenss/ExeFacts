@@ -1,0 +1,50 @@
+name: Wrong answer on a command
+description: The page got a pasted command wrong.
+title: "Wrong answer on a command: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everyone can see this page. Take out passwords, tokens and names first.
+        If the command is a scam, change its web address to `example.com`, so that nobody runs it by mistake.
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you see it?
+      description: Like "the install guide of Node.js" or "a page that said I must prove that I am human".
+    validations:
+      required: true
+  - type: dropdown
+    id: said
+    attributes:
+      label: What did the page say?
+      options:
+        - Don't run this command
+        - Be careful with this command
+        - Can't judge this command, or it is not known here
+        - Can't read all of this command
+        - No warning signs found
+        - Something else, or an error
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What should it say, and why?
+    validations:
+      required: true
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Before you send it
+      options:
+        - label: There is no password, token or other private thing in the command
+          required: true

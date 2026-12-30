@@ -136,11 +136,11 @@ export function showHidden(text) { return text.replace(UNSEEN, '[hidden]').repla
 
 const shorten = t => (t = t.replace(/\s+/g, ' ').trim()).length > 120 ? t.slice(0, 117) + '...' : t;
 
-// A clue is plain text. Three dots mean "anything in between".
+// A clue is plain text. Three dots mean "anything in between", and two dots mean the same but only inside one command.
 const cache = new Map();
 function pattern(clue) {
   if (!cache.has(clue)) {
-    const body = clue.replace(/^ +| +$/g, '').split(/ *\.\.\. */).map((p, i) => (i && p[0] === '/' ? '(?<=[\\s"\'])' : '') + p.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/ /g, '\\s*')).join('[\\s\\S]{0,400}?');
+    const near = clue.includes(' .. '), body = clue.replace(/^ +| +$/g, '').split(near ? / \.\. / : / *\.\.\. */).map((p, i) => (i && (near || p[0] === '/') ? '(?<=[\\s"\'])' : '') + p.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/ /g, '\\s*')).join(near ? '(?:\\.exe)?["\']?[ \\t][^;|&\\n]{0,400}?' : '[\\s\\S]{0,400}?');
     // A clue that starts or ends with a letter must be a whole word, so that "| sh" does not match "| sha256sum".
     // A clue that ends with a space must end there, so that "rm -rf ~ " does not match "rm -rf ~/old".
     cache.set(clue, new RegExp((/^\w/.test(clue) ? '(?<!\\w|\\w-)' : '') + body + (/\w$/.test(clue) ? '(?!\\w)' : / $/.test(clue) ? '(?=[\\s;&|"\')]|$)' : ''), 'i'));

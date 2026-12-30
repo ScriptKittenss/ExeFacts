@@ -61,7 +61,7 @@ It works the same way, with three differences:
 
 - **for:** always `command`.
 - **example:** a made-up command that sets the rule off. The tests run it through the checker, and nobody runs it for real. If it needs a web address, use `example.com`.
-- **find:** only has `text`. Three dots mean "anything in between". A clue must be a whole word, so `| sh` does not match `| sha256sum`. A space at the end means that the word must end there.
+- **find:** only has `text`. Three dots mean "anything in between". Two dots mean the same, but inside one command only, so `nc .. -e` does not match `nc; echo -e`. A clue must be a whole word, so `| sh` does not match `| sha256sum`. A space at the end means that the word must end there.
 
 You don't need to think about coded or cut-up words. The checker opens those first, and your rule sees the plain command.
 

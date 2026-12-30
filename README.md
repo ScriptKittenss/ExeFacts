@@ -52,6 +52,10 @@ It cuts the command into steps and says what each step does. It opens parts that
 
 It has its own words for about 370 commands, including the ones that scams like. For thousands of others it shows one line from the [tldr pages](https://github.com/tldr-pages/tldr), marked with their name. Those lines only explain. They never change the answer.
 
+## Help
+
+[CONTRIBUTING.md](CONTRIBUTING.md) shows three ways to help. The fastest one takes 2 minutes: tell us about a wrong answer.
+
 ## Add a warning sign
 
 Each sign is one small rule file, and you don't need to know how to code. Read [RULES.md](RULES.md).

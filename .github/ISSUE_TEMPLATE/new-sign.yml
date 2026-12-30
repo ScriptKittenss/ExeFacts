@@ -1,0 +1,44 @@
+name: Idea for a warning sign
+description: You know something that bad programs or commands do, and the page misses it.
+title: "New warning sign: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You don't need to write the rule yourself. If you want to, [RULES.md](https://github.com/ScriptKittenss/ExeFacts/blob/main/RULES.md) shows how.
+        **Please don't attach malware.** Words, links to articles and SHA-256 codes are enough.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Is it for files or for commands?
+      options:
+        - Files
+        - Commands
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it do to people?
+      placeholder: It takes the file that keeps you signed in to Minecraft.
+    validations:
+      required: true
+  - type: textarea
+    id: clues
+    attributes:
+      label: Which words give it away?
+      description: Names of files, folders, settings or commands. Rare words are best.
+    validations:
+      required: true
+  - type: textarea
+    id: normal
+    attributes:
+      label: Which normal programs have these words too?
+      description: '"I don''t know" is fine.'
+  - type: input
+    id: source
+    attributes:
+      label: Where did you read about it?
+      description: A link to an article, if you have one.

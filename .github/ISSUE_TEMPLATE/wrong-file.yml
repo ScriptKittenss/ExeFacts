@@ -1,0 +1,57 @@
+name: Wrong answer on a file
+description: The page shouted at a normal program, or missed a bad one.
+title: "Wrong answer: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't attach the file**, not even in a ZIP. Everyone can see this page, so leave out private things too.
+  - type: input
+    id: file
+    attributes:
+      label: Name of the file
+      placeholder: CoolGameSetup.exe
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you get it?
+      description: The name of the website is enough. Don't link to a file that may be bad.
+    validations:
+      required: true
+  - type: dropdown
+    id: said
+    attributes:
+      label: What did the page say?
+      options:
+        - Don't run this file
+        - Be careful with this file
+        - Can't see inside this file
+        - Part of this file can't be read
+        - No warning signs found
+        - Something else, or an error
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What should it say, and why?
+      description: Copy the warning signs that are wrong, with the words under "Found in the file".
+    validations:
+      required: true
+  - type: input
+    id: sha
+    attributes:
+      label: SHA-256
+      description: The long code under "Fingerprint" in the report. It helps us find the same file, and nobody can open your file with it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Before you send it
+      options:
+        - label: I did not attach the file or write anything private
+          required: true

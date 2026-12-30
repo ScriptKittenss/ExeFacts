@@ -28,8 +28,13 @@ const size = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.
 const hex = n => '0x' + n.toString(16).toUpperCase();
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
+// "Report a wrong result" opens the form for what is on the page. Only the kind goes in the address, nothing about the file
+const FORMS = 'https://github.com/ScriptKittenss/ExeFacts/issues/new';
+const wrongForm = kind => { $('wrong').href = kind ? `${FORMS}?template=wrong-${kind}.yml` : `${FORMS}/choose`; };
+
 // ---- the report
 function report(r, name, hash, sample) {
+  wrongForm('file');
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
   const { archive, items } = r.exe, worst = items[0] && signs.some(f => f.seen.some(s => s.inside)) ? items[0].name : name;
   const fill = text => text.replace('{what}', ARCHIVES[archive]).replace('{file}', () => shownName(worst));
@@ -113,6 +118,7 @@ function sign({ rule, seen }, number, where, source = 'Found in the file') {
 
 // ---- the report on a command
 function commandReport(r, sample, file) {
+  wrongForm(file ? 'file' : 'command');
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
   const answer = (file ? SHORTCUT_ANSWERS : COMMAND_ANSWERS)[r.answer !== 'blind' || r.blind ? r.answer : r.described ? 'described' : 'strange'];
   const where = s => s.layer < 0 ? 'The shortcut' : s.layer ? `Hidden part ${s.layer}` : 'Main command';
@@ -211,6 +217,7 @@ function open(number) {
 // ---- reading a file
 function show(view) {
   document.body.dataset.view = view;
+  if (view !== 'report') wrongForm('');
   scrollTo({ top: 0, behavior: 'instant' });
 }
 

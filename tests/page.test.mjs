@@ -21,3 +21,11 @@ test('the joined page has no script error and stays locked', () => {
 test('index.html is up to date', () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('../build.mjs', import.meta.url)), '--check'], { stdio: 'pipe' });
 });
+
+test('"Report a wrong result" opens a form that is really there', () => {
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  for (const kind of ['file', 'command']) {
+    assert.match(app, new RegExp(`wrongForm\\(.*'${kind}'`));
+    assert.match(readFileSync(new URL(`../.github/ISSUE_TEMPLATE/wrong-${kind}.yml`, import.meta.url), 'utf8'), /^name: Wrong answer on a /);
+  }
+});

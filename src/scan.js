@@ -45,6 +45,8 @@ export async function scan(bytes, fileName, rules, tick = async () => {}, limits
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
   if (bytes.length > 100e6 && exe.map.filter(p => p.level < 0.01).length > exe.map.length * 0.6)
     found.push({ rule: FILLER, seen: [{ text: 'Long runs of empty bytes', at: Math.floor(exe.map.findLastIndex(p => p.level < 0.01) / exe.map.length * bytes.length), inside: '' }] });
+  // Some rules have a weaker twin, for files that only know a setting. It is left out when the strong one was found.
+  for (const f of [...found]) if (f.rule.unless && found.some(x => x.rule.id === f.rule.unless)) found.splice(found.indexOf(f), 1);
   const order = { stop: 0, careful: 1, info: 2 };
   found.sort((a, b) => order[a.rule.level] - order[b.rule.level]);
   const has = level => found.some(f => f.rule.level === level);

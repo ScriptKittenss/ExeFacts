@@ -33,6 +33,46 @@ for (const rule of rules) {
   });
 }
 
+test('a weaker twin points to a real rule, and is only shown when the strong one is not there', async () => {
+  const twins = rules.filter(r => r.unless);
+  assert.ok(twins.length >= 2);
+  for (const twin of twins) {
+    const strong = rules.find(r => r.id === twin.unless);
+    assert.equal(strong?.level, 'stop', twin.id);
+    const weak = await scan(pretend(twin.find), 'a.exe', rules), full = await scan(pretend(strong.find), 'a.exe', rules);
+    assert.deepEqual([weak.answer, ids(weak).includes(twin.id)], ['careful', true]);
+    assert.deepEqual([full.answer, ids(full).includes(twin.id), ids(full).includes(strong.id)], ['stop', false, true]);
+  }
+});
+
+// The words that real files of Windows 10 and Windows Server 2022 have. They look at these settings or open these tools, and that is their job.
+test('the words in Windows system files are never a strong sign', async () => {
+  const files = {
+    'shell32.dll': ['ComputerDefaults.exe', 'eventvwr.exe', 'sdclt.exe', 'DelegateExecute', 'shell\\open\\command'],
+    'mmc.exe': ['mscfile\\shell\\open\\command', 'mmc.exe'],
+    'explorer.exe': ['DisableTaskMgr', 'Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System'],
+    'regedit.exe': ['DisableRegistryTools', 'Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'REG_DWORD'],
+    'wscapi.dll': ['SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-time Protection', 'DisableRealtimeMonitoring', 'DisableAntiSpyware'],
+  };
+  for (const [name, text] of Object.entries(files)) assert.notEqual((await scan(makeExe({ text }), name, rules)).answer, 'stop', name);
+});
+
+test('the real tricks are still a strong sign', async () => {
+  const tricks = [
+    { text: ['Software\\Classes\\ms-settings\\shell\\open\\command', 'DelegateExecute', 'C:\\Windows\\System32\\fodhelper.exe'] },
+    { text: ['Software\\Classes\\ms-settings', 'ComputerDefaults.exe'] },
+    { text: ['Software\\Classes\\mscfile\\shell\\open\\command', 'eventvwr.exe'] },
+    { text: ['Software\\Classes\\Folder\\shell\\open\\command', 'DelegateExecute', 'sdclt.exe'] },
+    { text: ['Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'DisableTaskMgr', 'DisableRegistryTools'] },
+    { text: ['reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /v DisableTaskMgr /t REG_DWORD /d 1 /f'] },
+    { text: ['powershell Set-MpPreference -DisableRealtimeMonitoring $true'] },
+    { text: ['reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender" /v DisableAntiSpyware /d 1'] },
+  ];
+  for (const t of tricks) assert.equal((await scan(makeExe(t), 'a.exe', rules)).answer, 'stop', t.text[0]);
+  const net = { calls: { 'KERNEL32.dll': ['CreateSubKey'] } };
+  assert.equal((await scan(makeExe({ ...net, text: ['SOFTWARE\\Policies\\Microsoft\\Windows Defender', 'DisableAntiSpyware'] }), 'a.exe', rules)).answer, 'stop');
+});
+
 test('broken rules are refused with a clear reason', () => {
   const good = () => structuredClone({ ...rules.find(r => r.level === 'stop'), id: undefined });
   const why = change => { const r = good(); delete r.id; change(r); return checkRule('my-rule', r).join(' '); };

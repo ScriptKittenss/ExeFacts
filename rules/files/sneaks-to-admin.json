@@ -5,10 +5,10 @@
   "normal": "Normal programs just ask you.",
   "find": [
     {
-      "text": ["fodhelper.exe", "ComputerDefaults.exe", "eventvwr.exe", "sdclt.exe"]
+      "text": ["fodhelper.exe", "ComputerDefaults.exe", "eventvwr.exe", "sdclt.exe", "wsreset.exe", "slui.exe", "CompMgmtLauncher.exe"]
     },
     {
-      "text": ["ms-settings\\shell\\open\\command", "ms-settings\\\\shell\\\\open", "mscfile\\shell\\open\\command", "DelegateExecute"]
+      "text": ["ms-settings\\shell\\open\\command", "ms-settings\\\\shell\\\\open", "Classes\\ms-settings", "Classes\\\\ms-settings", "mscfile\\shell\\open\\command", "mscfile\\\\shell\\\\open", "Classes\\Folder\\shell\\open\\command", "Classes\\exefile\\shell\\open\\command", "exefile\\shell\\runas\\command", "App Paths\\control.exe", "AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2"]
     }
   ]
 }

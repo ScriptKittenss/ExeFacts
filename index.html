@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cY2ranzRivoDqo5rIaRb98LpZqjqm6FWpjrJ2PUkPMo='; style-src 'sha256-0tDwvvTZ2fFllgWGqy6qeYuN+4PvKzFpbdP46SarXQc='; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KGva75MhS/lfT4s+nrv9wOM8zyKb2xZ+xGdKKrcEJks='; style-src 'sha256-0tDwvvTZ2fFllgWGqy6qeYuN+4PvKzFpbdP46SarXQc='; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
@@ -5988,6 +5988,8 @@ async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, 
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
   if (bytes.length > 100e6 && exe.map.filter(p => p.level < 0.01).length > exe.map.length * 0.6)
     found.push({ rule: FILLER, seen: [{ text: 'Long runs of empty bytes', at: Math.floor(exe.map.findLastIndex(p => p.level < 0.01) / exe.map.length * bytes.length), inside: '' }] });
+  // Some rules have a weaker twin, for files that only know a setting. It is left out when the strong one was found.
+  for (const f of [...found]) if (f.rule.unless && found.some(x => x.rule.id === f.rule.unless)) found.splice(found.indexOf(f), 1);
   const order = { stop: 0, careful: 1, info: 2 };
   found.sort((a, b) => order[a.rule.level] - order[b.rule.level]);
   const has = level => found.some(f => f.rule.level === level);
@@ -6572,7 +6574,7 @@ function checkRule(id, rule) {
   const isText = x => typeof x === 'string' && x.trim().length > 0;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad.push(`The file name "${id}" can only use small letters, numbers and dashes.`);
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return [...bad, 'The file must start with { and end with }.'];
-  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : ['expected'])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
+  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : ['expected', 'unless'])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
   if (!RULE_LEVELS.includes(rule.level)) bad.push(`"level" must be one of: ${RULE_LEVELS.join(', ')}.`);
   for (const part of ['title', 'why', 'normal']) {
     const t = rule[part];
@@ -6606,6 +6608,7 @@ function checkRule(id, rule) {
     if (need > 1 && !command) for (const a of clues) for (const b of clues)
       if (a !== b && b.toLowerCase().includes(a.toLowerCase())) say(`"${b}" already has "${a}" inside it, so one word would count twice. Remove one.`);
   });
+  if (rule.unless !== undefined && !command && !(isText(rule.unless) && rule.unless !== id && rule.level === 'careful')) bad.push('"unless" must be the file name of another rule, and only a "careful" rule can have it.');
   if (rule.expected !== undefined && !command) {
     if (rule.level !== 'careful') bad.push('Only a "careful" rule can have "expected".');
     if (!Array.isArray(rule.expected) || !rule.expected.every(e => e && isText(e.what) && e.what.length <= 120 && Array.isArray(e.text) && e.text.length && e.text.every(t => isText(t) && t.length >= 6)))
@@ -7066,6 +7069,16 @@ const RULES = [
      "DisableBehaviorMonitoring",
      "DisableIOAVProtection"
     ]
+   },
+   {
+    "text": [
+     "Add-MpPreference",
+     "Set-MpPreference",
+     "reg add"
+    ],
+    "calls": [
+     "CreateSubKey"
+    ]
    }
   ]
  },
@@ -7100,6 +7113,17 @@ const RULES = [
     "text": [
      "Policies\\System",
      "Policies\\\\System"
+    ]
+   },
+   {
+    "need": 2,
+    "text": [
+     "DisableTaskMgr",
+     "DisableRegistryTools",
+     "reg add"
+    ],
+    "calls": [
+     "CreateSubKey"
     ]
    }
   ]
@@ -7509,6 +7533,52 @@ const RULES = [
   ]
  },
  {
+  "id": "knows-antivirus-settings",
+  "level": "careful",
+  "title": "Knows the settings that turn off your antivirus",
+  "why": "It has the names of the settings that switch off Windows Defender.",
+  "normal": "Windows itself and some security tools only look at these settings. A game or a mod should not need them.",
+  "unless": "antivirus-off",
+  "find": [
+   {
+    "text": [
+     "Policies\\Microsoft\\Windows Defender",
+     "Real-Time Protection"
+    ]
+   },
+   {
+    "text": [
+     "DisableRealtimeMonitoring",
+     "DisableAntiSpyware",
+     "DisableBehaviorMonitoring",
+     "DisableIOAVProtection"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "knows-task-manager-block",
+  "level": "careful",
+  "title": "Knows the setting that blocks Task Manager",
+  "why": "It has the name of the Windows setting that can stop you from opening Task Manager or the registry editor.",
+  "normal": "Windows itself, like Task Manager, only looks at this setting. A game or a mod should not need it.",
+  "unless": "blocks-task-manager",
+  "find": [
+   {
+    "text": [
+     "DisableTaskMgr",
+     "DisableRegistryTools"
+    ]
+   },
+   {
+    "text": [
+     "Policies\\System",
+     "Policies\\\\System"
+    ]
+   }
+  ]
+ },
+ {
   "id": "logs-your-typing",
   "level": "careful",
   "title": "May write down what you type",
@@ -7634,15 +7704,25 @@ const RULES = [
      "fodhelper.exe",
      "ComputerDefaults.exe",
      "eventvwr.exe",
-     "sdclt.exe"
+     "sdclt.exe",
+     "wsreset.exe",
+     "slui.exe",
+     "CompMgmtLauncher.exe"
     ]
    },
    {
     "text": [
      "ms-settings\\shell\\open\\command",
      "ms-settings\\\\shell\\\\open",
+     "Classes\\ms-settings",
+     "Classes\\\\ms-settings",
      "mscfile\\shell\\open\\command",
-     "DelegateExecute"
+     "mscfile\\\\shell\\\\open",
+     "Classes\\Folder\\shell\\open\\command",
+     "Classes\\exefile\\shell\\open\\command",
+     "exefile\\shell\\runas\\command",
+     "App Paths\\control.exe",
+     "AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2"
     ]
    }
   ]

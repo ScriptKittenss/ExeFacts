@@ -1,0 +1,15 @@
+{
+  "level": "careful",
+  "title": "Knows the settings that turn off your antivirus",
+  "why": "It has the names of the settings that switch off Windows Defender.",
+  "normal": "Windows itself and some security tools only look at these settings. A game or a mod should not need them.",
+  "unless": "antivirus-off",
+  "find": [
+    {
+      "text": ["Policies\\Microsoft\\Windows Defender", "Real-Time Protection"]
+    },
+    {
+      "text": ["DisableRealtimeMonitoring", "DisableAntiSpyware", "DisableBehaviorMonitoring", "DisableIOAVProtection"]
+    }
+  ]
+}

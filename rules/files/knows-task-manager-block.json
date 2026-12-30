@@ -1,0 +1,15 @@
+{
+  "level": "careful",
+  "title": "Knows the setting that blocks Task Manager",
+  "why": "It has the name of the Windows setting that can stop you from opening Task Manager or the registry editor.",
+  "normal": "Windows itself, like Task Manager, only looks at this setting. A game or a mod should not need it.",
+  "unless": "blocks-task-manager",
+  "find": [
+    {
+      "text": ["DisableTaskMgr", "DisableRegistryTools"]
+    },
+    {
+      "text": ["Policies\\System", "Policies\\\\System"]
+    }
+  ]
+}

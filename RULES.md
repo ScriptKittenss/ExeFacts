@@ -39,6 +39,8 @@ One warning sign is one small file. You can make one in Notepad. Rules for progr
 ]
 ```
 
+- **unless:** you can leave it out. It is for a `careful` rule that is the weaker twin of a `stop` rule, like `"unless": "antivirus-off"`. The twin is not shown when the strong one was found.
+
 ## A rule for commands
 
 ```json
@@ -68,5 +70,6 @@ You don't need to think about coded or cut-up words. The checker opens those fir
 - Use words that are rare. `password` is in half of all programs. `Google\\Chrome\\User Data` is not.
 - A `stop` rule for programs needs at least 2 clues, because it scares people.
 - A rule that shouts at normal programs is worse than no rule.
+- Windows itself knows many of these words too, because it has to look at its own settings. The name of a setting alone is not enough for `stop`. Ask for something that shows that the program uses it, like a whole command or the full registry path of a trick.
 - Write rules from what you read or saw yourself. Don't copy them from another project unless its licence allows it.
 - Never send malware here, not even in a ZIP.

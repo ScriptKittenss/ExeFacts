@@ -65,6 +65,8 @@ Each sign is one small rule file, and you don't need to know how to code. Read [
 - 4 got "can't see inside" or "part of this file can't be read"
 - 0 got "don't run this file"
 
+It was also run on 14,979 system files of Windows 10, Windows Server 2022 and Windows Server 2025, from Microsoft's own images. Only one name got "don't run": `browserexport.exe`, which really reads the passwords that Chrome saved, to import them. Windows tools like `Taskmgr.exe` and `regedit.exe` get "be careful", because they know the settings that malware changes.
+
 **Commands:** checked on the same day with 8,216 blocks of commands and code from the guides of about 3,900 npm and Python packages:
 
 - 7,857 had no warning signs

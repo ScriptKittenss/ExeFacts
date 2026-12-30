@@ -9,6 +9,10 @@
     },
     {
       "text": ["-ExclusionPath", "-ExclusionProcess", "-ExclusionExtension", "DisableRealtimeMonitoring", "DisableAntiSpyware", "DisableBehaviorMonitoring", "DisableIOAVProtection"]
+    },
+    {
+      "text": ["Add-MpPreference", "Set-MpPreference", "reg add"],
+      "calls": ["CreateSubKey"]
     }
   ]
 }

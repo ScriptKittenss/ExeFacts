@@ -6,7 +6,7 @@ export function checkRule(id, rule) {
   const isText = x => typeof x === 'string' && x.trim().length > 0;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad.push(`The file name "${id}" can only use small letters, numbers and dashes.`);
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return [...bad, 'The file must start with { and end with }.'];
-  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : ['expected'])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
+  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : ['expected', 'unless'])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
   if (!RULE_LEVELS.includes(rule.level)) bad.push(`"level" must be one of: ${RULE_LEVELS.join(', ')}.`);
   for (const part of ['title', 'why', 'normal']) {
     const t = rule[part];
@@ -40,6 +40,7 @@ export function checkRule(id, rule) {
     if (need > 1 && !command) for (const a of clues) for (const b of clues)
       if (a !== b && b.toLowerCase().includes(a.toLowerCase())) say(`"${b}" already has "${a}" inside it, so one word would count twice. Remove one.`);
   });
+  if (rule.unless !== undefined && !command && !(isText(rule.unless) && rule.unless !== id && rule.level === 'careful')) bad.push('"unless" must be the file name of another rule, and only a "careful" rule can have it.');
   if (rule.expected !== undefined && !command) {
     if (rule.level !== 'careful') bad.push('Only a "careful" rule can have "expected".');
     if (!Array.isArray(rule.expected) || !rule.expected.every(e => e && isText(e.what) && e.what.length <= 120 && Array.isArray(e.text) && e.text.length && e.text.every(t => isText(t) && t.length >= 6)))

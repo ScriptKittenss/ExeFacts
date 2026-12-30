@@ -9,6 +9,11 @@
     },
     {
       "text": ["Policies\\System", "Policies\\\\System"]
+    },
+    {
+      "need": 2,
+      "text": ["DisableTaskMgr", "DisableRegistryTools", "reg add"],
+      "calls": ["CreateSubKey"]
     }
   ]
 }

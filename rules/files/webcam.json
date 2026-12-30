@@ -8,5 +8,8 @@
       "calls": ["capCreateCaptureWindow"],
       "text": ["cv2.VideoCapture", "AForge.Video.DirectShow"]
     }
+  ],
+  "expected": [
+    { "text": ["vfwcap"], "what": "FFmpeg, a video tool that many programs use. It can record from a camera when it is asked to" }
   ]
 }

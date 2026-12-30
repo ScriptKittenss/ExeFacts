@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cZ+QTY7aGDQwc7efjwSCjmsT9QhMQg1NRXxD3VqXPpI='; style-src 'sha256-QE7pzgwXf9SooYyBn7DImUvAa3B6q2CeJ/5Lhq0XRWg='; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SB+iyMeBKIa3LCrHeOm2ttE4ZqgzYBtG+lDastH7Hh8='; style-src 'sha256-RnKJUgGIRxndF9aPq1efMTCV80gESjlOmR2hxcfEldI='; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
@@ -146,13 +146,18 @@ textarea::placeholder { color: #9aa2b1; opacity: 1; }
 .how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(32px, 6vw, 80px); }
 
 #busy { padding-block: 18vh; }
-#busy p { font-size: 26px; font-weight: 800; overflow-wrap: anywhere; }
+#reading { font-size: 26px; font-weight: 800; overflow-wrap: anywhere; }
+#so-far { min-height: 1.6em; margin: 12px 0 20px; }
 progress { appearance: none; width: 100%; height: 10px; border: 0; background: var(--line); }
 progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--press); }
 progress::-moz-progress-bar { background: var(--press); }
+progress:indeterminate { background: linear-gradient(90deg, transparent 15%, var(--press) 45% 55%, transparent 85%) 0 0 / 40% 100% repeat-x var(--line); }
+progress:indeterminate::-webkit-progress-bar { background: none; }
+progress:indeterminate::-moz-progress-bar { background: none; }
 
 /* report */
+#report, #problem { overflow-wrap: anywhere; }
 .command { font: 15px/1.55 "Cascadia Mono", Consolas, "Roboto Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; background: #14171d; color: #eef0f4; border: 1px solid light-dark(#14171d, #333843); border-radius: 8px; padding: 16px 18px; margin: 0; }
 .hidden-part { margin-top: 28px; }
 .parts { list-style: none; margin: 8px 0 20px; padding: 0; }
@@ -285,7 +290,9 @@ td { font-size: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   #peek { transition: translate .15s; }
-  progress::-webkit-progress-value { transition: width .2s; } }
+  progress::-webkit-progress-value { transition: width .2s; }
+  progress:indeterminate { animation: along 1.6s linear infinite; }
+  @keyframes along { from { background-position: 0 0; } to { background-position: 66.6667% 0; } } }
 </style>
 </head>
 <body data-view="start">
@@ -316,7 +323,7 @@ td { font-size: 16px; }
     <div class="boxes wide">
       <section class="box" aria-labelledby="file-title">
         <h2 id="file-title">Check a file</h2>
-        <p class="note">An .exe or a .dll, like a game mod or an installer.</p>
+        <p class="note">An .exe or a .dll, like a game mod or an installer. Shortcuts and scripts work too.</p>
         <div id="problem" class="problem" role="alert" hidden></div>
         <div class="drop"><svg viewBox="0 0 72 84" aria-hidden="true"><path d="M8 2h38l24 24v50a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/><path d="M46 2v18a6 6 0 0 0 6 6h18"/><path class="arrow" d="M36 36v28M24 52l12 12 12-12"/></svg><p>Drop it here</p><button class="choose button main" type="button">Choose a file</button></div>
         <button id="sample" class="link" type="button">See a sample report</button>
@@ -334,7 +341,7 @@ td { font-size: 16px; }
       <h2>Tested on normal things first</h2>
       <p>A checker that cries wolf is useless, so it was run on programs and commands that people really use.</p>
       <div class="figures">
-        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 11 got “Be careful”, and 4 could not be read fully.</p></div>
+        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 1 got “Be careful”, and 4 could not be read fully.</p></div>
         <div><b>0 of 8,216</b><p>blocks from the guides of 3,900 real packages got “Don’t run”. 255 got “Be careful”.</p></div>
         <div><b id="count"></b><p>warning signs and abilities that it knows. Each one is a small rule that anyone can read.</p></div>
       </div>
@@ -344,7 +351,7 @@ td { font-size: 16px; }
       <h2>What it looks for</h2>
       <details class="looks"><summary><span class="title">In a file</span><span id="file-count" class="note"></span></summary><div class="lists">
         <div class="stop"><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
-        <div class="careful"><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li></ul></div>
+        <div class="careful"><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li><li>Has a script inside that does something risky</li></ul></div>
         <div class="info"><h3>Common abilities</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="list-info"></ul></div>
       </div></details>
       <details class="looks"><summary><span class="title">In a command</span><span id="command-count" class="note"></span></summary><div class="lists">
@@ -356,7 +363,7 @@ td { font-size: 16px; }
     <section id="how" class="wide how">
       <div>
         <h2>How it works</h2>
-        <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list.</p>
+        <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list. If something is packed inside, like in an installer, it opens that first and reads it too.</p>
         <p><strong>Commands:</strong> it cuts the command into steps, opens the parts that are written in code, and says what each step does.</p>
         <p>Each sign is a small rule. For example, the path of Chrome’s folder, the words <code>Login Data</code> and the function that unlocks them together mean that the program can probably read your Chrome passwords.</p>
       </div>
@@ -367,9 +374,11 @@ td { font-size: 16px; }
       </div>
     </section>
   </div>
-  <div id="busy" class="wide" role="status">
-    <p id="reading"></p>
+  <div id="busy" class="wide">
+    <p id="reading" role="status"></p>
     <progress id="progress" max="1" value="0" aria-labelledby="reading"></progress>
+    <p id="so-far" class="note" aria-hidden="true"></p>
+    <button id="cancel" class="button" type="button">Cancel</button>
   </div>
   <article id="report"></article>
 </main>
@@ -4333,7 +4342,52 @@ const makeBrotli = () => {
 let brotli;
 const unBrotli = (dat, sink) => (brotli ||= makeBrotli()).run(dat, sink); // made only when a file needs it
 
-// The unpackers: Deflate, LZMA, LZMA2 and the ones of UPX. Each one only turns bytes into bytes. Nothing is ever run.
+// Every list of file endings on this page, in one place. A test fails if one is typed anywhere else.
+// To add an ending, put it in the group it belongs to. To use a group: isType(name, 'shellScript', 'windowsScript').
+const FILE_TYPES = {
+  program: ['exe'],
+  oddProgram: ['scr', 'com', 'pif'], // programs too, but few people know that
+  programPart: ['dll', 'sys', 'ocx', 'pyd'],
+
+  shellScript: ['bat', 'cmd', 'ps1', 'psm1', 'sh', 'command'], // lines of commands
+  windowsScript: ['vbs', 'vbe', 'jse', 'wsf', 'hta', 'reg'], // a double click runs them, or puts them in the registry
+  appCode: ['js', 'py', 'pyw', 'ahk', 'lua'], // scripts too, but normal apps hold hundreds of them
+  packedCode: ['pyc'], // app code that is no longer text, so nobody can paste it
+
+  shortcut: ['lnk'],
+  webShortcut: ['url'],
+
+  picture: ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
+  media: ['mp4', 'mp3'],
+  document: ['pdf', 'txt'],
+  office: ['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm'],
+  oldOffice: ['doc', 'xls', 'ppt', 'dot', 'xlt'],
+  webPage: ['htm', 'html'],
+  archive: ['zip', 'rar'], // no 7z: names like PortableGit.7z.exe are normal
+
+  java: ['jar'],
+  android: ['apk', 'xapk', 'apks'],
+  windowsPackage: ['msix', 'msixbundle', 'appx', 'appxbundle'],
+  mac: ['dmg', 'pkg'],
+  disc: ['iso', 'img'],
+};
+const TYPED_WITHOUT = ['exe', 'cmd', 'bat', 'com']; // Windows finds these when you type only the name. That mixes groups on purpose.
+
+const endingOf = name => name.match(/\.(\w+)\s*$/)?.[1].toLowerCase() || '';
+
+/** Is this the name of a file of one of these types? The types are the names of the groups above. */
+const isType = (name, ...types) => types.some(t => FILE_TYPES[t].includes(endingOf(name)));
+
+/** The name without its ending. */
+const cutEnding = name => name.replace(/\.\w+\s*$/, '');
+
+/** "powershell.exe" and "powershell" are the same command. */
+const commandName = name => TYPED_WITHOUT.includes(endingOf(name)) ? cutEnding(name) : name;
+
+/** The file name at the end of a path. Nothing if the path ends in a folder. */
+const lastPart = path => path.split(/[\\/]/).pop();
+
+// The unpackers: Deflate, LZMA, LZMA2, LZX, BZIP2 and the ones of UPX. Each one only turns bytes into bytes. Nothing is ever run.
 // They are generators that stop now and then and say how far they are, so that the page stays alive and can give up on a file that never ends.
 
 const PAUSE = 1 << 20; // unpacked bytes between two stops
@@ -4358,7 +4412,7 @@ class Sink {
     this.room(k);
     const b = this.b;
     let n = this.n;
-    if (back >= k) b.copyWithin(n, n - back, n - back + k), n += k;
+    if (back >= k && k > 40) b.copyWithin(n, n - back, n - back + k), n += k;
     else while (k--) { b[n] = b[n - back]; n++; }
     this.n = n;
   }
@@ -4467,18 +4521,22 @@ class Lzma {
     const { sink, p, lc, lp, pb, oldest } = this, start = sink.n;
     // Where each part of the big table starts
     const MATCH = 0, REP = 192, G0 = 204, G1 = 216, G2 = 228, LONG = 240, SLOT = 432, SPECIAL = 688, ALIGN = 803, LENGTH = 819, REPLEN = 1333, LITERAL = 1984;
-    let [r0, r1, r2, r3] = this.reps, state = this.state, range = 0xffffffff, code = 0, stop = sink.n + PAUSE;
-    for (let i = 0; i < 5; i++) code = (code << 8 | src[at++]) >>> 0;
+    let [r0, r1, r2, r3] = this.reps, state = this.state, stop = sink.n + PAUSE;
+    // How the reader stands: range, code and place. In a list, because loose numbers above 2^31 make shared functions slow.
+    const w = new Uint32Array(3);
+    for (let i = 0; i < 5; i++) w[1] = w[1] << 8 | src[at++];
+    w[0] = 0xffffffff; w[2] = at;
     const low = () => { // the range got small: read one more byte
-      if (at >= end) { if (at++ > end + 8) throw new Error('cut'); }
-      range = range << 8 >>> 0; code = (code << 8 | (at < end ? src[at++] : 0)) >>> 0;
+      const i = w[2]++;
+      if (i > end + 8) throw new Error('cut');
+      w[0] <<= 8; w[1] = w[1] << 8 | (i < end ? src[i] : 0);
     };
     const bit = i => {
-      const v = p[i], bound = (range >>> 11) * v;
-      let out;
-      if (code < bound) { range = bound; p[i] = v + (2048 - v >> 5); out = 0; } else { range -= bound; code -= bound; p[i] = v - (v >> 5); out = 1; }
-      if (range < 0x1000000) low();
-      return out;
+      const v = p[i], range = w[0], code = w[1], bound = (range >>> 11) * v;
+      if (code < bound) { w[0] = bound; p[i] = v + (2048 - v >> 5); if (bound < 0x1000000) low(); return 0; }
+      w[0] = range - bound; w[1] = code - bound; p[i] = v - (v >> 5);
+      if (range - bound < 0x1000000) low();
+      return 1;
     };
     const tree = (from, n) => { let m = 1; for (let i = n; i--;) m = m << 1 | bit(from + m); return m - (1 << n); };
     const back = (from, n) => { let m = 1, out = 0; for (let i = 0; i < n; i++) { const b = bit(from + m); m = m << 1 | b; out |= b << i; } return out; };
@@ -4486,8 +4544,8 @@ class Lzma {
     const posMask = (1 << pb) - 1, litMask = (1 << lp) - 1;
     let ended = false;
     while (size < 0 || sink.n - start < size) {
-      if (sink.n > stop) { stop = sink.n + PAUSE; yield at; }
-      if (size < 0 && at > end) break;
+      if (sink.n > stop) { stop = sink.n + PAUSE; yield w[2]; }
+      if (size < 0 && w[2] > end) break;
       const n = sink.n - oldest, pos = n & posMask;
       if (!bit(MATCH + (state << 4) + pos)) {
         const prev = n ? sink.b[sink.n - 1] : 0, from = LITERAL + 0x300 * (((n & litMask) << lc) + (prev >> 8 - lc));
@@ -4530,7 +4588,7 @@ class Lzma {
           if (slot < 14) r0 += back(SPECIAL + r0 - slot - 1 + 0, more);
           else {
             let far = 0;
-            for (let i = more - 4; i--;) { range >>>= 1; if (code >= range) { code -= range; far = far << 1 | 1; } else far <<= 1; if (range < 0x1000000) low(); }
+            for (let i = more - 4; i--;) { w[0] >>>= 1; if (w[1] >= w[0]) { w[1] -= w[0]; far = far << 1 | 1; } else far <<= 1; if (w[0] < 0x1000000) low(); }
             r0 = (r0 + far * 16 + back(ALIGN, 4)) >>> 0;
             if (r0 === 0xffffffff) { ended = true; break; }
           }
@@ -4541,8 +4599,8 @@ class Lzma {
       sink.copy(r0 + 1, k, oldest);
     }
     this.reps = [r0, r1, r2, r3]; this.state = state;
-    if (size >= 0 && !ended && at > end) throw new Error('cut');
-    return at;
+    if (size >= 0 && !ended && w[2] > end) throw new Error('cut');
+    return w[2];
   }
 }
 
@@ -4613,6 +4671,155 @@ function* nrv(kind, src, at, end, sink, size) {
   return at;
 }
 
+// ---- LZX, as in the CAB files of Microsoft installers
+const EXTRA = Array.from({ length: 51 }, (_, i) => i < 4 ? 0 : Math.min(17, (i >> 1) - 1)), BASE = [0];
+for (const e of EXTRA) BASE.push(BASE.at(-1) + (1 << e));
+
+// Code lengths into a table: the next bits of the input, highest first -> symbol * 32 + how many bits it takes
+function highFirst(lengths) {
+  const max = Math.max(...lengths), table = new Uint32Array(1 << max);
+  let at = 0;
+  for (let l = 1; l <= max; l++) for (let s = 0; s < lengths.length; s++) if (lengths[s] === l) {
+    const end = at + (1 << max - l);
+    if (end > table.length) throw new Error('bad code');
+    table.fill(s << 5 | l, at, end); at = end;
+  }
+  return { table, max };
+}
+
+/** src holds the data of all the blocks, window is a power of two, and size is how much must come out. */
+function* lzx(src, window, size, sink) {
+  if (window < 15 || window > 21) throw new Error('bad window');
+  const slots = [30, 32, 34, 36, 38, 42, 50][window - 15], start = sink.n, main = new Uint8Array(256 + 8 * slots), long = new Uint8Array(249);
+  let at = 0, bits = 0, have = 0, r0 = 1, r1 = 1, r2 = 1, kind = 0, left = 0, odd = false, words, lengths, low;
+  const need = n => { while (have < n) { if (at > src.length + 8) throw new Error('cut'); bits = bits << 16 | (src[at] | src[at + 1] << 8); at += 2; have += 16; } };
+  const take = n => { if (!n) return 0; if (n > 16) { const a = take(n - 16); return a * 65536 + take(16); } need(n); have -= n; return bits >>> have & (1 << n) - 1; };
+  const symbol = ({ table, max }) => { if (!max) throw new Error('empty code'); need(max); const e = table[bits >>> have - max & (1 << max) - 1], l = e & 31; if (!l) throw new Error('bad code'); have -= l; return e >> 5; };
+  const read = (list, from, to) => {
+    const small = highFirst(Array.from({ length: 20 }, () => take(4)));
+    for (let i = from; i < to;) {
+      const s = symbol(small);
+      let n = 1, v = 0;
+      if (s === 17) n = 4 + take(4); else if (s === 18) n = 20 + take(5); else if (s === 19) { n = 4 + take(1); v = (list[i] - symbol(small) + 17) % 17; } else v = (list[i] - s + 17) % 17;
+      while (n-- && i < to) list[i++] = v;
+    }
+  };
+  const calls = take(1) ? take(32) : 0;
+  while (sink.n - start < size) {
+    const frame = Math.min(32768, size - (sink.n - start)), end = sink.n + frame;
+    sink.room(frame);
+    const b = sink.b;
+    while (sink.n < end) {
+      if (!left) {
+        if (kind === 3 && odd) at++;
+        kind = take(3); left = take(24);
+        if (kind === 1 || kind === 2) {
+          if (kind === 2) low = highFirst(Array.from({ length: 8 }, () => take(3)));
+          read(main, 0, 256); read(main, 256, main.length); read(long, 0, 249);
+          words = highFirst(main); lengths = highFirst(long);
+        } else if (kind === 3) {
+          if (!have) at += 2; else if (have >= 16) at -= 2;
+          have = bits = 0; odd = !!(left & 1);
+          const u32 = () => (at += 4, (src[at - 4] | src[at - 3] << 8 | src[at - 2] << 16 | src[at - 1] << 24) >>> 0);
+          r0 = u32(); r1 = u32(); r2 = u32();
+        } else throw new Error('bad block');
+        if (!left) throw new Error('empty block');
+      }
+      if (kind === 3) {
+        const n = Math.min(left, end - sink.n);
+        if (at + n > src.length) throw new Error('cut');
+        b.set(src.subarray(at, at + n), sink.n); sink.n += n; at += n; left -= n;
+        continue;
+      }
+      const s = symbol(words);
+      if (s < 256) { b[sink.n++] = s; left--; continue; }
+      let n = s & 7, far;
+      const slot = s - 256 >> 3;
+      if (n === 7) n += symbol(lengths);
+      n += 2;
+      if (slot === 0) far = r0; else if (slot === 1) { far = r1; r1 = r0; r0 = far; } else if (slot === 2) { far = r2; r2 = r0; r0 = far; } else {
+        const e = EXTRA[slot];
+        far = BASE[slot] - 2 + (kind === 2 && e >= 3 ? take(e - 3) * 8 + symbol(low) : take(e));
+        r2 = r1; r1 = r0; r0 = far;
+      }
+      if (n > end - sink.n || n > left) throw new Error('too long');
+      sink.copy(far, n, start);
+      left -= n;
+    }
+    if (kind !== 3) have -= have & 15; // each 32 KB starts at a new word
+    yield at;
+  }
+  // The jumps in program code were changed first, because that packs better
+  for (let from = start, n = 0; calls && from < sink.n && n < 32768; from += 32768, n++) {
+    const b = sink.b, to = Math.min(from + 32768, sink.n) - 10;
+    for (let i = from; i < to; i++) {
+      if (b[i] !== 0xe8) continue;
+      const place = i - start, value = b[i + 1] | b[i + 2] << 8 | b[i + 3] << 16 | b[i + 4] << 24;
+      if (value >= -place && value < calls) { const v = value >= 0 ? value - place : value + calls; b[i + 1] = v; b[i + 2] = v >> 8; b[i + 3] = v >> 16; b[i + 4] = v >> 24; }
+      i += 4;
+    }
+  }
+  return at;
+}
+
+/** BZIP2. The installers of NSIS leave out the heads and the check numbers: short says so. */
+function* bzip2(src, at, sink, short = false) {
+  let bits = 0, have = 0;
+  const take = n => { if (n > 24) return take(n - 16) * 65536 + take(16); while (have < n) { if (at >= src.length + 4) throw new Error('cut'); bits = bits << 8 | (src[at++] || 0); have += 8; } have -= n; return bits >>> have & (1 << n) - 1; };
+  for (;;) {
+    let level = 9;
+    if (!short) { if (take(24) !== 0x425a68) throw new Error('no head'); level = take(8) - 48; if (level < 1 || level > 9) throw new Error('bad head'); }
+    const links = new Uint32Array(level * 100000);
+    for (;;) {
+      const mark = short ? take(8) : take(24);
+      if (short ? mark === 0x17 : mark === 0x177245) { if (!short) { take(24); take(32); } break; }
+      if (short ? mark !== 0x31 : mark !== 0x314159 || take(24) !== 0x265359) throw new Error('bad block');
+      if (!short) { take(32); if (take(1)) throw new Error('old kind'); }
+      const first = take(24), used = [], big = take(16);
+      for (let i = 0; i < 16; i++) if (big & 0x8000 >> i) { const small = take(16); for (let k = 0; k < 16; k++) if (small & 0x8000 >> k) used.push(i * 16 + k); }
+      const groups = take(3), count = take(15), size = used.length + 2;
+      if (groups < 2 || groups > 6 || !count || !used.length) throw new Error('bad block');
+      const order = [0, 1, 2, 3, 4, 5], pick = new Uint8Array(count);
+      for (let i = 0; i < count; i++) { let k = 0; while (take(1)) if (++k >= groups) throw new Error('bad code'); const [g] = order.splice(k, 1); order.unshift(g); pick[i] = g; }
+      const tables = Array.from({ length: groups }, () => {
+        let l = take(5);
+        return highFirst(Array.from({ length: size }, () => { while (take(1)) l += take(1) ? -1 : 1; if (l < 1 || l > 20) throw new Error('bad code'); return l; }));
+      });
+      const counts = new Uint32Array(256);
+      let n = 0, run = 0, step = 1;
+      for (let g = 0, k = 0, t; ; k++) {
+        if (k % 50 === 0) { if (g >= count) throw new Error('bad block'); t = tables[pick[g++]]; }
+        while (have < t.max) { if (at >= src.length + 4) throw new Error('cut'); if (have > 24) break; bits = bits << 8 | (src[at++] || 0); have += 8; }
+        const e = t.table[bits >>> have - t.max & (1 << t.max) - 1], l = e & 31, s = e >> 5;
+        if (!l) throw new Error('bad code');
+        have -= l;
+        if (s < 2) { run += step << s; step *= 2; if (run > links.length) throw new Error('too long'); continue; }
+        if (run) { if (n + run > links.length) throw new Error('too long'); const c = used[0]; counts[c] += run; links.fill(c, n, n + run); n += run; run = 0; step = 1; }
+        if (s === size - 1) break;
+        const [c] = used.splice(s - 1, 1);
+        used.unshift(c);
+        if (n >= links.length) throw new Error('too long');
+        counts[c]++; links[n++] = c;
+      }
+      if (first >= n) throw new Error('bad start');
+      for (let i = 0, sum = 0; i < 256; i++) { const c = counts[i]; counts[i] = sum; sum += c; }
+      for (let i = 0; i < n; i++) links[counts[links[i] & 255]++] |= i << 8;
+      let p = links[first] >>> 8, same = 0, last = -1;
+      for (let i = 0; i < n; i++) {
+        const e = links[p], c = e & 255;
+        p = e >>> 8;
+        if (same === 4) { sink.room(c); sink.b.fill(last, sink.n, sink.n + c); sink.n += c; same = 0; last = -1; continue; }
+        if (c === last) same++; else { same = 1; last = c; }
+        if (sink.n === sink.b.length) sink.room(1);
+        sink.b[sink.n++] = c;
+      }
+      yield at;
+    }
+    if (short || !(src[at - (have >> 3)] === 0x42 && src[at - (have >> 3) + 1] === 0x5a && src[at - (have >> 3) + 2] === 0x68)) return at - (have >> 3);
+    at -= have >> 3; bits = have = 0;
+  }
+}
+
 // Boxes: the archives and packers that programs are put into. Each opener gets the bytes, the place where the box starts
 // and a helper that unpacks with a limit (see open.js). It gives { by, end, files: [{ name, bytes }], locked }, or null when it is no such box.
 // Nothing in a box is ever run.
@@ -4620,7 +4827,6 @@ function* nrv(kind, src, at, end, sink, size) {
 const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
 const wide16 = b => new TextDecoder('utf-16le').decode(b);
 const adler = b => { let x = 1, y = 0; for (let i = 0; i < b.length;) { for (const end = Math.min(i + 3800, b.length); i < end; i++) y += x += b[i]; x %= 65521; y %= 65521; } return (y << 16 | x) >>> 0; };
-const lastPart = path => path.split(/[\\/]/).pop();
 
 /** LZMA with its settings in front, as most installers store it. */
 function* lzmaAlone(src, at, end, sink, size = -1, skip = 5) { const box = new Lzma(sink); box.propsByte(src[at]); return yield* box.run(src, at + skip, end, size); }
@@ -4695,6 +4901,7 @@ async function openZip(b, at, help) {
     if (flags & 1) locked++;
     else if (how === 0) got = { bytes: b.subarray(from, from + packed), end: from + packed };
     else if (how === 8) got = await help.unpack(sink => inflate(b, from, sink));
+    else if (how === 12) got = await help.unpack(sink => bzip2(b.subarray(from, from + packed), 0, sink));
     else if (how === 14) got = await help.unpack(sink => lzmaAlone(b, from + 4, from + packed, sink, size));
     else if (how === 93) got = await help.unpack(sink => unZstd(b.subarray(from, from + packed), sink));
     else if (how === 95) got = (await openXz(b, from, help))?.files[0] || null;
@@ -4736,6 +4943,7 @@ async function openSeven(b, at, help) {
         case '30101': return one(sink => lzmaAlone(join(c.props, s), 0, s.length + 5, sink, size));
         case '21': return one(sink => lzma2(s, 0, s.length, sink));
         case '40108': return one(sink => inflate(s, 0, sink));
+        case '40202': return one(sink => bzip2(s, 0, sink));
         case '4f71101': return one(sink => unZstd(s, sink));
         case '3': { const o = s.slice(); unDelta(o, c.props[0] + 1); return { bytes: o, part: src.part }; }
         case '4': case '3030103': { const o = s.slice(); unCall(o); return { bytes: o, part: src.part }; }
@@ -4901,6 +5109,13 @@ async function openCab(b, at, help) {
   for (let n = v.getUint16(at + 26, true); n--; i += 8 + extraFolder) {
     let from = at + v.getUint32(i, true), left = v.getUint16(i + 4, true);
     const how = b[i + 6] & 15;
+    if (how === 3) { // LZX
+      const parts = [], window = b[i + 7];
+      let size = 0;
+      for (; left-- && from + 8 < b.length; from += 8 + extraData + v.getUint16(from + 4, true)) { parts.push(b.subarray(from + 8 + extraData, from + 8 + extraData + v.getUint16(from + 4, true))); size += v.getUint16(from + 6, true); }
+      folders.push(help.over ? null : await help.unpack(sink => lzx(join(...parts), window, size, sink), true));
+      continue;
+    }
     folders.push(how > 1 ? null : await help.unpack(function* (sink) {
       for (; left--;) {
         const packed = v.getUint16(from + 4, true), data = from + 8 + extraData;
@@ -4924,13 +5139,13 @@ async function openCab(b, at, help) {
 // ---- NSIS installers
 async function openNsis(b, at, help) {
   const v = view(b), headSize = v.getUint32(at + 20, true), end = Math.min(b.length, at + v.getUint32(at + 24, true));
-  const from = at + 28, first = v.getUint32(from, true), files = [], flagged = i => b[i] < 2 && looksLzma(b, i + 1) ? 1 : 0;
+  const from = at + 28, first = v.getUint32(from, true), files = [], flagged = i => b[i] < 2 && looksLzma(b, i + 1) ? 1 : 0, looksBzip = i => b[i] === 0x31 && b[i + 1] < 14;
   if (end <= from || headSize < 32) return null;
   let head, body = b.subarray(from, end), start, each = null, lost = 0;
   const lz = looksLzma(b, from) || flagged(from);
-  if (lz || b[from + 3] !== 0x80 && first !== headSize) { // everything in one piece
+  if (lz || looksBzip(from) || b[from + 3] !== 0x80 && first !== headSize) { // everything in one piece
     const skip = lz ? flagged(from) : 0;
-    const got = await help.unpack(sink => lz ? lzmaAlone(b, from + skip, end, sink) : inflate(b, from, sink), true);
+    const got = await help.unpack(sink => lz ? lzmaAlone(b, from + skip, end, sink) : looksBzip(from) ? bzip2(b, from, sink, true) : inflate(b, from, sink), true);
     if (!got || got.bytes.length < headSize + 4 || view(got.bytes).getUint32(0, true) !== headSize) return { by: 'NSIS', end, files, locked: false, closed: true };
     if (skip && b[from]) unCall(got.bytes);
     if (got.part) lost = end - got.end;
@@ -4940,7 +5155,7 @@ async function openNsis(b, at, help) {
     each = async (i, size, packed) => {
       if (!packed) return { bytes: body.subarray(i, i + size) };
       const skip = flagged(from + i), lz = skip || looksLzma(body, i);
-      const got = await help.unpack(sink => lz ? lzmaAlone(body, i + skip, i + size, sink) : inflate(body, i, sink));
+      const got = await help.unpack(sink => lz ? lzmaAlone(body, i + skip, i + size, sink) : looksBzip(from + i) ? bzip2(body, i, sink, true) : inflate(body, i, sink));
       if (got && skip && body[i]) unCall(got.bytes);
       return got;
     };
@@ -5147,6 +5362,40 @@ function mp3End(b, at) {
   return n > 3 ? Math.min(at, b.length) : 0;
 }
 
+// ---- MSI installers. The file is like a small disk of its own: a table says which piece comes after which.
+async function openMsi(b, at, help) {
+  const v = view(b), size = 1 << v.getUint16(at + 30, true), small = 1 << v.getUint16(at + 32, true), cut = v.getUint32(at + 56, true);
+  if (size !== 512 && size !== 4096 || small !== 64) return null;
+  const place = n => at + (n + 1) * size, per = size / 4, most = Math.ceil((b.length - at) / size), tables = [];
+  for (let i = 0; i < 109; i++) { const n = v.getUint32(at + 76 + i * 4, true); if (n < most) tables.push(n); }
+  for (let n = v.getUint32(at + 68, true), k = 0; n < most && place(n) + size <= b.length && k < 10000; k++) {
+    for (let i = 0; i < per - 1; i++) { const t = v.getUint32(place(n) + i * 4, true); if (t < most) tables.push(t); }
+    n = v.getUint32(place(n) + size - 4, true);
+  }
+  const after = n => { const t = tables[Math.floor(n / per)]; return t === undefined || place(t) + size > b.length ? -1 : v.getUint32(place(t) + n % per * 4, true); };
+  const chain = (n, want) => { // the pieces of one file, as few and as long as possible
+    const parts = [];
+    let got = 0, end = at;
+    for (let k = 0; n < most && n >= 0 && k <= most && got < want; k++, n = after(n)) {
+      const from = place(n), last = parts.at(-1);
+      if (from + size > b.length + size) break;
+      if (last && last[1] === from) last[1] += size; else parts.push([from, from + size]);
+      got += size; end = Math.max(end, from + size);
+    }
+    return { bytes: parts.length === 1 ? b.subarray(parts[0][0], Math.min(parts[0][0] + want, parts[0][1])) : join(...parts.map(([f, t]) => b.subarray(f, t))).subarray(0, want), end };
+  };
+  const list = chain(v.getUint32(at + 48, true), 64 << 20).bytes, w = view(list), files = [];
+  let end = at + size, used = 0;
+  for (let i = 0; i + 128 <= list.length && files.length < 5000 && !help.over; i += 128) {
+    const kind = list[i + 66], first = w.getUint32(i + 116, true), n = w.getUint32(i + 120, true);
+    if (kind === 5 || kind !== 2 || n < cut || !n || n > b.length || (used += n) > b.length * 2) continue; // the smallest ones are not needed
+    const { bytes, end: to } = chain(first, n);
+    end = Math.max(end, to);
+    files.push({ name: '', bytes });
+  }
+  return files.length ? { by: 'MSI', end, files } : null;
+}
+
 // Finds the boxes in a file, opens them with the openers from boxes.js, and sorts what comes out:
 // programs are read like the file itself, and everything else is searched as text. Nothing is ever run.
 
@@ -5194,7 +5443,7 @@ class Help {
 }
 
 const FIRST = new Uint8Array(256); // the first letters of all the marks below
-for (const c of '\x1f\x28\x37\x49\x4d\x4f\x50\x52\x55\x5d\x66\x77\x78\x7a\x89\x8b\xef\xfd\xff') FIRST[c.charCodeAt(0)] = 1;
+for (const c of '\x1f\x28\x37\x49\x4d\x4f\x50\x52\x55\x5d\x66\x77\x78\x7a\x89\x8b\xd0\xef\xfd\xff') FIRST[c.charCodeAt(0)] = 1;
 const MEDIA = { 0x89: 0x50, 0xff: 0xd8, 0x4f: 0x67, 0x52: 0x49, 0x77: 0x4f, 0x49: 0x44, 0x66: 0x74 }; // first two letters of pictures, sound and fonts
 
 // Says which box may start here, if any
@@ -5210,6 +5459,7 @@ function boxAt(b, i, exe, steps) {
     case 0x5d: return next(0, 0) && !b[i + 4] !== !b[i + 3] && (!b[i + 9] || b[i + 5] === 0xff && b[i + 12] === 0xff) && openLzma;
     case 0x4d: return next(0x53, 0x43, 0x46) ? openCab : next(0x5a) && (i > 0 || !exe) && openProgram;
     case 0xef: return next(0xbe, 0xad, 0xde, 0x4e, 0x75, 0x6c, 0x6c, 0x73, 0x6f, 0x66, 0x74) && ((b, at, help) => openNsis(b, at - 4, help));
+    case 0xd0: return next(0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1) && openMsi;
     case 0x7a: return next(0x6c, 0x62, 0x1a) && openInnoData;
     case 0x49: if (next(0x6e, 0x6e, 0x6f, 0x20, 0x53, 0x65, 0x74, 0x75, 0x70, 0x20, 0x53, 0x65, 0x74, 0x75, 0x70, 0x20, 0x44, 0x61, 0x74, 0x61, 0x20, 0x28)) return openInnoScript; break;
     case 0x55: return exe && next(0x50, 0x58, 0x21) && openUpx;
@@ -5281,7 +5531,7 @@ async function findBoxes(b, exe, known, help, inno) {
   return boxes;
 }
 
-const TOGETHER = /^(ZIP|7-Zip|CAB|NSIS|Inno Setup)$/; // boxes with many files. What comes out of the others is a part of the program itself
+const TOGETHER = /^(ZIP|7-Zip|CAB|MSI|NSIS|Inno Setup)$/; // boxes with many files. What comes out of the others is a part of the program itself
 
 /** Opens the boxes in b. exe is the program that b holds, or null. Its lists get everything that was found.
  * Gives { ranges: [{ at, end, kind, unread }], unread }: which parts were opened, and how many bytes nobody can read. */
@@ -5325,12 +5575,12 @@ async function sortOut(f, box, to, group, help, depth) {
     } catch (e) { if (!e.why) throw e; }
   }
   if (mediaEnd(b, 0) >= b.length * 0.9) return 0;
-  if (depth > DEEP || f.own) { group.layers.push({ name: f.name, bytes: b, script: isScript(f.name) }); return f.own ? 0 : noise(b, []); }
+  if (depth > DEEP || f.own) { group.layers.push({ name: f.name, bytes: b, script: isCode(f.name) }); return f.own ? 0 : noise(b, []); }
   const { ranges, unread } = await lookInside(b, null, [], help, depth, f.name, to, group, f.mixed);
   // The programs that were found in it are read on their own, so only the rest is text
   let at = 0;
-  for (const r of ranges.filter(r => r.end - r.at > 256).sort((x, y) => x.at - y.at)) { if (r.at > at) group.layers.push({ name: f.name, bytes: b.subarray(at, r.at), script: isScript(f.name) }); at = Math.max(at, r.end); }
-  if (at < b.length) group.layers.push({ name: f.name, bytes: b.subarray(at), script: isScript(f.name) });
+  for (const r of ranges.filter(r => r.end - r.at > 256).sort((x, y) => x.at - y.at)) { if (r.at > at) group.layers.push({ name: f.name, bytes: b.subarray(at, r.at), script: isCode(f.name) }); at = Math.max(at, r.end); }
+  if (at < b.length) group.layers.push({ name: f.name, bytes: b.subarray(at), script: isCode(f.name) });
   return unread;
 }
 
@@ -5340,10 +5590,10 @@ function ownName({ bytes: b, mixed }) {
   const key = [...'OriginalFilename'].join('\0'), at = lastIndexOf(b, key);
   if (at < 0) return '';
   const name = zText(b.subarray(at + 34, at + 160).filter((c, i) => !(i & 1)).subarray(b[at + 34] ? 0 : 1), 0, 60);
-  return /^[\w][\w .()-]*\.(exe|dll|sys|ocx|pyd)$/i.test(name) ? name : '';
+  return /^\w[\w .()-]*$/.test(name) && isType(name, 'program', 'programPart') ? name : '';
 }
 
-const isScript = name => /\.(pyc?|ps1|psm1|vbs|vbe|js|bat|cmd|ahk|lua)$/i.test(name);
+const isCode = name => isType(name, 'shellScript', 'windowsScript', 'appCode', 'packedCode');
 
 // How many bytes look like packed or locked data and were not opened
 function noise(b, ranges) {
@@ -5404,7 +5654,7 @@ async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   exe.full = help.over || help.cut; // there was more than the limits allow
 
   const packer = exe.sections.map(s => PACKERS.find(([re]) => re.test(s.name))).find(Boolean);
-  const opened = by => exe.opened.some(o => o.by === by && o.files);
+  const opened = by => exe.opened.some(o => (o.by === by || /^(CAB|MSI)$/.test(o.by) && /WiX|IExpress|InstallShield/.test(by)) && o.files), some = exe.full && exe.programs.length > 0;
   const glued = bytes.subarray(Math.max(...exe.sections.map(s => s.at + s.size), 0));
   const installer = python ? null : INSTALLERS.find(([mark]) => indexOf(bytes, mark) >= 0) ||
     (glued.length > 4096 && GLUED.find(([mark]) => indexOf(glued.subarray(0, 1 << 20), mark) >= 0));
@@ -5415,7 +5665,7 @@ async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   else if ([...exe.names.keys()].some(n => SCRAMBLED_NET.some(re => re.test(n)))) exe.blind = { why: 'scrambled', by: '.NET' };
   else if (indexOf(bytes, 'AU3!EA0') >= 0) exe.blind = { why: 'script', by: 'AutoIt' };
   else if (installer && !opened(installer[1]) && (exe.unread > 1 / 3 || glued.length > 4096 && (exe.unread > 0.1 || !exe.opened.length))) exe.blind = { why: /ZIP|Rar|7-Zip/i.test(installer[1]) ? 'attached' : 'installer', by: installer[1] };
-  else if (!packer && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3) exe.blind = { why: 'hidden', by: '' };
+  else if (!packer && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3 && !some) exe.blind = { why: 'hidden', by: '' };
   if (exe.blind && depth && help.over) exe.blind = { why: 'limit', by: '' };
   if (exe.blind) exe.unread = Math.max(exe.unread, 0.67);
   if (!depth) exe.map = drawMap(bytes, exe.ranges);
@@ -5627,9 +5877,9 @@ function lastIndexOf(bytes, text) {
 const CHUNK = 8 << 20, OVERLAP = 512;
 
 /** Returns { answer, blind, partly, found: [{ rule, seen: [{ text, at, inside }] }], exe }.
- * answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
-async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}) {
-  const help = new Help({ pause: () => tick(null), ...limits }), exe = await readExe(bytes, help);
+ * commandRules are for the scripts and shortcuts that are packed inside. answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
+async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, commandRules = []) {
+  const help = new Help({ pause: () => tick(null, start - help.files), ...limits }), start = help.files, exe = await readExe(bytes, help);
   // Signs must come together in one program, or in files that were packed next to each other
   const units = [exe, ...exe.programs.map(p => p.exe), ...exe.groups].filter(u => u.layers.length);
   const total = units.reduce((n, u) => n + u.layers.reduce((n, l) => n + l.bytes.length, 0), 0);
@@ -5638,12 +5888,15 @@ async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}) 
   const all = new Map(), stop = Math.max(help.until, Date.now()) + 60000; // rule -> what was seen
   for (const unit of units) {
     if (Date.now() > stop) { exe.full = true; break; }
-    for (const { rule, seen } of await hold(unit, rules, step)) {
-      const before = all.get(rule);
+    for (const { rule: whole, seen, expected } of await hold(unit, rules, step)) {
+      const rule = expected ? mild(whole, expected) : whole, before = all.get(rule);
       if (before) before.push(...seen.filter(s => !before.some(t => t.text === s.text && t.inside === s.inside))); else all.set(rule, seen);
     }
   }
-  const found = [...all].map(([rule, seen]) => ({ rule, seen }));
+  // Where it is expected, the sign is only an ability. One place where it is not makes it a warning again.
+  const found = [...all].filter(([rule]) => !rule.expected?.big || !all.has(rule.expected.big)).map(([rule, seen]) => ({ rule, seen }));
+  const scripts = commandRules.length ? await badScripts(units, commandRules, () => step(0)) : [];
+  if (scripts.length) found.push({ rule: BAD_SCRIPT, seen: scripts });
   const trick = nameTrick(fileName);
   if (trick) found.unshift({ rule: trick, seen: [{ text: fileName.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '[hidden mark]'), at: -1, inside: '' }] });
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
@@ -5658,6 +5911,32 @@ async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}) 
   return { answer: has('stop') ? 'stop' : exe.blind ? 'blind' : has('careful') ? 'careful' : partly ? 'partly' : 'none', blind: exe.blind, partly, shut, found, exe };
 }
 
+// Scripts and shortcuts inside it go through the command checker. Only a strong sign there counts, and not the tricks
+// of BUILT_IN: in a long script they are often only a signature or a list of letters.
+async function badScripts(units, rules, step) {
+  const seen = [], stop = Date.now() + 5000;
+  for (const l of units.flatMap(u => u.layers)) {
+    if (!isType(l.name, 'shellScript', 'windowsScript', 'shortcut') || l.bytes.length > 60000 || seen.length > 7 || Date.now() > stop) continue;
+    await step();
+    try {
+      const link = isType(l.name, 'shortcut') && readShortcut(l.bytes), wide = l.bytes[0] === 0xff && l.bytes[1] === 0xfe;
+      const text = link ? link.script : new TextDecoder(wide ? 'utf-16le' : 'utf-8').decode(l.bytes);
+      if (!text.trim()) continue;
+      let r = await readCommand(text, rules);
+      if (link) r = judgeShortcut(r, link.hides);
+      for (const f of r.found) if (f.rule.level === 'stop' && !BUILT_IN[f.rule.id]) seen.push({ text: f.rule.title, at: -1, inside: l.name });
+    } catch { /* not a script that it can read */ }
+  }
+  return seen;
+}
+
+// The same rule as a common ability, with the reason why it is normal in this place
+const milds = new Map();
+function mild(rule, expected) {
+  if (!milds.has(expected)) milds.set(expected, { ...rule, level: 'info', expected: { big: rule, what: expected.what } });
+  return milds.get(expected);
+}
+
 // Holds the rules against one program, or against one group of files
 async function hold(unit, rules, step) {
   const clues = new Map(), main = unit.layers[0], inside = main.name; // clue -> what we saw, or null
@@ -5665,6 +5944,7 @@ async function hold(unit, rules, step) {
     for (const t of line.text || []) clues.set('text:' + t, null);
     for (const t of line.exact || []) clues.set('exact:' + t, null);
     for (const c of line.calls || []) clues.set('calls:' + c, null);
+    for (const e of r.expected || []) for (const t of e.text) clues.set('text:' + t, null);
     for (const l of line.libs || []) { const at = unit.libs?.get(l.toLowerCase()); clues.set('libs:' + l, at === undefined ? null : { text: l, at: inside ? -1 : at, inside }); }
   }
   const known = new Map();
@@ -5690,7 +5970,8 @@ async function hold(unit, rules, step) {
       seen.push(...hits);
       return hits.length >= (line.need || 1);
     });
-    if (ok) found.push({ rule, seen: seen.filter((s, i) => !seen.some((t, k) => t.text.includes(s.text) && (t.text !== s.text || k < i))) });
+    const expected = ok && (rule.expected || []).find(e => e.text.some(t => clues.get('text:' + t)));
+    if (ok) found.push({ rule, expected, seen: seen.filter((s, i) => !seen.some((t, k) => t.text.includes(s.text) && (t.text !== s.text || k < i))) });
   }
   return found;
 }
@@ -5740,6 +6021,8 @@ function makeFinder(keys, inside) {
         if (k < size) continue;
         // Some programs look functions up by name while running, so the name is only text: want the whole word.
         if (c.call && !inside && (letter(text[i - 1]) || !/^(Ex)?[AW]?(\W|$)/.test(latin1(text.subarray(i + size, i + size + 4))))) continue;
+        // The lists of Windows Update ask whether a setting is there. They do not change it.
+        if (text[i + size] === 34 && latin1(text.subarray(i + size, i + size + 14)) === '" Comparison="') continue;
         hit(c.key, c.call ? c.clue : around(text, i, size), i);
         list.splice(list.indexOf(c), 1);
       }
@@ -5758,11 +6041,15 @@ function around(text, i, size) {
 // "photo.jpg.exe" and names written backwards are old tricks to look like another kind of file.
 function nameTrick(name) {
   if (/[\u202a-\u202e\u2066-\u2069]/.test(name)) return { ...NAME_TRICK, level: 'stop' };
-  return /\.(pdf|jpe?g|png|gif|mp4|mp3|txt|docx?|xlsx?|zip|rar)\s*\.(exe|scr|com)$/i.test(name) ? NAME_TRICK : null;
+  return isType(name, 'program', 'oddProgram') && isType(cutEnding(name), 'picture', 'media', 'document', 'office', 'oldOffice', 'archive') ? NAME_TRICK : null;
 }
 const NAME_TRICK = {
   id: 'fake-file-name', level: 'stop', title: 'Its name pretends to be another kind of file',
   why: 'It wants you to think it is a picture or a document, but it is a program.', normal: 'Almost no normal program does this.',
+};
+const BAD_SCRIPT = {
+  id: 'bad-script', level: 'careful', title: 'Has a script inside that does something risky',
+  why: 'One of the script files packed inside it would get “Don’t run” in the command checker.', normal: 'Some tools for experts have scripts like this. A game or a mod should not.',
 };
 const FILLER = {
   id: 'empty-filler', level: 'careful', title: 'Made much bigger with empty data',
@@ -5815,6 +6102,9 @@ const PROGRAMS = {
   'export set setx alias unset declare': 'Keeps a value or a setting for later.', 'new-object': 'Makes a helper object, often to download something{to}.', 'add-type': 'Adds extra code to PowerShell.', 'foreach-object % foreach for while if then else fi do done where-object ? select-object select try catch trap test [ [[ true': 'Repeats, checks or picks something.',
   'slmgr': 'Changes how Windows is activated.', 'msg': 'Shows a message window.', 'wsl': 'Starts Linux inside Windows.',
 };
+
+// Windows programs that open the file you give them. A part of the patterns in command.js.
+const STARTERS = 'start-process|start|saps|call|wscript|cscript|mshta|rundll32|regsvr32';
 
 // Extra words for an option, when that option is in the part. Programs, then [what to look for, what it means].
 const OPTIONS = [
@@ -5877,7 +6167,7 @@ async function readCommand(typed, rules) {
       })) for (const s of seen) add(rule, s.length > 120 ? s.slice(0, 117) + '...' : s, n);
     }
     for (const s of savedAndRun(plain)) add(rules.find(r => r.id === 'download-and-run') || BUILT_IN['runs-from-elsewhere'], shorten(s), n);
-    const share = plain.match(/(?:^|[;&|\n{(]|\b(?:start|start-process|saps|regsvr32|rundll32|powershell|pwsh|cmd|explorer|msiexec|mshta|wscript|cscript|call)\b(?:\s+[-/][\w:]+)*)\s*["'&. ]{0,6}(\\\\[\w.@-]+\\\S+)/i);
+    const share = plain.match(FROM_SHARE);
     if (share) add(BUILT_IN['runs-from-elsewhere'], shorten(share[1]), n);
     let parts = explain(flat);
     if (depth && parts.every(p => p.unknown) && !/[\\/|;$&(]|\.\w/.test(flat)) parts = [{ text: shorten(flat), says: 'Just text, not a command.', depth: 0 }];
@@ -5947,7 +6237,9 @@ function simplify(flat) {
 }
 
 // Downloads a file under a name, and later runs that name
-const RUNNERS = '(?:(?:&|\\.|bash|sh|zsh|start|saps|start-process|invoke-item|ii|call|open|cmd \\/c|cmd|msiexec \\/\\w+|python3?|perl|node|wscript|cscript|rundll32|regsvr32|(?:powershell|pwsh)(?: -\\w+(?: bypass| hidden)?)*)(?: \\/\\w+| -\\w+)* )*';
+const RUNNERS = '(?:(?:hdiutil \\w+|installer|&|\\.|bash|sh|zsh|invoke-item|ii|open|cmd \\/c|cmd|msiexec \\/\\w+|python3?|perl|node|' + STARTERS + '|(?:powershell|pwsh)(?: -\\w+(?: bypass| hidden)?)*)(?: \\/\\w+| -\\w+)* )*';
+// A file on another computer, like \\\\server\\share\\a.exe, that gets started
+const FROM_SHARE = new RegExp(`(?:^|[;&|\\n{(]|\\b(?:${STARTERS}|powershell|pwsh|cmd|explorer|msiexec)\\b(?:\\s+[-/][\\w:]+)*)\\s*["'&. ]{0,6}(\\\\\\\\[\\w.@-]+\\\\\\S+)`, 'i');
 function savedAndRun(t) {
   const out = [], names = [];
   if (!/\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|downloadfile|bitsadmin|start-bitstransfer|certutil|aria2c|msiexec)\b/i.test(t)) return out;
@@ -6063,7 +6355,7 @@ function explain(flat, depth = 0) {
     if (/^(#|::|rem\b)/i.test(text)) { part.says = 'A note. It does nothing, so what it claims proves nothing.'; continue; }
     const link = urls(text).map(hostOf).filter(Boolean), to = link.length ? ` from ${[...new Set(link)].join(' and ')}` : '';
     const words = text.replace(/^[&.]\s+|^[({]\s*/, '').replace(/^(\w+=("[^"]*"|'[^']*'|\S*)\s+)+(?=\S)/, '');
-    const name = (words.match(/^(?:"([^"]+)"|'([^']+)'|([^\s("'|]+))/)?.slice(1).find(Boolean) || '').replace(/^.*[\\/](?=[^\\/]+$)/, '').replace(/\.(exe|cmd|bat|com)$/i, '').toLowerCase();
+    const name = commandName(lastPart(words.match(/^(?:"([^"]+)"|'([^']+)'|([^\s("'|]+))/)?.slice(1).find(Boolean) || '')).toLowerCase();
     const known = KNOWN.get(name), phrase = PHRASES.find(([re]) => re.test(text));
     part.says = (/^new-object$/.test(name) && phrase?.[1] || known || phrase?.[1] || '').replace('something{to}', `something${to || ' from the internet'}`).replace('{to}', to);
     if (known) for (const [re, list] of OPTIONS) if (re.test(name)) for (const [look, says] of list) if (look.test(' ' + words)) part.says += ' ' + says;
@@ -6154,7 +6446,7 @@ function checkRule(id, rule) {
   const isText = x => typeof x === 'string' && x.trim().length > 0;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad.push(`The file name "${id}" can only use small letters, numbers and dashes.`);
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return [...bad, 'The file must start with { and end with }.'];
-  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : [])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
+  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : ['expected'])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
   if (!RULE_LEVELS.includes(rule.level)) bad.push(`"level" must be one of: ${RULE_LEVELS.join(', ')}.`);
   for (const part of ['title', 'why', 'normal']) {
     const t = rule[part];
@@ -6188,6 +6480,11 @@ function checkRule(id, rule) {
     if (need > 1 && !command) for (const a of clues) for (const b of clues)
       if (a !== b && b.toLowerCase().includes(a.toLowerCase())) say(`"${b}" already has "${a}" inside it, so one word would count twice. Remove one.`);
   });
+  if (rule.expected !== undefined && !command) {
+    if (rule.level !== 'careful') bad.push('Only a "careful" rule can have "expected".');
+    if (!Array.isArray(rule.expected) || !rule.expected.every(e => e && isText(e.what) && e.what.length <= 120 && Array.isArray(e.text) && e.text.length && e.text.every(t => isText(t) && t.length >= 6)))
+      bad.push('"expected" must be a list like { "text": ["..."], "what": "..." }, with words of 6 letters or more and a short "what".');
+  }
   if (rule.level === 'stop' && !command && must < 2) bad.push('A "stop" rule needs at least 2 clues, because one clue alone is too weak to scare people.');
   return bad;
 }
@@ -6258,25 +6555,108 @@ function makeExample() {
   });
 }
 
+// Reads Windows shortcut files (.lnk): which program they start, and with which command. Nothing is started.
+
+
+/** Returns { target, script, hides }, or null if it is damaged. target is the program, script is the whole command
+ * (empty if it only opens a file), and hides says what the shortcut does to stay unseen. */
+function readShortcut(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), u16 = i => v.getUint16(i, true), u32 = i => v.getUint32(i, true);
+  const text = (at, wide, most = 32768) => { // up to the first zero
+    let s = '';
+    for (let i = at; i + wide < b.length && s.length < most; i += wide + 1) { const c = wide ? u16(i) : b[i]; if (!c) break; s += String.fromCharCode(c); }
+    return s;
+  };
+  try {
+    const flags = u32(0x14), wide = flags & 0x80 ? 1 : 0, small = u32(0x3c) === 7, targets = [];
+    let at = 76, list = '', info = '';
+    if (flags & 1) {
+      const end = at + 2 + u16(at);
+      for (let i = at + 2; i + 3 < end && u16(i) > 2; i += u16(i)) {
+        const size = u16(i), kind = b[i + 2];
+        if ((kind & 0x70) === 0x20) list = text(i + 3, 0, 3);
+        else if ((kind & 0x70) === 0x30) {
+          const more = i + u16(i + size - 2), long = more + 8 < i + size && u32(more + 4) === 0xbeef0004 ? more + ({ 3: 20, 7: 38, 8: 42, 9: 46 }[u16(more + 2)] || 20) : 0;
+          list = [list.replace(/\\$/, ''), long && text(long, 1, 260) || text(i + 14, kind & 4 ? 1 : 0, 260)].filter(Boolean).join('\\');
+        }
+      }
+      at = end;
+    }
+    if (flags & 2) {
+      const size = u32(at), head = u32(at + 4), kind = u32(at + 8), end = head >= 0x24 ? text(at + u32(at + 32), 1) : text(at + u32(at + 24), 0);
+      if (kind & 1) info = (head >= 0x24 ? text(at + u32(at + 28), 1) : text(at + u32(at + 16), 0)) + end;
+      else if (kind & 2) { const net = at + u32(at + 20); info = [text(net + u32(net + 8), 0), end].filter(Boolean).join('\\'); }
+      at += size;
+    }
+    const words = [4, 8, 16, 32, 64].map(flag => {
+      if (!(flags & flag)) return '';
+      const n = u16(at), from = at + 2;
+      at = from + n * (wide + 1);
+      if (at > b.length) throw new Error('cut');
+      let s = '';
+      for (let i = 0; i < n; i++) s += String.fromCharCode(wide ? u16(from + i * 2) : b[from + i]);
+      return s;
+    });
+    const near = words[1], args = words[3];
+    for (let size; at + 8 <= b.length && (size = u32(at)) >= 8; at += size)
+      if (u32(at + 4) === 0xa0000001 && size >= 0x314) targets.push(text(at + 268, 1, 260) || text(at + 8, 0, 260));
+    // Windows tries them in this order. Shortcuts that name different programs are a known trick to show the wrong one.
+    for (const t of [list, info, near]) if (t && !targets.some(x => lastPart(x).toLowerCase() === lastPart(t).toLowerCase())) targets.push(t);
+    const known = targets.filter(Boolean), hides = [];
+    if (!known.length) return { target: '', script: '', hides };
+    const asked = args.replace(/\0[\s\S]*$/, '').trim(), talks = known.some(t => KNOWN.has(commandName(lastPart(t)).toLowerCase()));
+    if (known.length > 1) hides.push(`It names more than one program: ${known.map(lastPart).join(', ')}`);
+    if (args.length > 260 || /\s{20,}|[\r\n]/.test(asked)) hides.push('Windows shows only the start of its command');
+    if (small && talks) hides.push('It starts minimized, so you would not see it');
+    if (b.length > 100000) hides.push(`It is ${Math.round(b.length / 1000).toLocaleString('en')} KB big. A real shortcut is about 2 KB, so other data is hidden in it`);
+    const plain = !asked && !talks && !isType(known[0], 'shellScript', 'windowsScript', 'appCode', 'oddProgram') && !known.some(t => /^\\\\/.test(t));
+    return { target: known[0], hides, script: plain && !hides.length ? '' : known.map(t => `${/\s/.test(t) ? `"${t}"` : t} ${asked.replace(/\s+/g, ' ')}`.trim()).join('\n') };
+  } catch { return null; }
+}
+
+/** Reads the address of a .url file. */
+const readAddress = text => text.match(/^\s*URL\s*=\s*(\S.*?)\s*$/im)?.[1] || '';
+
+const SHORTCUT_RUNS = {
+  id: 'shortcut-runs', level: 'stop', title: 'A shortcut that brings in hidden code',
+  why: 'A shortcut is made to open a program. This one downloads or unpacks code and runs it, without asking you.', normal: 'Shortcuts for real programs and games do not do this. Sending them in a mail or a ZIP is a common trick.',
+};
+const SHORTCUT_HIDES = {
+  id: 'shortcut-hides', level: 'careful', title: 'The shortcut hides what it does',
+  why: 'It is made so that you do not notice the command that it starts.', normal: 'Shortcuts that programs make when you install them do not do this.',
+};
+
+const BRINGS_CODE = /^(download-and-run|code-from-odd-place|runs-a-web-page|silent-web-install|written-in-code|hidden-window|odd-loader|odd-download-tool)$/;
+
+/** Adds what is odd for a shortcut to the answer about its command. */
+function judgeShortcut(result, hides) {
+  const brings = result.found.filter(f => BRINGS_CODE.test(f.rule.id) && f.rule.level !== 'info'), found = [...result.found];
+  if (hides.length) found.splice(found.findLastIndex(f => f.rule.level === 'stop') + 1, 0, { rule: SHORTCUT_HIDES, seen: hides.map(text => ({ text, layer: -1 })) });
+  if (brings.length) found.unshift({ rule: SHORTCUT_RUNS, seen: brings.flatMap(f => f.seen).slice(0, 3) });
+  return { ...result, found, answer: brings.length ? 'stop' : hides.length && result.answer !== 'stop' && !result.blind ? 'careful' : result.answer };
+}
+
 // Says what a file is when it is not an .exe, and what to do next.
+
 const TAKE_OUT = 'Take the .exe out first, without running it, then check that.';
 const PACKED_KINDS = [ // how the file starts, what it is
   ['7z\xbc\xaf\x27\x1c', 'a 7-Zip archive'], ['Rar!\x1a\x07', 'a RAR archive'], ['MSCF', 'a CAB archive'],
   ['\x1f\x8b', 'a GZIP archive'], ['\xfd7zXZ', 'an XZ archive'], ['BZh', 'a BZIP2 archive'], ['\x28\xb5\x2f\xfd', 'a Zstandard archive'],
 ];
 const HARMLESS = [
-  ['%PDF', 'a PDF document'], ['\x89PNG', 'a picture'], ['\xff\xd8\xff', 'a picture'], ['GIF8', 'a picture'], ['BM', 'a picture', /\.bmp$/i], ['\0\0\x01\0', 'an icon'],
+  ['%PDF', 'a PDF document'], ['\x89PNG', 'a picture'], ['\xff\xd8\xff', 'a picture'], ['GIF8', 'a picture'], ['BM', 'a picture', 'picture'], ['\0\0\x01\0', 'an icon'],
   ['ID3', 'a sound'], ['OggS', 'a sound or a video'], ['\x1aE\xdf\xa3', 'a video'], ['RIFF', 'a picture, a sound or a video'],
 ];
-const ZIPS = [ // files that are a ZIP inside
-  [/\.(docx|docm|xlsx|xlsm|pptx|pptm)$/i, 'an Office document', 'This page can’t check documents. If it asks you to turn on macros, don’t.'],
-  [/\.jar$/i, 'a Java program (.jar)', 'It can do as much as an .exe, but this page can’t read Java yet. Look it up on VirusTotal before you open it.'],
-  [/\.(apk|xapk|apks)$/i, 'an Android app', 'It does not run on Windows, and this page can’t check it.'],
-  [/\.(msix|msixbundle|appx|appxbundle)$/i, 'a Windows app package', 'This page can’t open it yet. Look it up on VirusTotal before you install it.'],
+const ZIPS = [ // file types that are a ZIP inside
+  ['office', 'an Office document', 'This page can’t check documents. If it asks you to turn on macros, don’t.'],
+  ['java', 'a Java program (.jar)', 'It can do as much as an .exe, but this page can’t read Java yet. Look it up on VirusTotal before you open it.'],
+  ['android', 'an Android app', 'It does not run on Windows, and this page can’t check it.'],
+  ['windowsPackage', 'a Windows app package', 'This page can’t open it yet. Look it up on VirusTotal before you install it.'],
 ];
-const SCRIPT = /\.(bat|cmd|ps1|psm1|vbs|vbe|js|jse|wsf|hta|sh|command|py|pyw|reg)$/i;
+const isScript = name => isType(name, 'shellScript', 'windowsScript', 'appCode');
 
-/** Returns { is, next, script }. script holds the text of a script, which the command box can read. */
+/** Returns { is, next, script, hides }. script holds the text of a script or the command of a shortcut, which the command checker can read.
+ * hides is only there for a shortcut with a command. */
 function whatIsIt(bytes, name) {
   const start = String.fromCharCode(...bytes.subarray(0, 512)), has = mark => start.startsWith(mark);
   const says = (is, next, script) => ({ is, next, script });
@@ -6287,27 +6667,55 @@ function whatIsIt(bytes, name) {
     return says('a damaged .exe, or a very old DOS one', 'It could not be read. Download it again from its maker, and don’t run this one.');
   }
   if (has('PK')) {
-    const zip = ZIPS.find(([ending]) => ending.test(name));
+    const zip = ZIPS.find(([type]) => isType(name, type));
     return zip ? says(zip[1], zip[2]) : says('a ZIP archive', TAKE_OUT);
   }
   const packed = PACKED_KINDS.find(([mark]) => has(mark));
   if (packed) return says(packed[1], TAKE_OUT);
-  if (has('\xd0\xcf\x11\xe0')) return /\.(doc|xls|ppt|dot|xlt)$/i.test(name) ? says(ZIPS[0][1], ZIPS[0][2])
+  if (has('\xd0\xcf\x11\xe0')) return isType(name, 'oldOffice') ? says(ZIPS[0][1], ZIPS[0][2])
     : says('a Windows installer package (.msi)', 'This page can’t open it yet. Look it up on VirusTotal before you install it.');
-  if (has('L\0\0\0\x01\x14\x02\0')) return says('a shortcut', 'A shortcut can start a hidden command. If you downloaded it, or it came in a ZIP or a mail, don’t open it. If you made it yourself, right click it, choose “Open file location”, and drop the .exe you find there.');
-  if (/^\s*\[InternetShortcut\]/i.test(start) || /\.url$/i.test(name)) return says('only a shortcut to a web address', 'Games from Steam use these. To check the game, open its folder and drop the .exe from there.');
+  if (has('L\0\0\0\x01\x14\x02\0')) {
+    const link = readShortcut(bytes);
+    if (link?.script) return { ...says('a shortcut that starts a command', '', link.script), hides: link.hides };
+    return link?.target ? says('a shortcut', `It only opens ${link.target}, with no hidden command. To check that, drop the file itself here.`)
+      : says('a shortcut', 'It could not be read, and a shortcut can start a hidden command. If you downloaded it, or it came in a ZIP or a mail, don’t open it.');
+  }
+  if (/^(\xef\xbb\xbf)?\s*\[InternetShortcut\]/i.test(start) || isType(name, 'webShortcut')) {
+    const to = readAddress(new TextDecoder(has('\xff\xfe') ? 'utf-16le' : 'utf-8').decode(bytes.subarray(0, 20000))), short = to.length > 200 ? to.slice(0, 197) + '...' : to;
+    if (/^steam:/i.test(to)) return says('only a shortcut to a Steam game', 'To check the game, open its folder and drop the .exe from there.');
+    if (/^https?:/i.test(to)) return says('only a shortcut to a web address', `It opens ${short} in your browser.`);
+    return says('a shortcut', to ? `It opens ${short}, which is not a normal web page. Harmful mails use shortcuts like this to start a file from another computer. Don’t open it unless you made it yourself.` : 'It names no address, so it does nothing useful. Don’t open it.');
+  }
   if (has('\x7fELF')) return says('a Linux program', 'It does not run on Windows, and this page can’t check it.');
-  if (/^(\xcf\xfa\xed\xfe|\xce\xfa\xed\xfe|\xca\xfe\xba\xbe)/.test(start) || /\.(dmg|pkg)$/i.test(name)) return says('a Mac program', 'It does not run on Windows, and this page can’t check it.');
-  if (String.fromCharCode(...bytes.subarray(0x8001, 0x8006)) === 'CD001' || /\.(iso|img)$/i.test(name)) return says('a disc image (.iso)', 'Open it with 7-Zip and take the .exe out, without running it. Then check that.');
-  if (/^(\xef\xbb\xbf)?\s*(<!doctype html|<html)/i.test(start) && !SCRIPT.test(name)) return says('a web page', /\.html?$/i.test(name) ? 'It is not a program, so there is nothing to check here.' : 'The website sent a page and not the program. Get the file from its maker’s own site.');
-  if (SCRIPT.test(name)) {
+  if (/^(\xcf\xfa\xed\xfe|\xce\xfa\xed\xfe|\xca\xfe\xba\xbe)/.test(start) || isType(name, 'mac')) return says('a Mac program', 'It does not run on Windows, and this page can’t check it.');
+  if (String.fromCharCode(...bytes.subarray(0x8001, 0x8006)) === 'CD001' || isType(name, 'disc')) return says('a disc image (.iso)', 'Open it with 7-Zip and take the .exe out, without running it. Then check that.');
+  if (/^(\xef\xbb\xbf)?\s*(<!doctype html|<html)/i.test(start) && !isScript(name)) return says('a web page', isType(name, 'webPage') ? 'It is not a program, so there is nothing to check here.' : 'The website sent a page and not the program. Get the file from its maker’s own site.');
+  if (isScript(name)) {
     const wide = has('\xff\xfe'), text = new TextDecoder(wide ? 'utf-16le' : 'utf-8').decode(bytes.subarray(0, 400000));
     if (!text.includes('\0')) return text.length <= 100000 ? says('a script', 'It is made of commands, so the command checker can read it.', text)
       : says('a very long script', 'It is too long to check here. Don’t run it unless you know who made it.');
   }
-  const plain = HARMLESS.find(([mark, , ending]) => has(mark) && (!ending || ending.test(name))) || start.slice(4, 8) === 'ftyp' && [, 'a video'];
+  const plain = HARMLESS.find(([mark, , type]) => has(mark) && (!type || isType(name, type))) || start.slice(4, 8) === 'ftyp' && [, 'a video'];
   if (plain) return says(plain[1], 'It is not a program, so there is nothing to check here.');
   return says('not a Windows program', 'This page reads .exe and .dll files. If it came inside a download, look for the .exe next to it.');
+}
+
+// The slow part of checking a file. It runs in a worker, so that the page never freezes, or in the page itself if there is no worker.
+
+/** job: { file or bytes, name, rules, commandRules, limits, sample }. say(share, files) tells how far it is: share is null while it opens packed files.
+ * Gives { r, hash }, or { trouble } from PROBLEMS, or { what } when it is not a program. */
+async function examine({ file, bytes, name, rules, commandRules, limits, sample }, say) {
+  try { bytes ||= new Uint8Array(await file.arrayBuffer()); } catch { return { trouble: 'memory' }; }
+  let r;
+  try { r = await scan(bytes, name, rules, say, limits, commandRules); } catch (e) {
+    if (e.stopped) throw e;
+    if (e instanceof RangeError && /alloc|memory|array length/i.test(e.message)) return { trouble: 'memory' };
+    return e.why === 'empty' ? { trouble: 'empty' } : { what: whatIsIt(bytes, name) };
+  }
+  const hash = sample || !globalThis.crypto?.subtle ? '' : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+  // Only what the report shows goes back, not the bytes
+  const { size, opened, full, unread, map, made, library, arch, signed, programs } = r.exe;
+  return { hash, r: { ...r, exe: { size, opened, full, unread, map, made, library, arch, signed, programs: programs.map(p => ({ name: p.name, blind: p.exe.blind })) } } };
 }
 
 // Everything the report can say. {by} is the tool that packed the file.
@@ -6334,12 +6742,12 @@ const PROBLEMS = {
   empty: 'This file is empty. The download probably failed.',
   big: 'This file is over 700 MB, which is too big to check here.',
   folder: 'This is a folder. Open it and drop the .exe that is inside.',
+  odd: 'Something in this file could not be handled here, so there is no answer. Treat it as unknown.',
   memory: 'This device could not open the file. It may be too big for the memory that is free.',
 };
 
 const LEVELS = { stop: 'Strong sign', careful: 'Weaker sign', info: 'Common' };
 const MADE = { normal: 'Windows program', dotnet: '.NET program', python: 'Python program (PyInstaller)' };
-
 
 const COMMAND_ANSWERS = {
   stop: { title: 'Don’t run this command', say: n => `${n} strong warning ${n === 1 ? 'sign' : 'signs'}. Normal install guides almost never have ${n === 1 ? 'this' : 'these'}.` },
@@ -6347,6 +6755,14 @@ const COMMAND_ANSWERS = {
   blind: { title: 'Can’t read all of this command', say: () => 'A part of it is written in code that could not be opened, so nobody can tell you what it does. Don’t run it unless you know who wrote it and why.' },
   strange: { title: 'This command is not known here', say: () => 'It runs something that this page knows nothing about, so it can’t tell you what would happen. Check that you copied a command, and all of it.' },
   none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Something can be missed, so run it only if you know what it is for.' },
+};
+
+const SHORTCUT_ANSWERS = {
+  stop: { title: 'Don’t open this shortcut', say: n => `${n} strong warning ${n === 1 ? 'sign' : 'signs'}. Normal shortcuts almost never have ${n === 1 ? 'this' : 'these'}.` },
+  careful: { title: 'Be careful with this shortcut', say: () => 'It starts a command, not only a program. Open it only if you know who made it and what it is for.' },
+  blind: { title: 'Can’t read all of this shortcut', say: () => 'A part of its command is written in code that could not be opened, so nobody can tell you what it does. Don’t open it.' },
+  strange: { title: 'This shortcut starts an unknown program', say: () => 'It gives a command to a program that this page knows nothing about. To check the program, drop the .exe itself here.' },
+  none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Open it only if you know what it is for. To check the program that it starts, drop the .exe itself here.' },
 };
 
 const RULES = [
@@ -6421,15 +6837,19 @@ const RULES = [
   "normal": "Some video downloaders do this, but only when you ask them to.",
   "find": [
    {
+    "exact": [
+     "encrypted_value"
+    ],
     "text": [
-     "encrypted_value",
      "browser_cookie3",
      "moz_cookies"
     ]
    },
    {
+    "exact": [
+     "host_key"
+    ],
     "text": [
-     "host_key",
      "browser_cookie3",
      "moz_cookies"
     ]
@@ -6452,6 +6872,15 @@ const RULES = [
      "Firefox/Profiles",
      "browser_cookie3"
     ]
+   }
+  ],
+  "expected": [
+   {
+    "text": [
+     "sbox_alternate_desktop_",
+     "GetInstallDetailsPayload"
+    ],
+    "what": "a web browser engine. It keeps the cookies of its own windows"
    }
   ]
  },
@@ -6526,6 +6955,27 @@ const RULES = [
      "VirtualProtectEx",
      "NtUnmapViewOfSection"
     ]
+   }
+  ],
+  "expected": [
+   {
+    "text": [
+     "sbox_alternate_desktop_",
+     "GetInstallDetailsPayload"
+    ],
+    "what": "a web browser engine. It does this to its own windows, to lock them down"
+   },
+   {
+    "text": [
+     "process._debugProcess"
+    ],
+    "what": "Node.js, which many apps are built on. It has this for finding bugs in its own programs"
+   },
+   {
+    "text": [
+     "cygwin_internal"
+    ],
+    "what": "a part that runs Linux tools on Windows. It starts its own programs this way"
    }
   ]
  },
@@ -7009,6 +7459,14 @@ const RULES = [
      "cv2.VideoCapture",
      "AForge.Video.DirectShow"
     ]
+   }
+  ],
+  "expected": [
+   {
+    "text": [
+     "vfwcap"
+    ],
+    "what": "FFmpeg, a video tool that many programs use. It can record from a camera when it is asked to"
    }
   ]
  }
@@ -7977,6 +8435,7 @@ const COMMAND_RULES = [
   ]
  }
 ];
+// ==== The page starts here. Everything above also runs in the worker.
 
 const $ = id => document.getElementById(id);
 const rules = [...RULES], commandRules = [...COMMAND_RULES];
@@ -8063,7 +8522,7 @@ const wherePart = s => s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) :
 function sign({ rule, seen }, number, where, source = 'Found in the file') {
   return el(`li.${rule.level}`, el('details', number > 0 && { id: `sign-${number}` },
     el('summary', number > 0 && el('span.number', number), el('span.title', rule.title), number > 0 && el('span.level', LEVELS[rule.level])),
-    el('div.more', el('p', rule.why), el('p', el('strong', 'Is that normal? '), rule.normal),
+    el('div.more', el('p', rule.why), el('p', el('strong', 'Is that normal? '), rule.expected?.what ? `Here, yes. It was found in ${rule.expected.what}.` : rule.normal),
       el('table', el('thead', el('tr', el('th', { scope: 'col' }, source), el('th', { scope: 'col' }, 'Where'))),
         el('tbody', seen.slice(0, 8).map(s => el('tr', el('td', el('code', s.text)), el('td', where(s)))))),
     ),
@@ -8071,18 +8530,20 @@ function sign({ rule, seen }, number, where, source = 'Found in the file') {
 }
 
 // ---- the report on a command
-function commandReport(r, sample) {
+function commandReport(r, sample, file) {
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
-  const answer = COMMAND_ANSWERS[r.answer === 'blind' && !r.blind ? 'strange' : r.answer];
-  const where = s => s.layer ? `Hidden part ${s.layer}` : 'Main command';
+  const answer = (file ? SHORTCUT_ANSWERS : COMMAND_ANSWERS)[r.answer === 'blind' && !r.blind ? 'strange' : r.answer];
+  const where = s => s.layer < 0 ? 'The shortcut' : s.layer ? `Hidden part ${s.layer}` : 'Main command';
   const list = (f, i) => sign(f, i, where, 'Found in the command');
   const ran = r.found.some(f => f.rule.id === 'download-and-run' || f.rule.id === 'hidden-window' || f.rule.id === 'runs-a-web-page');
   $('report').replaceChildren(
     verdict(r.answer, signs, common, [
       sample && el('p.sample', 'Sample report for a made-up command'),
+      file && el('p.sample', 'A shortcut that starts a command'),
       el('h1', { tabindex: '-1' }, answer.title),
       el('p', answer.say(signs.filter(f => f.rule.level === 'stop').length)),
       signs.some(f => f.rule.id === 'fake-human-check') && el('p', 'No real website asks you to run a command to prove that you are human.'),
+      file && el('p.file', file.name),
     ]),
     el('div.wide.columns', el('div.main-part',
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => list(f, i + 1)))),
@@ -8108,7 +8569,7 @@ function commandReport(r, sample) {
   );
 }
 
-async function check(text, sample) {
+async function check(text, sample, file) {
   if (busy) return;
   const box = $('command-problem');
   box.hidden = true;
@@ -8117,7 +8578,7 @@ async function check(text, sample) {
   if (trouble) { box.textContent = trouble; box.hidden = false; $('command').focus(); return; }
   let result;
   try { result = await readCommand(text, commandRules); } catch { box.textContent = 'This command could not be read. Treat it as unknown, and don’t run it.'; box.hidden = false; return; }
-  commandReport(result, sample);
+  commandReport(file ? judgeShortcut(result, file.hides) : result, sample, file);
   show('report');
   $('report').querySelector('h1').focus({ preventScroll: true });
 }
@@ -8153,7 +8614,7 @@ function mapView(r, signs) {
     el('p.note', 'Each bar is a piece of the file. Taller bars hold denser data.', opened + media + packed === 0 && ' No packed pieces were seen.',
       pins.length > 0 && ' The numbers show where the warning signs are.'),
     r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
-      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.exe.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
+      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
 }
 
 function open(number) {
@@ -8176,30 +8637,68 @@ function problem(...content) {
   $('problem').hidden = false;
 }
 
-async function look(name, bytes, sample) {
-  const bar = $('progress');
+let stopWork = null; // ends the check that is running
+
+/** Runs examine from work.js in a worker made from this page's own script. It has the same lock as the page: no connections. */
+function inWorker(job, say) {
+  return new Promise((done, fail) => {
+    const code = document.querySelector('script[type=module]').textContent.split('// ==== The page starts here')[0];
+    const url = URL.createObjectURL(new Blob([code, `onmessage = async ({ data }) => {
+      let last = 0;
+      const say = async (share, files) => { if (Date.now() - last > 90) { last = Date.now(); postMessage({ share, files }); } };
+      try { postMessage({ out: await examine(data, say) }); } catch (e) { postMessage({ failed: String(e) }); }
+    };`], { type: 'text/javascript' }));
+    const worker = new Worker(url), end = () => { worker.terminate(); URL.revokeObjectURL(url); };
+    let started = false;
+    stopWork = () => { end(); done(null); };
+    worker.onmessage = ({ data }) => {
+      started = true;
+      if (data.out) { end(); done(data.out); } else if (data.failed) { end(); fail(new Error(data.failed)); } else say(data.share, data.files);
+    };
+    worker.onerror = () => { end(); started ? done({ trouble: 'memory' }) : fail(new Error('no worker')); };
+    worker.postMessage(job);
+  });
+}
+
+// The same without a worker, for browsers that don't allow one here
+async function inPage(job, say) {
+  let stopped = false;
+  stopWork = () => { stopped = true; };
+  try {
+    return await examine(job, async (share, files) => { say(share, files); await wait(0); if (stopped) throw Object.assign(new Error('stopped'), { stopped }); });
+  } catch (e) { if (e.stopped) return null; throw e; }
+}
+
+async function look(name, data, sample) {
+  const bar = $('progress'), started = Date.now();
   bar.value = 0;
   $('reading').textContent = `Reading ${name}`;
+  $('so-far').textContent = '';
   show('busy');
-  const started = Date.now();
-  let r;
-  try {
-    // Phones have less memory, so they open less
-    const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
-    r = await scan(bytes, name, rules, async share => {
-      if (share === null) { bar.removeAttribute('value'); $('reading').textContent = `Opening what is packed inside ${name}`; } else { bar.value = share; $('reading').textContent = `Checking ${name}`; }
-      await wait(0);
-    }, small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {});
-  } catch (e) {
-    if (PROBLEMS[e.why]) return problem(PROBLEMS[e.why]);
-    const { is, next, script } = whatIsIt(bytes, name);
+  $('cancel').focus({ preventScroll: true });
+  const say = (share, files) => {
+    if (share === null) bar.removeAttribute('value'); else bar.value = share;
+    const now = `${share === null ? 'Opening what is packed inside' : 'Checking'} ${name}`;
+    if ($('reading').textContent !== now) $('reading').textContent = now;
+    $('so-far').textContent = share === null ? `${count(files, 'part')} looked at so far` : `${Math.round(share * 100)}% checked`;
+  };
+  // Phones have less memory, so they open less
+  const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
+  const job = { ...data, name, rules, commandRules, sample, limits: small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {} };
+  let result;
+  try { result = await inWorker(job, say).catch(() => inPage(job, say)); } catch { result = { trouble: 'odd' }; }
+  stopWork = null;
+  if (!result) { busy = false; show('start'); document.querySelector('.choose').focus({ preventScroll: true }); return; }
+  if (result.trouble) return problem(PROBLEMS[result.trouble]);
+  if (result.what) {
+    const { is, next, script, hides } = result.what;
+    if (hides) { busy = false; show('start'); return check(script, false, { name, hides }); }
     return problem(el('strong', `${name} is ${is}.`), el('p', next),
       script && el('button.button', { type: 'button', onclick: () => { $('problem').hidden = true; $('command').value = script; check(script); } }, 'Check the script'));
   }
-  const hash = sample || !globalThis.crypto?.subtle ? '' : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   bar.value = 1;
   await wait(350 - (Date.now() - started)); // so that the screen does not flash
-  report(r, name, hash, sample);
+  report(result.r, name, result.hash, sample);
   busy = false;
   show('report');
   $('report').querySelector('h1').focus({ preventScroll: true });
@@ -8211,9 +8710,7 @@ async function take(file) {
   if (/\.json$/i.test(file.name)) return tryRule(file);
   if (file.size > 700e6) return problem(PROBLEMS.big);
   busy = true;
-  let bytes;
-  try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { return problem(PROBLEMS.memory); }
-  look(file.name, bytes, false);
+  look(file.name, { file }, false);
 }
 
 // Rule makers can drop their .json file on the page to check it and try it at once.
@@ -8229,10 +8726,11 @@ async function tryRule(file) {
 
 for (const b of document.querySelectorAll('.choose')) b.addEventListener('click', () => busy || $('file').click());
 $('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
-for (const id of ['sample', 'peek']) $(id).addEventListener('click', () => { if (!busy) { busy = true; look('free-skins-mod.exe', makeExample(), true); } });
+for (const id of ['sample', 'peek']) $(id).addEventListener('click', () => { if (!busy) { busy = true; look('free-skins-mod.exe', { bytes: makeExample() }, true); } });
 $('check').addEventListener('click', () => check($('command').value));
 $('command').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) check($('command').value); });
 $('command-sample').addEventListener('click', () => check(SAMPLE_COMMAND, true));
+$('cancel').addEventListener('click', () => stopWork?.());
 $('back').addEventListener('click', () => { if (!busy) { $('problem').hidden = true; show('start'); } });
 $('home').addEventListener('click', () => { if (!busy) { $('problem').hidden = true; show('start'); } });
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });

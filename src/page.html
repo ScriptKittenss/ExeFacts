@@ -45,7 +45,7 @@
     <div class="boxes wide">
       <section class="box" aria-labelledby="file-title">
         <h2 id="file-title">Check a file</h2>
-        <p class="note">An .exe or a .dll, like a game mod or an installer.</p>
+        <p class="note">An .exe or a .dll, like a game mod or an installer. Shortcuts and scripts work too.</p>
         <div id="problem" class="problem" role="alert" hidden></div>
         <div class="drop"><svg viewBox="0 0 72 84" aria-hidden="true"><path d="M8 2h38l24 24v50a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/><path d="M46 2v18a6 6 0 0 0 6 6h18"/><path class="arrow" d="M36 36v28M24 52l12 12 12-12"/></svg><p>Drop it here</p><button class="choose button main" type="button">Choose a file</button></div>
         <button id="sample" class="link" type="button">See a sample report</button>
@@ -63,7 +63,7 @@
       <h2>Tested on normal things first</h2>
       <p>A checker that cries wolf is useless, so it was run on programs and commands that people really use.</p>
       <div class="figures">
-        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 11 got “Be careful”, and 4 could not be read fully.</p></div>
+        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 1 got “Be careful”, and 4 could not be read fully.</p></div>
         <div><b>0 of 8,216</b><p>blocks from the guides of 3,900 real packages got “Don’t run”. 255 got “Be careful”.</p></div>
         <div><b id="count"></b><p>warning signs and abilities that it knows. Each one is a small rule that anyone can read.</p></div>
       </div>
@@ -73,7 +73,7 @@
       <h2>What it looks for</h2>
       <details class="looks"><summary><span class="title">In a file</span><span id="file-count" class="note"></span></summary><div class="lists">
         <div class="stop"><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
-        <div class="careful"><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li></ul></div>
+        <div class="careful"><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li><li>Has a script inside that does something risky</li></ul></div>
         <div class="info"><h3>Common abilities</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="list-info"></ul></div>
       </div></details>
       <details class="looks"><summary><span class="title">In a command</span><span id="command-count" class="note"></span></summary><div class="lists">
@@ -85,7 +85,7 @@
     <section id="how" class="wide how">
       <div>
         <h2>How it works</h2>
-        <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list.</p>
+        <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list. If something is packed inside, like in an installer, it opens that first and reads it too.</p>
         <p><strong>Commands:</strong> it cuts the command into steps, opens the parts that are written in code, and says what each step does.</p>
         <p>Each sign is a small rule. For example, the path of Chrome’s folder, the words <code>Login Data</code> and the function that unlocks them together mean that the program can probably read your Chrome passwords.</p>
       </div>
@@ -96,9 +96,11 @@
       </div>
     </section>
   </div>
-  <div id="busy" class="wide" role="status">
-    <p id="reading"></p>
+  <div id="busy" class="wide">
+    <p id="reading" role="status"></p>
     <progress id="progress" max="1" value="0" aria-labelledby="reading"></progress>
+    <p id="so-far" class="note" aria-hidden="true"></p>
+    <button id="cancel" class="button" type="button">Cancel</button>
   </div>
   <article id="report"></article>
 </main>

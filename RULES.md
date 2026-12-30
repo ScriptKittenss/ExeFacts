@@ -31,6 +31,13 @@ One warning sign is one small file. You can make one in Notepad. Rules for progr
   - `exact` is the same, but big and small letters must match. Use it for short words that would match by luck.
   - `calls` is the name of a Windows function. Leave off the A or W at the end.
   - `libs` is a DLL the program uses, like `ws2_32.dll`.
+- **expected:** you can leave it out. It is for a `careful` rule that a well-known part, like a browser engine, sets off in many normal programs. `text` is something only that part has, and `what` says what it is. The sign is then listed as a common ability with that reason. If the same file also has it in any other place, it is a warning again.
+
+```json
+"expected": [
+  { "text": ["vfwcap"], "what": "FFmpeg, a video tool that many programs use" }
+]
+```
 
 ## A rule for commands
 

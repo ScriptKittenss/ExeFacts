@@ -45,7 +45,7 @@ export async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   exe.full = help.over || help.cut; // there was more than the limits allow
 
   const packer = exe.sections.map(s => PACKERS.find(([re]) => re.test(s.name))).find(Boolean);
-  const opened = by => exe.opened.some(o => o.by === by && o.files);
+  const opened = by => exe.opened.some(o => (o.by === by || /^(CAB|MSI)$/.test(o.by) && /WiX|IExpress|InstallShield/.test(by)) && o.files), some = exe.full && exe.programs.length > 0;
   const glued = bytes.subarray(Math.max(...exe.sections.map(s => s.at + s.size), 0));
   const installer = python ? null : INSTALLERS.find(([mark]) => indexOf(bytes, mark) >= 0) ||
     (glued.length > 4096 && GLUED.find(([mark]) => indexOf(glued.subarray(0, 1 << 20), mark) >= 0));
@@ -56,7 +56,7 @@ export async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   else if ([...exe.names.keys()].some(n => SCRAMBLED_NET.some(re => re.test(n)))) exe.blind = { why: 'scrambled', by: '.NET' };
   else if (indexOf(bytes, 'AU3!EA0') >= 0) exe.blind = { why: 'script', by: 'AutoIt' };
   else if (installer && !opened(installer[1]) && (exe.unread > 1 / 3 || glued.length > 4096 && (exe.unread > 0.1 || !exe.opened.length))) exe.blind = { why: /ZIP|Rar|7-Zip/i.test(installer[1]) ? 'attached' : 'installer', by: installer[1] };
-  else if (!packer && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3) exe.blind = { why: 'hidden', by: '' };
+  else if (!packer && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3 && !some) exe.blind = { why: 'hidden', by: '' };
   if (exe.blind && depth && help.over) exe.blind = { why: 'limit', by: '' };
   if (exe.blind) exe.unread = Math.max(exe.unread, 0.67);
   if (!depth) exe.map = drawMap(bytes, exe.ranges);

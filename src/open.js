@@ -1,6 +1,7 @@
 // Finds the boxes in a file, opens them with the openers from boxes.js, and sorts what comes out:
 // programs are read like the file itself, and everything else is searched as text. Nothing is ever run.
-import { innoCalls, mediaEnd, openCab, openGzip, openInnoData, openInnoScript, openLzma, openNetBundle, openNetResources, openNsis, openSeven, openUpx, openXz, openZip, openZlib, openZstd } from './boxes.js';
+import { innoCalls, mediaEnd, openCab, openGzip, openInnoData, openInnoScript, openLzma, openMsi, openNetBundle, openNetResources, openNsis, openSeven, openUpx, openXz, openZip, openZlib, openZstd } from './boxes.js';
+import { isType } from './file-types.js';
 import { disorder, lastIndexOf, latin1, readExe, readHeaders, zText } from './reader.js';
 import { Full, Sink } from './unpack.js';
 import { unBrotli } from '../vendor/brotli.js';
@@ -49,7 +50,7 @@ export class Help {
 }
 
 const FIRST = new Uint8Array(256); // the first letters of all the marks below
-for (const c of '\x1f\x28\x37\x49\x4d\x4f\x50\x52\x55\x5d\x66\x77\x78\x7a\x89\x8b\xef\xfd\xff') FIRST[c.charCodeAt(0)] = 1;
+for (const c of '\x1f\x28\x37\x49\x4d\x4f\x50\x52\x55\x5d\x66\x77\x78\x7a\x89\x8b\xd0\xef\xfd\xff') FIRST[c.charCodeAt(0)] = 1;
 const MEDIA = { 0x89: 0x50, 0xff: 0xd8, 0x4f: 0x67, 0x52: 0x49, 0x77: 0x4f, 0x49: 0x44, 0x66: 0x74 }; // first two letters of pictures, sound and fonts
 
 // Says which box may start here, if any
@@ -65,6 +66,7 @@ function boxAt(b, i, exe, steps) {
     case 0x5d: return next(0, 0) && !b[i + 4] !== !b[i + 3] && (!b[i + 9] || b[i + 5] === 0xff && b[i + 12] === 0xff) && openLzma;
     case 0x4d: return next(0x53, 0x43, 0x46) ? openCab : next(0x5a) && (i > 0 || !exe) && openProgram;
     case 0xef: return next(0xbe, 0xad, 0xde, 0x4e, 0x75, 0x6c, 0x6c, 0x73, 0x6f, 0x66, 0x74) && ((b, at, help) => openNsis(b, at - 4, help));
+    case 0xd0: return next(0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1) && openMsi;
     case 0x7a: return next(0x6c, 0x62, 0x1a) && openInnoData;
     case 0x49: if (next(0x6e, 0x6e, 0x6f, 0x20, 0x53, 0x65, 0x74, 0x75, 0x70, 0x20, 0x53, 0x65, 0x74, 0x75, 0x70, 0x20, 0x44, 0x61, 0x74, 0x61, 0x20, 0x28)) return openInnoScript; break;
     case 0x55: return exe && next(0x50, 0x58, 0x21) && openUpx;
@@ -136,7 +138,7 @@ async function findBoxes(b, exe, known, help, inno) {
   return boxes;
 }
 
-const TOGETHER = /^(ZIP|7-Zip|CAB|NSIS|Inno Setup)$/; // boxes with many files. What comes out of the others is a part of the program itself
+const TOGETHER = /^(ZIP|7-Zip|CAB|MSI|NSIS|Inno Setup)$/; // boxes with many files. What comes out of the others is a part of the program itself
 
 /** Opens the boxes in b. exe is the program that b holds, or null. Its lists get everything that was found.
  * Gives { ranges: [{ at, end, kind, unread }], unread }: which parts were opened, and how many bytes nobody can read. */
@@ -180,12 +182,12 @@ async function sortOut(f, box, to, group, help, depth) {
     } catch (e) { if (!e.why) throw e; }
   }
   if (mediaEnd(b, 0) >= b.length * 0.9) return 0;
-  if (depth > DEEP || f.own) { group.layers.push({ name: f.name, bytes: b, script: isScript(f.name) }); return f.own ? 0 : noise(b, []); }
+  if (depth > DEEP || f.own) { group.layers.push({ name: f.name, bytes: b, script: isCode(f.name) }); return f.own ? 0 : noise(b, []); }
   const { ranges, unread } = await lookInside(b, null, [], help, depth, f.name, to, group, f.mixed);
   // The programs that were found in it are read on their own, so only the rest is text
   let at = 0;
-  for (const r of ranges.filter(r => r.end - r.at > 256).sort((x, y) => x.at - y.at)) { if (r.at > at) group.layers.push({ name: f.name, bytes: b.subarray(at, r.at), script: isScript(f.name) }); at = Math.max(at, r.end); }
-  if (at < b.length) group.layers.push({ name: f.name, bytes: b.subarray(at), script: isScript(f.name) });
+  for (const r of ranges.filter(r => r.end - r.at > 256).sort((x, y) => x.at - y.at)) { if (r.at > at) group.layers.push({ name: f.name, bytes: b.subarray(at, r.at), script: isCode(f.name) }); at = Math.max(at, r.end); }
+  if (at < b.length) group.layers.push({ name: f.name, bytes: b.subarray(at), script: isCode(f.name) });
   return unread;
 }
 
@@ -195,10 +197,10 @@ function ownName({ bytes: b, mixed }) {
   const key = [...'OriginalFilename'].join('\0'), at = lastIndexOf(b, key);
   if (at < 0) return '';
   const name = zText(b.subarray(at + 34, at + 160).filter((c, i) => !(i & 1)).subarray(b[at + 34] ? 0 : 1), 0, 60);
-  return /^[\w][\w .()-]*\.(exe|dll|sys|ocx|pyd)$/i.test(name) ? name : '';
+  return /^\w[\w .()-]*$/.test(name) && isType(name, 'program', 'programPart') ? name : '';
 }
 
-const isScript = name => /\.(pyc?|ps1|psm1|vbs|vbe|js|bat|cmd|ahk|lua)$/i.test(name);
+const isCode = name => isType(name, 'shellScript', 'windowsScript', 'appCode', 'packedCode');
 
 // How many bytes look like packed or locked data and were not opened
 function noise(b, ranges) {

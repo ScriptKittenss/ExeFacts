@@ -45,6 +45,9 @@ test('broken rules are refused with a clear reason', () => {
   assert.match(why(r => { r.find = [{ text: ['one clue'] }]; }), /at least 2 clues/);
   assert.match(why(r => { r.find = [{ text: ['one clue', 'two clue'], need: 5 }]; }), /"need" must be a number/);
   assert.match(why(r => { r.find = [{ text: ['wallet.dat', 'my\\wallet.dat'], need: 2 }]; }), /count twice/);
+  assert.match(why(r => { r.expected = [{ text: ['part name'], what: 'a part' }]; }), /Only a "careful" rule/);
+  assert.match(why(r => { r.level = 'careful'; r.expected = [{ text: ['abc'], what: 'a part' }]; }), /"expected" must be a list/);
+  assert.equal(why(r => { r.level = 'careful'; r.expected = [{ text: ['part name'], what: 'a part' }]; }), '');
   assert.match(why(r => { r.find = []; }), /at least one line/);
   assert.match(why(r => { r.finds = []; }), /typo/);
   assert.match(checkRule('My Rule', good()).join(' '), /small letters/);

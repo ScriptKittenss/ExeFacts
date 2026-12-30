@@ -1,8 +1,9 @@
 // Reads a pasted command, opens the parts that are written in code, and explains it piece by piece.
 // Nothing here ever runs the command.
-import { OPTIONS, PHRASES, PROGRAMS } from './programs.js';
+import { commandName, lastPart } from './file-types.js';
+import { OPTIONS, PHRASES, PROGRAMS, STARTERS } from './programs.js';
 
-const KNOWN = new Map(Object.entries(PROGRAMS).flatMap(([names, says]) => names.split(' ').map(n => [n, says])));
+export const KNOWN = new Map(Object.entries(PROGRAMS).flatMap(([names, says]) => names.split(' ').map(n => [n, says])));
 const SHELLS = /^(powershell|pwsh|cmd|bash|sh|zsh|dash|sudo|doas|start|conhost|env|nohup|time|xargs|su|gsudo|iex|invoke-expression|eval|exec|foreach-object|%|command)$/;
 const UNSEEN = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\u{e0000}-\u{e007f}]/gu;
 const LOOKALIKES = Object.fromEntries([...'аacсeеoоpрxхyуiіjјsѕhһdԁlӏAАBВCСEЕHНKКMМOОPРTТXХoοvνOΟAΑ'].join('').match(/[a-zA-Z][^a-zA-Z]|[^a-zA-Z][a-zA-Z]/g).map(p => /[a-zA-Z]/.test(p[0]) ? [p[1], p[0]] : [p[0], p[1]]));
@@ -32,7 +33,7 @@ export async function readCommand(typed, rules) {
       })) for (const s of seen) add(rule, s.length > 120 ? s.slice(0, 117) + '...' : s, n);
     }
     for (const s of savedAndRun(plain)) add(rules.find(r => r.id === 'download-and-run') || BUILT_IN['runs-from-elsewhere'], shorten(s), n);
-    const share = plain.match(/(?:^|[;&|\n{(]|\b(?:start|start-process|saps|regsvr32|rundll32|powershell|pwsh|cmd|explorer|msiexec|mshta|wscript|cscript|call)\b(?:\s+[-/][\w:]+)*)\s*["'&. ]{0,6}(\\\\[\w.@-]+\\\S+)/i);
+    const share = plain.match(FROM_SHARE);
     if (share) add(BUILT_IN['runs-from-elsewhere'], shorten(share[1]), n);
     let parts = explain(flat);
     if (depth && parts.every(p => p.unknown) && !/[\\/|;$&(]|\.\w/.test(flat)) parts = [{ text: shorten(flat), says: 'Just text, not a command.', depth: 0 }];
@@ -102,7 +103,9 @@ function simplify(flat) {
 }
 
 // Downloads a file under a name, and later runs that name
-const RUNNERS = '(?:(?:&|\\.|bash|sh|zsh|start|saps|start-process|invoke-item|ii|call|open|cmd \\/c|cmd|msiexec \\/\\w+|python3?|perl|node|wscript|cscript|rundll32|regsvr32|(?:powershell|pwsh)(?: -\\w+(?: bypass| hidden)?)*)(?: \\/\\w+| -\\w+)* )*';
+const RUNNERS = '(?:(?:hdiutil \\w+|installer|&|\\.|bash|sh|zsh|invoke-item|ii|open|cmd \\/c|cmd|msiexec \\/\\w+|python3?|perl|node|' + STARTERS + '|(?:powershell|pwsh)(?: -\\w+(?: bypass| hidden)?)*)(?: \\/\\w+| -\\w+)* )*';
+// A file on another computer, like \\\\server\\share\\a.exe, that gets started
+const FROM_SHARE = new RegExp(`(?:^|[;&|\\n{(]|\\b(?:${STARTERS}|powershell|pwsh|cmd|explorer|msiexec)\\b(?:\\s+[-/][\\w:]+)*)\\s*["'&. ]{0,6}(\\\\\\\\[\\w.@-]+\\\\\\S+)`, 'i');
 function savedAndRun(t) {
   const out = [], names = [];
   if (!/\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|downloadfile|bitsadmin|start-bitstransfer|certutil|aria2c|msiexec)\b/i.test(t)) return out;
@@ -218,7 +221,7 @@ export function explain(flat, depth = 0) {
     if (/^(#|::|rem\b)/i.test(text)) { part.says = 'A note. It does nothing, so what it claims proves nothing.'; continue; }
     const link = urls(text).map(hostOf).filter(Boolean), to = link.length ? ` from ${[...new Set(link)].join(' and ')}` : '';
     const words = text.replace(/^[&.]\s+|^[({]\s*/, '').replace(/^(\w+=("[^"]*"|'[^']*'|\S*)\s+)+(?=\S)/, '');
-    const name = (words.match(/^(?:"([^"]+)"|'([^']+)'|([^\s("'|]+))/)?.slice(1).find(Boolean) || '').replace(/^.*[\\/](?=[^\\/]+$)/, '').replace(/\.(exe|cmd|bat|com)$/i, '').toLowerCase();
+    const name = commandName(lastPart(words.match(/^(?:"([^"]+)"|'([^']+)'|([^\s("'|]+))/)?.slice(1).find(Boolean) || '')).toLowerCase();
     const known = KNOWN.get(name), phrase = PHRASES.find(([re]) => re.test(text));
     part.says = (/^new-object$/.test(name) && phrase?.[1] || known || phrase?.[1] || '').replace('something{to}', `something${to || ' from the internet'}`).replace('{to}', to);
     if (known) for (const [re, list] of OPTIONS) if (re.test(name)) for (const [look, says] of list) if (look.test(' ' + words)) part.says += ' ' + says;

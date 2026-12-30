@@ -5,13 +5,18 @@
   "normal": "Some video downloaders do this, but only when you ask them to.",
   "find": [
     {
-      "text": ["encrypted_value", "browser_cookie3", "moz_cookies"]
+      "exact": ["encrypted_value"],
+      "text": ["browser_cookie3", "moz_cookies"]
     },
     {
-      "text": ["host_key", "browser_cookie3", "moz_cookies"]
+      "exact": ["host_key"],
+      "text": ["browser_cookie3", "moz_cookies"]
     },
     {
       "text": ["Google\\Chrome\\User Data", "Google\\\\Chrome\\\\User Data", "Google/Chrome/User Data", "Microsoft\\Edge\\User Data", "Microsoft\\\\Edge\\\\User Data", "Microsoft/Edge/User Data", "BraveSoftware\\Brave-Browser", "BraveSoftware\\\\Brave-Browser", "BraveSoftware/Brave-Browser", "Opera Software\\Opera", "Opera Software\\\\Opera", "Yandex\\YandexBrowser", "Firefox\\Profiles", "Firefox/Profiles", "browser_cookie3"]
     }
+  ],
+  "expected": [
+    { "text": ["sbox_alternate_desktop_", "GetInstallDetailsPayload"], "what": "a web browser engine. It keeps the cookies of its own windows" }
   ]
 }

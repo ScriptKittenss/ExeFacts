@@ -32,9 +32,13 @@ Both are made-up samples. Press **See a sample report** on the page to open them
 
 An `.exe` holds code, text, and a list of the Windows functions that the program wants to use. ExeFacts reads the text and that list. It never runs the file.
 
-Most downloads are packed, so it also looks inside: UPX, ZIP, 7-Zip and CAB, installers made with NSIS or Inno Setup, single-file .NET programs, Python programs made with PyInstaller, and apps made with Tauri. Every program it finds in there gets the same check, and the report says in which file a sign was found. What it can't open, it says so: RAR, files with a password, LZX packed CABs, and protectors like VMProtect and Themida.
+Most downloads are packed, so it also looks inside: UPX, ZIP, 7-Zip and CAB, installers made with NSIS, Inno Setup, WiX or MSI, single-file .NET programs, Python programs made with PyInstaller, and apps made with Tauri. Every program it finds in there gets the same check, and the report says in which file a sign was found. What it can't open, it says so: RAR, files with a password, and protectors like VMProtect and Themida.
 
-It reads `.dll` files too. If you drop something else, like a ZIP, a shortcut or an `.msi`, it tells you what that is and what to do next. The text of a script, like a `.bat` or a `.ps1`, can go straight to the command checker.
+It reads `.dll` files too. A big installer can take a minute. The page shows how far it is, stays usable, and has a Cancel button.
+
+**Shortcuts:** a `.lnk` file can start a hidden command, and fake invoices and games use that. Drop one, and you see the whole command, checked like any other, and the tricks that hide it.
+
+If you drop something else, like a ZIP or an `.msi`, it tells you what that is and what to do next. The text of a script, like a `.bat` or a `.ps1`, can go straight to the command checker.
 
 ## Commands
 
@@ -50,8 +54,8 @@ Each sign is one small rule file, and you don't need to know how to code. Read [
 
 **Files:** checked on December 30, 2026 with 521 normal Windows programs. They include Node.js, Firefox, Inkscape, Git, WinSCP, NetHack, a game built on the Doom engine, the Stride game studio and 105 programs from Wine.
 
-- 506 had no warning signs
-- 11 got "be careful": Firefox, Electron and three Node.js programs can change other running programs, five FFmpeg ones can use a webcam, and one runs hidden PowerShell commands. Those things really are in them.
+- 516 had no warning signs
+- 1 got "be careful", because it can run hidden PowerShell commands. That is really in it.
 - 4 got "can't see inside" or "part of this file can't be read"
 - 0 got "don't run this file"
 
@@ -62,7 +66,9 @@ Each sign is one small rule file, and you don't need to know how to code. Read [
 - 104 got "not known here" or "can't read all of it"
 - 0 got "don't run this command". Some did at first, like writing a system to an SD card, and those signs were fixed.
 
-**Installers:** 26 big downloads were opened too, like the setup files of Git, OBS Studio, ShareX, Audacity, Notepad++, Mod Organizer, Vortex and Playnite. None got "don't run this file". Many got "be careful", because a big installer holds a hundred programs and one of them can often do something unusual.
+**Installers:** 26 big downloads were opened too, like the setup files of Git, OBS Studio, ShareX, Audacity, Notepad++, Mod Organizer, Vortex and Playnite. None got "don't run this file". 5 got "be careful", and each one has what the report says: Mod Organizer, Vortex, Sandboxie and Audacity hold a program that can change other running programs, and yt-dlp can read browser cookies.
+
+Many normal apps have a browser engine, Node.js or FFmpeg inside, and those can do unusual things by design. The report lists that as a common ability and says where it comes from. If any other part of the same file can do it too, it is a warning again.
 
 It has not been tried on real malware yet.
 
@@ -83,8 +89,11 @@ node --test       runs the tests
 
 - `src/reader.js` reads the `.exe`, `src/open.js` finds what is packed inside, `src/boxes.js` and `src/unpack.js` open it, and `src/scan.js` holds the rules against it
 - `src/command.js` reads a command, and `src/programs.js` says what well-known programs do
-- `src/kinds.js` says what a file is when it is not an `.exe`
+- `src/kinds.js` says what a file is when it is not an `.exe`, and `src/shortcut.js` reads shortcuts
+- `src/work.js` runs the slow part in a worker, so that the page does not freeze
 - `src/app.js`, `src/words.js`, `src/page.html` and `src/style.css` are the page
+
+File endings, like `.bat` and `.hta`, are all in `src/file-types.js`. Add new ones there and nowhere else: a test fails if a list of them is typed in another file. Put other shared lists in the file that is named for them, like the list of known programs in `src/programs.js`.
 
 The tests use pretend programs that only hold words (some of them packed with the real packers), and made-up commands that only point at example.com. There is no malware here, so please don't add any.
 

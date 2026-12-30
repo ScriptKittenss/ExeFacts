@@ -2,13 +2,13 @@
 // and a helper that unpacks with a limit (see open.js). It gives { by, end, files: [{ name, bytes }], locked }, or null when it is no such box.
 // Nothing in a box is ever run.
 import { disorder, indexOf, latin1, zText } from './reader.js';
-import { inflate, lzma2, Lzma, nrv } from './unpack.js';
+import { lastPart } from './file-types.js';
+import { bzip2, inflate, lzma2, Lzma, lzx, nrv } from './unpack.js';
 import { unZstd } from '../vendor/zstd.js';
 
 const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
 const wide16 = b => new TextDecoder('utf-16le').decode(b);
 const adler = b => { let x = 1, y = 0; for (let i = 0; i < b.length;) { for (const end = Math.min(i + 3800, b.length); i < end; i++) y += x += b[i]; x %= 65521; y %= 65521; } return (y << 16 | x) >>> 0; };
-const lastPart = path => path.split(/[\\/]/).pop();
 
 /** LZMA with its settings in front, as most installers store it. */
 function* lzmaAlone(src, at, end, sink, size = -1, skip = 5) { const box = new Lzma(sink); box.propsByte(src[at]); return yield* box.run(src, at + skip, end, size); }
@@ -83,6 +83,7 @@ export async function openZip(b, at, help) {
     if (flags & 1) locked++;
     else if (how === 0) got = { bytes: b.subarray(from, from + packed), end: from + packed };
     else if (how === 8) got = await help.unpack(sink => inflate(b, from, sink));
+    else if (how === 12) got = await help.unpack(sink => bzip2(b.subarray(from, from + packed), 0, sink));
     else if (how === 14) got = await help.unpack(sink => lzmaAlone(b, from + 4, from + packed, sink, size));
     else if (how === 93) got = await help.unpack(sink => unZstd(b.subarray(from, from + packed), sink));
     else if (how === 95) got = (await openXz(b, from, help))?.files[0] || null;
@@ -124,6 +125,7 @@ export async function openSeven(b, at, help) {
         case '30101': return one(sink => lzmaAlone(join(c.props, s), 0, s.length + 5, sink, size));
         case '21': return one(sink => lzma2(s, 0, s.length, sink));
         case '40108': return one(sink => inflate(s, 0, sink));
+        case '40202': return one(sink => bzip2(s, 0, sink));
         case '4f71101': return one(sink => unZstd(s, sink));
         case '3': { const o = s.slice(); unDelta(o, c.props[0] + 1); return { bytes: o, part: src.part }; }
         case '4': case '3030103': { const o = s.slice(); unCall(o); return { bytes: o, part: src.part }; }
@@ -289,6 +291,13 @@ export async function openCab(b, at, help) {
   for (let n = v.getUint16(at + 26, true); n--; i += 8 + extraFolder) {
     let from = at + v.getUint32(i, true), left = v.getUint16(i + 4, true);
     const how = b[i + 6] & 15;
+    if (how === 3) { // LZX
+      const parts = [], window = b[i + 7];
+      let size = 0;
+      for (; left-- && from + 8 < b.length; from += 8 + extraData + v.getUint16(from + 4, true)) { parts.push(b.subarray(from + 8 + extraData, from + 8 + extraData + v.getUint16(from + 4, true))); size += v.getUint16(from + 6, true); }
+      folders.push(help.over ? null : await help.unpack(sink => lzx(join(...parts), window, size, sink), true));
+      continue;
+    }
     folders.push(how > 1 ? null : await help.unpack(function* (sink) {
       for (; left--;) {
         const packed = v.getUint16(from + 4, true), data = from + 8 + extraData;
@@ -312,13 +321,13 @@ export async function openCab(b, at, help) {
 // ---- NSIS installers
 export async function openNsis(b, at, help) {
   const v = view(b), headSize = v.getUint32(at + 20, true), end = Math.min(b.length, at + v.getUint32(at + 24, true));
-  const from = at + 28, first = v.getUint32(from, true), files = [], flagged = i => b[i] < 2 && looksLzma(b, i + 1) ? 1 : 0;
+  const from = at + 28, first = v.getUint32(from, true), files = [], flagged = i => b[i] < 2 && looksLzma(b, i + 1) ? 1 : 0, looksBzip = i => b[i] === 0x31 && b[i + 1] < 14;
   if (end <= from || headSize < 32) return null;
   let head, body = b.subarray(from, end), start, each = null, lost = 0;
   const lz = looksLzma(b, from) || flagged(from);
-  if (lz || b[from + 3] !== 0x80 && first !== headSize) { // everything in one piece
+  if (lz || looksBzip(from) || b[from + 3] !== 0x80 && first !== headSize) { // everything in one piece
     const skip = lz ? flagged(from) : 0;
-    const got = await help.unpack(sink => lz ? lzmaAlone(b, from + skip, end, sink) : inflate(b, from, sink), true);
+    const got = await help.unpack(sink => lz ? lzmaAlone(b, from + skip, end, sink) : looksBzip(from) ? bzip2(b, from, sink, true) : inflate(b, from, sink), true);
     if (!got || got.bytes.length < headSize + 4 || view(got.bytes).getUint32(0, true) !== headSize) return { by: 'NSIS', end, files, locked: false, closed: true };
     if (skip && b[from]) unCall(got.bytes);
     if (got.part) lost = end - got.end;
@@ -328,7 +337,7 @@ export async function openNsis(b, at, help) {
     each = async (i, size, packed) => {
       if (!packed) return { bytes: body.subarray(i, i + size) };
       const skip = flagged(from + i), lz = skip || looksLzma(body, i);
-      const got = await help.unpack(sink => lz ? lzmaAlone(body, i + skip, i + size, sink) : inflate(body, i, sink));
+      const got = await help.unpack(sink => lz ? lzmaAlone(body, i + skip, i + size, sink) : looksBzip(from + i) ? bzip2(body, i, sink, true) : inflate(body, i, sink));
       if (got && skip && body[i]) unCall(got.bytes);
       return got;
     };
@@ -533,4 +542,38 @@ function mp3End(b, at) {
     at += Math.floor(144000 * rate / speed) + (b[at + 2] >> 1 & 1);
   }
   return n > 3 ? Math.min(at, b.length) : 0;
+}
+
+// ---- MSI installers. The file is like a small disk of its own: a table says which piece comes after which.
+export async function openMsi(b, at, help) {
+  const v = view(b), size = 1 << v.getUint16(at + 30, true), small = 1 << v.getUint16(at + 32, true), cut = v.getUint32(at + 56, true);
+  if (size !== 512 && size !== 4096 || small !== 64) return null;
+  const place = n => at + (n + 1) * size, per = size / 4, most = Math.ceil((b.length - at) / size), tables = [];
+  for (let i = 0; i < 109; i++) { const n = v.getUint32(at + 76 + i * 4, true); if (n < most) tables.push(n); }
+  for (let n = v.getUint32(at + 68, true), k = 0; n < most && place(n) + size <= b.length && k < 10000; k++) {
+    for (let i = 0; i < per - 1; i++) { const t = v.getUint32(place(n) + i * 4, true); if (t < most) tables.push(t); }
+    n = v.getUint32(place(n) + size - 4, true);
+  }
+  const after = n => { const t = tables[Math.floor(n / per)]; return t === undefined || place(t) + size > b.length ? -1 : v.getUint32(place(t) + n % per * 4, true); };
+  const chain = (n, want) => { // the pieces of one file, as few and as long as possible
+    const parts = [];
+    let got = 0, end = at;
+    for (let k = 0; n < most && n >= 0 && k <= most && got < want; k++, n = after(n)) {
+      const from = place(n), last = parts.at(-1);
+      if (from + size > b.length + size) break;
+      if (last && last[1] === from) last[1] += size; else parts.push([from, from + size]);
+      got += size; end = Math.max(end, from + size);
+    }
+    return { bytes: parts.length === 1 ? b.subarray(parts[0][0], Math.min(parts[0][0] + want, parts[0][1])) : join(...parts.map(([f, t]) => b.subarray(f, t))).subarray(0, want), end };
+  };
+  const list = chain(v.getUint32(at + 48, true), 64 << 20).bytes, w = view(list), files = [];
+  let end = at + size, used = 0;
+  for (let i = 0; i + 128 <= list.length && files.length < 5000 && !help.over; i += 128) {
+    const kind = list[i + 66], first = w.getUint32(i + 116, true), n = w.getUint32(i + 120, true);
+    if (kind === 5 || kind !== 2 || n < cut || !n || n > b.length || (used += n) > b.length * 2) continue; // the smallest ones are not needed
+    const { bytes, end: to } = chain(first, n);
+    end = Math.max(end, to);
+    files.push({ name: '', bytes });
+  }
+  return files.length ? { by: 'MSI', end, files } : null;
 }

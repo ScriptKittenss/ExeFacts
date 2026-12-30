@@ -22,12 +22,12 @@ export const PROBLEMS = {
   empty: 'This file is empty. The download probably failed.',
   big: 'This file is over 700 MB, which is too big to check here.',
   folder: 'This is a folder. Open it and drop the .exe that is inside.',
+  odd: 'Something in this file could not be handled here, so there is no answer. Treat it as unknown.',
   memory: 'This device could not open the file. It may be too big for the memory that is free.',
 };
 
 export const LEVELS = { stop: 'Strong sign', careful: 'Weaker sign', info: 'Common' };
 export const MADE = { normal: 'Windows program', dotnet: '.NET program', python: 'Python program (PyInstaller)' };
-
 
 export const COMMAND_ANSWERS = {
   stop: { title: 'Don’t run this command', say: n => `${n} strong warning ${n === 1 ? 'sign' : 'signs'}. Normal install guides almost never have ${n === 1 ? 'this' : 'these'}.` },
@@ -35,4 +35,12 @@ export const COMMAND_ANSWERS = {
   blind: { title: 'Can’t read all of this command', say: () => 'A part of it is written in code that could not be opened, so nobody can tell you what it does. Don’t run it unless you know who wrote it and why.' },
   strange: { title: 'This command is not known here', say: () => 'It runs something that this page knows nothing about, so it can’t tell you what would happen. Check that you copied a command, and all of it.' },
   none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Something can be missed, so run it only if you know what it is for.' },
+};
+
+export const SHORTCUT_ANSWERS = {
+  stop: { title: 'Don’t open this shortcut', say: n => `${n} strong warning ${n === 1 ? 'sign' : 'signs'}. Normal shortcuts almost never have ${n === 1 ? 'this' : 'these'}.` },
+  careful: { title: 'Be careful with this shortcut', say: () => 'It starts a command, not only a program. Open it only if you know who made it and what it is for.' },
+  blind: { title: 'Can’t read all of this shortcut', say: () => 'A part of its command is written in code that could not be opened, so nobody can tell you what it does. Don’t open it.' },
+  strange: { title: 'This shortcut starts an unknown program', say: () => 'It gives a command to a program that this page knows nothing about. To check the program, drop the .exe itself here.' },
+  none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Open it only if you know what it is for. To check the program that it starts, drop the .exe itself here.' },
 };

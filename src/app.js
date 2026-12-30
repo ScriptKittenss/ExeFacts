@@ -1,9 +1,9 @@
 import { checkRule } from './check-rule.js';
 import { BUILT_IN, readCommand, showHidden } from './command.js';
 import { makeExample, SAMPLE_COMMAND } from './example.js';
-import { whatIsIt } from './kinds.js';
-import { scan } from './scan.js';
-import { ANSWERS, BLIND, COMMAND_ANSWERS, LEVELS, MADE, PROBLEMS } from './words.js';
+import { examine } from './work.js';
+import { judgeShortcut } from './shortcut.js';
+import { ANSWERS, BLIND, COMMAND_ANSWERS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS } from './words.js';
 import { COMMAND_RULES, RULES } from './rules-list.js';
 
 const $ = id => document.getElementById(id);
@@ -91,7 +91,7 @@ const wherePart = s => s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) :
 function sign({ rule, seen }, number, where, source = 'Found in the file') {
   return el(`li.${rule.level}`, el('details', number > 0 && { id: `sign-${number}` },
     el('summary', number > 0 && el('span.number', number), el('span.title', rule.title), number > 0 && el('span.level', LEVELS[rule.level])),
-    el('div.more', el('p', rule.why), el('p', el('strong', 'Is that normal? '), rule.normal),
+    el('div.more', el('p', rule.why), el('p', el('strong', 'Is that normal? '), rule.expected?.what ? `Here, yes. It was found in ${rule.expected.what}.` : rule.normal),
       el('table', el('thead', el('tr', el('th', { scope: 'col' }, source), el('th', { scope: 'col' }, 'Where'))),
         el('tbody', seen.slice(0, 8).map(s => el('tr', el('td', el('code', s.text)), el('td', where(s)))))),
     ),
@@ -99,18 +99,20 @@ function sign({ rule, seen }, number, where, source = 'Found in the file') {
 }
 
 // ---- the report on a command
-function commandReport(r, sample) {
+function commandReport(r, sample, file) {
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
-  const answer = COMMAND_ANSWERS[r.answer === 'blind' && !r.blind ? 'strange' : r.answer];
-  const where = s => s.layer ? `Hidden part ${s.layer}` : 'Main command';
+  const answer = (file ? SHORTCUT_ANSWERS : COMMAND_ANSWERS)[r.answer === 'blind' && !r.blind ? 'strange' : r.answer];
+  const where = s => s.layer < 0 ? 'The shortcut' : s.layer ? `Hidden part ${s.layer}` : 'Main command';
   const list = (f, i) => sign(f, i, where, 'Found in the command');
   const ran = r.found.some(f => f.rule.id === 'download-and-run' || f.rule.id === 'hidden-window' || f.rule.id === 'runs-a-web-page');
   $('report').replaceChildren(
     verdict(r.answer, signs, common, [
       sample && el('p.sample', 'Sample report for a made-up command'),
+      file && el('p.sample', 'A shortcut that starts a command'),
       el('h1', { tabindex: '-1' }, answer.title),
       el('p', answer.say(signs.filter(f => f.rule.level === 'stop').length)),
       signs.some(f => f.rule.id === 'fake-human-check') && el('p', 'No real website asks you to run a command to prove that you are human.'),
+      file && el('p.file', file.name),
     ]),
     el('div.wide.columns', el('div.main-part',
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => list(f, i + 1)))),
@@ -136,7 +138,7 @@ function commandReport(r, sample) {
   );
 }
 
-async function check(text, sample) {
+async function check(text, sample, file) {
   if (busy) return;
   const box = $('command-problem');
   box.hidden = true;
@@ -145,7 +147,7 @@ async function check(text, sample) {
   if (trouble) { box.textContent = trouble; box.hidden = false; $('command').focus(); return; }
   let result;
   try { result = await readCommand(text, commandRules); } catch { box.textContent = 'This command could not be read. Treat it as unknown, and don’t run it.'; box.hidden = false; return; }
-  commandReport(result, sample);
+  commandReport(file ? judgeShortcut(result, file.hides) : result, sample, file);
   show('report');
   $('report').querySelector('h1').focus({ preventScroll: true });
 }
@@ -181,7 +183,7 @@ function mapView(r, signs) {
     el('p.note', 'Each bar is a piece of the file. Taller bars hold denser data.', opened + media + packed === 0 && ' No packed pieces were seen.',
       pins.length > 0 && ' The numbers show where the warning signs are.'),
     r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
-      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.exe.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
+      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
 }
 
 function open(number) {
@@ -204,30 +206,68 @@ function problem(...content) {
   $('problem').hidden = false;
 }
 
-async function look(name, bytes, sample) {
-  const bar = $('progress');
+let stopWork = null; // ends the check that is running
+
+/** Runs examine from work.js in a worker made from this page's own script. It has the same lock as the page: no connections. */
+function inWorker(job, say) {
+  return new Promise((done, fail) => {
+    const code = document.querySelector('script[type=module]').textContent.split('// ==== The page starts here')[0];
+    const url = URL.createObjectURL(new Blob([code, `onmessage = async ({ data }) => {
+      let last = 0;
+      const say = async (share, files) => { if (Date.now() - last > 90) { last = Date.now(); postMessage({ share, files }); } };
+      try { postMessage({ out: await examine(data, say) }); } catch (e) { postMessage({ failed: String(e) }); }
+    };`], { type: 'text/javascript' }));
+    const worker = new Worker(url), end = () => { worker.terminate(); URL.revokeObjectURL(url); };
+    let started = false;
+    stopWork = () => { end(); done(null); };
+    worker.onmessage = ({ data }) => {
+      started = true;
+      if (data.out) { end(); done(data.out); } else if (data.failed) { end(); fail(new Error(data.failed)); } else say(data.share, data.files);
+    };
+    worker.onerror = () => { end(); started ? done({ trouble: 'memory' }) : fail(new Error('no worker')); };
+    worker.postMessage(job);
+  });
+}
+
+// The same without a worker, for browsers that don't allow one here
+async function inPage(job, say) {
+  let stopped = false;
+  stopWork = () => { stopped = true; };
+  try {
+    return await examine(job, async (share, files) => { say(share, files); await wait(0); if (stopped) throw Object.assign(new Error('stopped'), { stopped }); });
+  } catch (e) { if (e.stopped) return null; throw e; }
+}
+
+async function look(name, data, sample) {
+  const bar = $('progress'), started = Date.now();
   bar.value = 0;
   $('reading').textContent = `Reading ${name}`;
+  $('so-far').textContent = '';
   show('busy');
-  const started = Date.now();
-  let r;
-  try {
-    // Phones have less memory, so they open less
-    const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
-    r = await scan(bytes, name, rules, async share => {
-      if (share === null) { bar.removeAttribute('value'); $('reading').textContent = `Opening what is packed inside ${name}`; } else { bar.value = share; $('reading').textContent = `Checking ${name}`; }
-      await wait(0);
-    }, small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {});
-  } catch (e) {
-    if (PROBLEMS[e.why]) return problem(PROBLEMS[e.why]);
-    const { is, next, script } = whatIsIt(bytes, name);
+  $('cancel').focus({ preventScroll: true });
+  const say = (share, files) => {
+    if (share === null) bar.removeAttribute('value'); else bar.value = share;
+    const now = `${share === null ? 'Opening what is packed inside' : 'Checking'} ${name}`;
+    if ($('reading').textContent !== now) $('reading').textContent = now;
+    $('so-far').textContent = share === null ? `${count(files, 'part')} looked at so far` : `${Math.round(share * 100)}% checked`;
+  };
+  // Phones have less memory, so they open less
+  const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
+  const job = { ...data, name, rules, commandRules, sample, limits: small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {} };
+  let result;
+  try { result = await inWorker(job, say).catch(() => inPage(job, say)); } catch { result = { trouble: 'odd' }; }
+  stopWork = null;
+  if (!result) { busy = false; show('start'); document.querySelector('.choose').focus({ preventScroll: true }); return; }
+  if (result.trouble) return problem(PROBLEMS[result.trouble]);
+  if (result.what) {
+    const { is, next, script, hides } = result.what;
+    if (hides) { busy = false; show('start'); return check(script, false, { name, hides }); }
     return problem(el('strong', `${name} is ${is}.`), el('p', next),
       script && el('button.button', { type: 'button', onclick: () => { $('problem').hidden = true; $('command').value = script; check(script); } }, 'Check the script'));
   }
-  const hash = sample || !globalThis.crypto?.subtle ? '' : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   bar.value = 1;
   await wait(350 - (Date.now() - started)); // so that the screen does not flash
-  report(r, name, hash, sample);
+  report(result.r, name, result.hash, sample);
   busy = false;
   show('report');
   $('report').querySelector('h1').focus({ preventScroll: true });
@@ -239,9 +279,7 @@ async function take(file) {
   if (/\.json$/i.test(file.name)) return tryRule(file);
   if (file.size > 700e6) return problem(PROBLEMS.big);
   busy = true;
-  let bytes;
-  try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { return problem(PROBLEMS.memory); }
-  look(file.name, bytes, false);
+  look(file.name, { file }, false);
 }
 
 // Rule makers can drop their .json file on the page to check it and try it at once.
@@ -257,10 +295,11 @@ async function tryRule(file) {
 
 for (const b of document.querySelectorAll('.choose')) b.addEventListener('click', () => busy || $('file').click());
 $('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
-for (const id of ['sample', 'peek']) $(id).addEventListener('click', () => { if (!busy) { busy = true; look('free-skins-mod.exe', makeExample(), true); } });
+for (const id of ['sample', 'peek']) $(id).addEventListener('click', () => { if (!busy) { busy = true; look('free-skins-mod.exe', { bytes: makeExample() }, true); } });
 $('check').addEventListener('click', () => check($('command').value));
 $('command').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) check($('command').value); });
 $('command-sample').addEventListener('click', () => check(SAMPLE_COMMAND, true));
+$('cancel').addEventListener('click', () => stopWork?.());
 $('back').addEventListener('click', () => { if (!busy) { $('problem').hidden = true; show('start'); } });
 $('home').addEventListener('click', () => { if (!busy) { $('problem').hidden = true; show('start'); } });
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });

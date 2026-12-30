@@ -13,5 +13,10 @@
     {
       "calls": ["VirtualAllocEx", "NtMapViewOfSection", "VirtualProtectEx", "NtUnmapViewOfSection"]
     }
+  ],
+  "expected": [
+    { "text": ["sbox_alternate_desktop_", "GetInstallDetailsPayload"], "what": "a web browser engine. It does this to its own windows, to lock them down" },
+    { "text": ["process._debugProcess"], "what": "Node.js, which many apps are built on. It has this for finding bugs in its own programs" },
+    { "text": ["cygwin_internal"], "what": "a part that runs Linux tools on Windows. It starts its own programs this way" }
   ]
 }

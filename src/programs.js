@@ -45,6 +45,9 @@ export const PROGRAMS = {
   'slmgr': 'Changes how Windows is activated.', 'msg': 'Shows a message window.', 'wsl': 'Starts Linux inside Windows.',
 };
 
+// Windows programs that open the file you give them. A part of the patterns in command.js.
+export const STARTERS = 'start-process|start|saps|call|wscript|cscript|mshta|rundll32|regsvr32';
+
 // Extra words for an option, when that option is in the part. Programs, then [what to look for, what it means].
 export const OPTIONS = [
   [/^(powershell|pwsh|conhost|cmd|start|start-process|saps)$/, [

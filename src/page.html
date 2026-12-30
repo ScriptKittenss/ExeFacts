@@ -63,8 +63,8 @@
       <h2>Tested on normal things first</h2>
       <p>A checker that cries wolf is useless, so it was run on programs and commands that people really use.</p>
       <div class="figures">
-        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 10 got “Be careful”, and 9 could not be read.</p></div>
-        <div><b>0 of 8,216</b><p>blocks from the guides of 3,900 real packages got “Don’t run”. 254 got “Be careful”.</p></div>
+        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 11 got “Be careful”, and 4 could not be read fully.</p></div>
+        <div><b>0 of 8,216</b><p>blocks from the guides of 3,900 real packages got “Don’t run”. 255 got “Be careful”.</p></div>
         <div><b id="count"></b><p>warning signs and abilities that it knows. Each one is a small rule that anyone can read.</p></div>
       </div>
       <p class="note">Checked on December 30, 2026. It has not been tried on real malware yet.</p>
@@ -91,7 +91,7 @@
       </div>
       <div>
         <h2>What it can’t do</h2>
-        <p>It finds clues, not proof. It can’t look inside packed or encrypted programs, and it does not open web addresses, so it can’t see what a command downloads. A clever file or command can still hide from it.</p>
+        <p>It finds clues, not proof. It opens most packed files, like ZIP, 7-Zip, UPX and most installers, but not locked or encrypted ones. It does not open web addresses, so it can’t see what a command downloads. A clever file or command can still hide from it.</p>
         <p>It is not an antivirus. Keep yours on, and use the VirusTotal links in the reports as a second opinion.</p>
       </div>
     </section>

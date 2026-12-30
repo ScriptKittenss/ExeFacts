@@ -8,7 +8,7 @@
       "text": ["vssadmin", "shadowcopy", "Win32_ShadowCopy", "wbadmin", "bcdedit"]
     },
     {
-      "text": ["delete shadows", "shadowcopy delete", "delete catalog", "delete systemstatebackup", "recoveryenabled no", "bootstatuspolicy ignoreallfailures"]
+      "text": ["delete shadows", "shadowcopy delete", "delete catalog", "delete systemstatebackup", "bootstatuspolicy ignoreallfailures"]
     }
   ]
 }

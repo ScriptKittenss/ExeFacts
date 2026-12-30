@@ -34,7 +34,7 @@ export function whatIsIt(bytes, name) {
   if (packed) return says(packed[1], TAKE_OUT);
   if (has('\xd0\xcf\x11\xe0')) return /\.(doc|xls|ppt|dot|xlt)$/i.test(name) ? says(ZIPS[0][1], ZIPS[0][2])
     : says('a Windows installer package (.msi)', 'This page can’t open it yet. Look it up on VirusTotal before you install it.');
-  if (has('L\0\0\0\x01\x14\x02\0')) return says('only a shortcut', 'A shortcut points to the real program. Right click it, choose “Open file location”, and drop the .exe you find there.');
+  if (has('L\0\0\0\x01\x14\x02\0')) return says('a shortcut', 'A shortcut can start a hidden command. If you downloaded it, or it came in a ZIP or a mail, don’t open it. If you made it yourself, right click it, choose “Open file location”, and drop the .exe you find there.');
   if (/^\s*\[InternetShortcut\]/i.test(start) || /\.url$/i.test(name)) return says('only a shortcut to a web address', 'Games from Steam use these. To check the game, open its folder and drop the .exe from there.');
   if (has('\x7fELF')) return says('a Linux program', 'It does not run on Windows, and this page can’t check it.');
   if (/^(\xcf\xfa\xed\xfe|\xce\xfa\xed\xfe|\xca\xfe\xba\xbe)/.test(start) || /\.(dmg|pkg)$/i.test(name)) return says('a Mac program', 'It does not run on Windows, and this page can’t check it.');

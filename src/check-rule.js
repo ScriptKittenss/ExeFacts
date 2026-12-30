@@ -21,15 +21,15 @@ export function checkRule(id, rule) {
   rule.find.forEach((line, i) => {
     const say = t => bad.push(`"find" line ${i + 1}: ${t}`);
     if (!line || typeof line !== 'object') return say('must look like { "text": ["..."] }.');
-    for (const k of Object.keys(line)) if (!(command ? ['text', 'need'] : ['text', 'calls', 'libs', 'need']).includes(k)) say(`I don't know the word "${k}".`);
-    const clues = ['text', 'calls', 'libs'].flatMap(k => {
+    for (const k of Object.keys(line)) if (!(command ? ['text', 'need'] : ['text', 'exact', 'calls', 'libs', 'need']).includes(k)) say(`I don't know the word "${k}".`);
+    const clues = ['text', 'exact', 'calls', 'libs'].flatMap(k => {
       if (line[k] === undefined) return [];
       if (!Array.isArray(line[k]) || !line[k].every(isText)) { say(`"${k}" must be a list of words in quotes.`); return []; }
       return line[k];
     });
     if (!clues.length) say('needs a "text", "calls" or "libs" list with something in it.');
     if (new Set(clues).size !== clues.length) say('has the same clue twice.');
-    for (const t of Array.isArray(line.text) ? line.text : [])
+    for (const t of [line.text, line.exact].flatMap(l => Array.isArray(l) ? l : []))
       if (typeof t === 'string') {
         if (t.length < (command ? 2 : 5)) say(`"${t}" is too short. It would match by luck in many files. Use ${command ? 2 : 5} letters or more.`);
         if (/[^\x20-\x7e\n]/.test(t)) say(`"${t}" can only use plain English letters and signs.`);

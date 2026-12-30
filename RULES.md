@@ -18,7 +18,7 @@ One warning sign is one small file. You can make one in Notepad. Rules for progr
   "normal": "Browsers and password managers do this when you import passwords. A game or a mod should not.",
   "find": [
     { "text": ["Google\\Chrome\\User Data", "BraveSoftware\\Brave-Browser"] },
-    { "text": ["Login Data"] },
+    { "exact": ["Login Data"] },
     { "text": ["encrypted_key"], "calls": ["CryptUnprotectData"] }
   ]
 }
@@ -28,6 +28,7 @@ One warning sign is one small file. You can make one in Notepad. Rules for progr
 - **title, why, normal:** short and simple. Write "may" or "can", because a clue is not proof.
 - **find:** every line must be found. In one line, any one clue is enough. Add `"need": 2` if you want two from the same line.
   - `text` is words anywhere in the file. Big and small letters are the same. Write `\` as `\\`.
+  - `exact` is the same, but big and small letters must match. Use it for short words that would match by luck.
   - `calls` is the name of a Windows function. Leave off the A or W at the end.
   - `libs` is a DLL the program uses, like `ws2_32.dll`.
 

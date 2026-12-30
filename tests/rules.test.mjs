@@ -7,14 +7,14 @@ import { scan } from '../src/scan.js';
 import { loadRules } from '../tools/rules.mjs';
 
 const rules = loadRules();
-const kinds = ['text', 'calls', 'libs'];
+const kinds = ['text', 'exact', 'calls', 'libs'];
 
 function pretend(find, short = -1) {
   const calls = { 'KERNEL32.dll': ['ExitProcess'] }, text = [];
   find.forEach((line, i) => {
     const clues = kinds.flatMap(k => (line[k] || []).map(c => [k, c]));
     for (const [k, c] of clues.slice(0, (line.need || 1) - (i === short ? 1 : 0)))
-      k === 'text' ? text.push(c) : k === 'libs' ? (calls[c] = ['Something']) : calls['KERNEL32.dll'].push(c);
+      k === 'text' || k === 'exact' ? text.push(c) : k === 'libs' ? (calls[c] = ['Something']) : calls['KERNEL32.dll'].push(c);
   });
   return makeExe({ calls, text });
 }

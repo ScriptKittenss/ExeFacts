@@ -3,15 +3,18 @@ export const ANSWERS = {
   stop: { title: 'Don’t run this file', say: n => `${n} strong warning ${n === 1 ? 'sign' : 'signs'}. Normal programs almost never have ${n === 1 ? 'this' : 'these'}. They are clues, not proof.` },
   careful: { title: 'Be careful with this file', say: () => 'It has something that some normal programs have, and harmful ones too. Run it only if you trust who made it and where you got it.' },
   blind: { title: 'Can’t see inside this file', say: () => 'Treat it as unknown. Run it only if you trust who made it and where you got it.' },
+  partly: { title: 'Part of this file can’t be read', say: () => 'No warning signs were found in the part that can be read. Treat the rest as unknown, and run it only if you trust who made it and where you got it.' },
   none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Something can be missed, so run it only if you trust who made it and where you got it.' },
 };
 
 export const BLIND = {
-  packed: 'It was packed with {by}, which hides the real code. Some games and paid programs do this, and so does malware.',
+  packed: 'It was packed with {by} in a way that hides the real code. Some games and paid programs do this, and so does malware.',
   scrambled: 'Its {by} code was scrambled on purpose so that nobody can read it.',
-  installer: 'This is an installer ({by}). The real program is packed inside, and only the wrapper can be read.',
-  attached: 'A closed {by} archive is attached to it, and the real program is in there.',
+  installer: 'This is an installer ({by}). The real program is packed inside in a way that can’t be opened here, so only the wrapper can be read.',
+  attached: 'A {by} archive is attached to it that can’t be opened here, and the real program is in there. It may need a password.',
+  script: 'The real program is an {by} script, and it is stored in a locked form that can’t be read here.',
   cut: 'A part of this file is missing, so the download probably stopped halfway. Download it again.',
+  limit: 'It was not opened, because the limit was reached before it.',
   hidden: 'Most of this file is packed or encrypted data that can’t be read.',
 };
 

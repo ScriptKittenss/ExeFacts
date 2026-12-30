@@ -10,7 +10,8 @@
     },
     {
       "need": 2,
-      "text": ["[BACKSPACE]", "[CAPSLOCK]", "[CAPS LOCK]", "[ENTER]", "[SPACE]", "[LSHIFT]", "[RSHIFT]", "[CTRL]", "<Backspace>", "keylog"]
+      "exact": ["[BACKSPACE]", "[CAPSLOCK]", "[CAPS LOCK]", "[ENTER]", "[SPACE]", "[LSHIFT]", "[RSHIFT]", "[CTRL]", "<Backspace>"],
+      "text": ["keylogger", "keylog.txt"]
     }
   ]
 }

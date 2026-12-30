@@ -14,9 +14,14 @@ const name = JSON.parse(read('package.json')).displayName; // to rename the page
 let rules, commandRules;
 try { rules = loadRules('files'); commandRules = loadRules('commands'); } catch (e) { console.error('Some rules need a fix:' + e.message); process.exit(1); }
 
-const code = ['reader', 'scan', 'programs', 'command', 'check-rule', 'example', 'kinds', 'words'].map(f => read(`src/${f}.js`));
+const parts = ['vendor/zstd', 'vendor/brotli', ...['unpack', 'boxes', 'open', 'reader', 'scan', 'programs', 'command', 'check-rule', 'example', 'kinds', 'words'].map(f => 'src/' + f)];
+const code = parts.map(f => read(f + '.js'));
 code.push(`const RULES = ${JSON.stringify(rules, null, 1)};`, `const COMMAND_RULES = ${JSON.stringify(commandRules, null, 1)};`, read('src/app.js'));
-const script = '\n' + code.join('\n').replace(/^import .*\n/gm, '').replace(/^export (?=const|function|class|async)/gm, '').replaceAll('</script', '<\\/script');
+// All files end up in one place, so a name may be used only once
+const names = code.join('\n').match(/(?<=^(?:export )?(?:async )?(?:const|let|function\*?|class) )[\w$]+/gm);
+const twice = names.filter((n, i) => names.indexOf(n) !== i);
+if (twice.length) { console.error('Used twice: ' + twice.join(', ')); process.exit(1); }
+const script = '\n' + code.join('\n').replace(/^import .*\n/gm, '').replace(/^export (?=const|let|function|class|async)/gm, '').replaceAll('</script', '<\\/script');
 const style = read('src/style.css').replace(/url\((\S+?\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(at('fonts/' + f)).toString('base64')})`);
 // The browser itself enforces this line: no connections out, and no code except ours.
 const lock = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${hash(script)}; style-src ${hash(style)}; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;

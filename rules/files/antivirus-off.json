@@ -5,8 +5,10 @@
   "normal": "Almost no normal program touches your antivirus.",
   "find": [
     {
-      "need": 2,
-      "text": ["Add-MpPreference", "Set-MpPreference", "-ExclusionPath", "-ExclusionProcess", "DisableRealtimeMonitoring", "DisableAntiSpyware", "DisableBehaviorMonitoring", "DisableIOAVProtection", "SOFTWARE\\Policies\\Microsoft\\Windows Defender"]
+      "text": ["Add-MpPreference", "Set-MpPreference", "Policies\\Microsoft\\Windows Defender", "Real-Time Protection"]
+    },
+    {
+      "text": ["-ExclusionPath", "-ExclusionProcess", "-ExclusionExtension", "DisableRealtimeMonitoring", "DisableAntiSpyware", "DisableBehaviorMonitoring", "DisableIOAVProtection"]
     }
   ]
 }

@@ -18,19 +18,22 @@ export async function readCommand(typed, rules) {
     if (f.seen.length < 6 && !f.seen.some(s => s.text === text)) f.seen.push({ text, layer });
     found.set(rule.id, f);
   };
-  while (queue.length && layers.length < 12) {
+  while (queue.length && layers.length < 24) {
     const { text, how, depth } = queue.shift(), n = layers.length;
-    const { flat, tricks } = straighten(text);
+    const { flat, tricks } = straighten(text), plain = simplify(flat);
     for (const [id, seen] of tricks) add(BUILT_IN[id], seen, n);
     for (const u of urls(flat)) for (const id of urlTricks(u)) add(BUILT_IN[id], u, n);
     for (const rule of rules) {
       const seen = [];
       if (rule.find.every(line => {
-        const hits = line.text.map(t => flat.match(pattern(t))?.[0].trim()).filter(Boolean);
+        const hits = line.text.map(t => (/^(sudo|doas)$/.test(t) ? flat : plain).match(pattern(t))?.[0].trim()).filter(Boolean);
         seen.push(...hits);
         return hits.length >= (line.need || 1);
       })) for (const s of seen) add(rule, s.length > 120 ? s.slice(0, 117) + '...' : s, n);
     }
+    for (const s of savedAndRun(plain)) add(rules.find(r => r.id === 'download-and-run') || BUILT_IN['runs-from-elsewhere'], shorten(s), n);
+    const share = plain.match(/(?:^|[;&|\n{(]|\b(?:start|start-process|saps|regsvr32|rundll32|powershell|pwsh|cmd|explorer|msiexec|mshta|wscript|cscript|call)\b(?:\s+[-/][\w:]+)*)\s*["'&. ]{0,6}(\\\\[\w.@-]+\\\S+)/i);
+    if (share) add(BUILT_IN['runs-from-elsewhere'], shorten(share[1]), n);
     let parts = explain(flat);
     if (depth && parts.every(p => p.unknown) && !/[\\/|;$&(]|\.\w/.test(flat)) parts = [{ text: shorten(flat), says: 'Just text, not a command.', depth: 0 }];
     layers.push({ text, how, parts });
@@ -40,6 +43,7 @@ export async function readCommand(typed, rules) {
     for (const t of inside.texts) if (t.how === 'Written backwards') add(BUILT_IN['broken-up-words'], shorten(t.text), n);
     for (const t of inside.texts) if (![...layers, ...queue].some(l => l.text === t.text)) queue.push({ ...t, depth: depth + 1 });
   }
+  if (queue.length) blind = true; // too many hidden parts to open them all
   const order = { stop: 0, careful: 1, info: 2 };
   const list = [...found.values()].sort((a, b) => order[a.rule.level] - order[b.rule.level]);
   const has = level => list.some(f => f.rule.level === level);
@@ -78,9 +82,42 @@ export function straighten(text) {
     tricks.push(['broken-up-words', shorten(joined)]);
   text = joined;
   // Words built from pieces of other words, or names with a * in them so that the real name is not written
-  const built = text.match(/%\w+:~-?\d+(,-?\d+)?%|!\w+!!\w+!|%\w+%%\w+%(?!%)|\b[a-z]:\\+\w*\*\w*\\\S*|[&.]\s*\(?\s*(?:gcm|gal|get-command|get-alias)\b[^)|]*\*[^)|]*|\b(?:gal|get-alias)\s+[^\s*]*\*\S*\s*\|/i);
+  const built = text.match(/%\w+:~-?\d+(,-?\d+)?%|!\w+!!\w+!|(?:%\w+%){3,}|(?:^|[&|;\n]\s*|\/c\s+)%\w+%%\w+%|\b[a-z]:\\+\w*\*\w*\\\S*|[&.]\s*\(?\s*(?:gcm|gal|get-command|get-alias)\b[^)|]*\*[^)|]*|\b(?:gal|get-alias)\s+[^\s*]*\*\S*\s*\|/i);
   if (built) tricks.push(['broken-up-words', built[0].trim()]);
   return { flat: tidy(text).trim() + ' ', tricks };
+}
+
+// The same command, written in one plain way, so that a rule needs only one spelling: no folders in front of a shell,
+// no sudo or nohup, no quotes around single words, and the switches of rm, rd, del and PowerShell in one order.
+function simplify(flat) {
+  let t = flat.replace(/\\(?=["'])/g, '').replace(/\b(sc|net|reg|wmic|curl|schtasks|bcdedit|certutil|vssadmin)\.exe\b/gi, '$1').replace(/\d?&?>>?\s*(?:\/dev\/null|nul)(?![\w/])|2>&1/gi, '').replace(/recaptcha\/api/gi, 'api').replace(/\bof=\/dev\/(null|zero)\b/gi, '')
+    .replace(/(?<=\b(?:ssh|scp|sftp)\b[^;|&\n]{0,200}) -i \S+/gi, ''); // the key that ssh signs in with
+  t = t.replace(/(?<=^|[|;&\n(`"']|\s)(?:\/usr)?(?:\/local)?\/bin\/(?=(?:env|ba|z|da|k)?sh\b|env\b|curl\b|wget\b|rm\b|python|perl|osascript)/gi, '');
+  t = t.replace(/(?<=^|[|;&\n(]\s?|\bsudo )(?:sudo|doas|nohup|env|command|setsid)(?: -[A-Za-z]+| \w+=\S+)* (?=[\w./~$"'])/gi, '').replace(/(?<=[|;&\n]\s?)(?:nohup|env|command|setsid) (?=\w)/gi, '');
+  t = t.replace(/(["'])([\w$/~.*:\\-]+)\1/g, (all, q, w, i) => /^(https?:|[A-Za-z0-9+/]{40,})/.test(w) ? all : (/[\w]/.test(t[i - 1] || '') ? ' ' : '') + w);
+  if (/\b(powershell|pwsh)\b/i.test(t)) t = t.replace(/(?<=\s)[-/]w[a-z]*[\s:]*["']?(?:h[a-z]*|1)\b["']?/gi, '-w hidden');
+  t = t.replace(/\brm((?: --?[a-z][\w-]*)+)(?: --)?(?= )/gi, (all, f) => { const has = c => new RegExp(` -\\w*${c}`, 'i').test(f.replace(/ --[\w-]+/g, '')); const r = has('r') || /--recursive/.test(f), x = has('f') || /--force/.test(f); return r && x ? 'rm -rf' + (/--no-preserve-root/.test(f) ? ' --no-preserve-root' : '') : all; });
+  t = t.replace(/\b(rd|rmdir|del|erase)((?:\s*\/[a-z](?::\w+)?)*)( [^\s/&|;]+)?((?:\s*\/[a-z](?::\w+)?)*)(?=[\s&|;]|$)/gi, (all, cmd, a, path, b) => { const f = (a + b).toLowerCase(); if (!f) return all; return cmd + ['f', 's', 'q'].filter(c => f.includes('/' + c)).map(c => ' /' + c).join('') + (path || ''); });
+  return tidy(t).trim() + ' ';
+}
+
+// Downloads a file under a name, and later runs that name
+const RUNNERS = '(?:(?:&|\\.|bash|sh|zsh|start|saps|start-process|invoke-item|ii|call|open|cmd \\/c|cmd|msiexec \\/\\w+|python3?|perl|node|wscript|cscript|rundll32|regsvr32|(?:powershell|pwsh)(?: -\\w+(?: bypass| hidden)?)*)(?: \\/\\w+| -\\w+)* )*';
+function savedAndRun(t) {
+  const out = [], names = [];
+  if (!/\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|downloadfile|bitsadmin|start-bitstransfer|certutil|aria2c|msiexec)\b/i.test(t)) return out;
+  const web = t.match(/\bmsiexec\S*(?: \/\S+)* \/(?:i|package)\s*["']?(https?:\S+)/i);
+  if (web) out.push(web[0]);
+  for (const m of t.matchAll(/\s(?:-o|--output|--output-document|-out\w*|-dest\w*)[ =]["']?([^\s"';&|)]{2,200})/gi)) names.push([m[1], m.index + m[0].length]);
+  for (const m of t.matchAll(/downloadfile\([^,]{1,500},\s*["']?([^"')]{2,200})/gi)) names.push([m[1].trim(), m.index + m[0].length]);
+  for (const m of t.matchAll(/\b(?:bitsadmin|certutil)\b[^&|;\n]{0,300}?https?:\S+ ["']?([^\s"'&|;]{2,200})/gi)) names.push([m[1], m.index + m[0].length]);
+  for (const m of t.matchAll(/\b(?:wget|curl(?=[^&|;\n]{0,300} (?:-\w*O|--remote-name)))\b[^&|;\n]{0,300}?https?:\/\/[^\s"'&|;]*\/([\w.-]{2,100})/gi)) names.push([m[1], m.index + m[0].length]);
+  for (const [name, from] of names.slice(0, 20)) {
+    if (/^(\/dev\/|-|nul$)/i.test(name)) continue;
+    const short = name.replace(/^\.[\\/]/, ''), hit = t.slice(from, from + 3000).match(new RegExp(`(?:^|[;&|\\n{(])\\s*(?:\\\\?["'])?${RUNNERS}(?:\\\\?["'])?(?:\\.[\\\\/])?${short.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![\\w.-])`, 'i'));
+    if (hit) out.push(hit[0].replace(/^[\s;&|{(]+/, '') || name);
+  }
+  return out;
 }
 
 // Joins lines that end in \ ^ or `, and leaves one space or one new line of every gap.
@@ -98,7 +135,7 @@ const shorten = t => (t = t.replace(/\s+/g, ' ').trim()).length > 120 ? t.slice(
 const cache = new Map();
 function pattern(clue) {
   if (!cache.has(clue)) {
-    const body = clue.replace(/^ +| +$/g, '').split(/ *\.\.\. */).map(p => p.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/ /g, '\\s*')).join('[\\s\\S]{0,400}?');
+    const body = clue.replace(/^ +| +$/g, '').split(/ *\.\.\. */).map((p, i) => (i && p[0] === '/' ? '(?<=[\\s"\'])' : '') + p.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/ /g, '\\s*')).join('[\\s\\S]{0,400}?');
     // A clue that starts or ends with a letter must be a whole word, so that "| sh" does not match "| sha256sum".
     // A clue that ends with a space must end there, so that "rm -rf ~ " does not match "rm -rf ~/old".
     cache.set(clue, new RegExp((/^\w/.test(clue) ? '(?<!\\w|\\w-)' : '') + body + (/\w$/.test(clue) ? '(?!\\w)' : / $/.test(clue) ? '(?=[\\s;&|"\')]|$)' : ''), 'i'));
@@ -115,7 +152,7 @@ function urlTricks(url) {
   let u;
   try { u = new URL(url); } catch { return []; }
   const out = [], host = u.hostname;
-  if (u.username && /\./.test(decodeURIComponent(u.username))) out.push('fake-address');
+  if (u.username && /\.|%2e/i.test(u.username)) out.push('fake-address');
   if (/^\d+(\.\d+){3}$|^\[/.test(host) && !/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0|\[::1\])/.test(host)) out.push('number-address');
   if (/(^|\.)xn--/.test(host)) out.push('lookalike-letters');
   if (SHORT.test(host)) out.push('short-link');
@@ -260,5 +297,6 @@ export const BUILT_IN = Object.fromEntries([
   { id: 'fake-address', level: 'stop', title: 'The web address is a fake', why: 'The well-known name before the @ is only decoration. The real address comes after it.', normal: 'Real download links do not do this.' },
   { id: 'pushed-out-of-sight', level: 'careful', title: 'A part is pushed out of sight', why: 'A long empty gap moves the rest of the command to where you would not see it.', normal: 'It can happen by accident when you copy a table or a page.' },
   { id: 'number-address', level: 'careful', title: 'Uses an address made of numbers', why: 'The address is a bare number and not a name, so you can’t tell who owns it.', normal: 'Fine for your own server. Real companies use a name.' },
+  { id: 'runs-from-elsewhere', level: 'careful', title: 'Runs a file from another computer', why: 'It starts a file that is on somebody else’s computer, so you can’t check it first.', normal: 'Offices do this on their own network. A website should never ask for it.' },
   { id: 'short-link', level: 'careful', title: 'Uses a short link', why: 'A short link hides the real address.', normal: 'Rare in official install guides.' },
 ].map(r => [r.id, r]));

@@ -1,44 +1,27 @@
 // Holds the rules against what reader.js found, and picks the big answer.
+import { Help } from './open.js';
 import { latin1, readExe } from './reader.js';
 
 const CHUNK = 8 << 20, OVERLAP = 512;
 
-/** Returns { answer, blind, found: [{ rule, seen: [{ text, at, inside }] }], exe }.
- * answer: stop, blind, careful or none. at: place in the file, or -1. inside: a script packed in the file. */
-export async function scan(bytes, fileName, rules, tick = async () => {}) {
-  const exe = await readExe(bytes);
-  const clues = new Map(); // clue -> what we saw, or null
-  for (const r of rules) for (const line of r.find) {
-    for (const t of line.text || []) clues.set('text:' + t, null);
-    for (const c of line.calls || []) clues.set('calls:' + c, null);
-    for (const l of line.libs || []) clues.set('libs:' + l, exe.libs.has(l.toLowerCase()) ? { text: l, at: exe.libs.get(l.toLowerCase()), inside: '' } : null);
-  }
-  const known = new Map();
-  for (const [name, at] of [...exe.calls, ...exe.names]) for (const n of [name, name.replace(/(Ex)?[AW]$/, '')]) known.set(n, { text: name, at, inside: '' });
-  for (const key of clues.keys()) if (key.startsWith('calls:') && known.has(key.slice(6))) clues.set(key, known.get(key.slice(6)));
-
-  let done = 0;
-  const total = exe.layers.reduce((n, l) => n + l.bytes.length, 0);
-  for (const layer of exe.layers) {
-    const finder = makeFinder([...clues].filter(([k, seen]) => seen === null && !k.startsWith('libs:')).map(([k]) => k), layer.name !== '');
-    for (let at = 0; at < layer.bytes.length; at += CHUNK) {
-      const part = layer.bytes.subarray(at, at + CHUNK + OVERLAP);
-      finder(plainText(part), (key, text, i) => clues.set(key, { text, at: layer.name ? -1 : at + plainText(part, i), inside: layer.name }));
-      done += Math.min(CHUNK, layer.bytes.length - at);
-      if (layer.bytes.length > 1 << 20) await tick(done / total);
+/** Returns { answer, blind, partly, found: [{ rule, seen: [{ text, at, inside }] }], exe }.
+ * answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
+export async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}) {
+  const help = new Help({ pause: () => tick(null), ...limits }), exe = await readExe(bytes, help);
+  // Signs must come together in one program, or in files that were packed next to each other
+  const units = [exe, ...exe.programs.map(p => p.exe), ...exe.groups].filter(u => u.layers.length);
+  const total = units.reduce((n, u) => n + u.layers.reduce((n, l) => n + l.bytes.length, 0), 0);
+  let done = 0, rest = Date.now();
+  const step = async n => { done += n; if (Date.now() - rest > 30) { await tick(done / total); rest = Date.now(); } };
+  const all = new Map(), stop = Math.max(help.until, Date.now()) + 60000; // rule -> what was seen
+  for (const unit of units) {
+    if (Date.now() > stop) { exe.full = true; break; }
+    for (const { rule, seen } of await hold(unit, rules, step)) {
+      const before = all.get(rule);
+      if (before) before.push(...seen.filter(s => !before.some(t => t.text === s.text && t.inside === s.inside))); else all.set(rule, seen);
     }
   }
-
-  const found = [];
-  for (const rule of rules) {
-    const seen = [];
-    const ok = rule.find.every(line => {
-      const hits = ['text', 'calls', 'libs'].flatMap(k => (line[k] || []).map(c => clues.get(`${k}:${c}`))).filter(x => x !== null);
-      seen.push(...hits);
-      return hits.length >= (line.need || 1);
-    });
-    if (ok) found.push({ rule, seen: seen.filter((s, i) => !seen.some((t, k) => t.text.includes(s.text) && (t.text !== s.text || k < i))) });
-  }
+  const found = [...all].map(([rule, seen]) => ({ rule, seen }));
   const trick = nameTrick(fileName);
   if (trick) found.unshift({ rule: trick, seen: [{ text: fileName.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '[hidden mark]'), at: -1, inside: '' }] });
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
@@ -47,7 +30,47 @@ export async function scan(bytes, fileName, rules, tick = async () => {}) {
   const order = { stop: 0, careful: 1, info: 2 };
   found.sort((a, b) => order[a.rule.level] - order[b.rule.level]);
   const has = level => found.some(f => f.rule.level === level);
-  return { answer: has('stop') ? 'stop' : exe.blind ? 'blind' : has('careful') ? 'careful' : 'none', blind: exe.blind, found, exe };
+  // Programs inside it that can't be read count too, even when they are small
+  const shut = exe.programs.filter(p => p.exe.blind && p.exe.blind.why !== 'limit').map(p => ({ name: p.name, ...p.exe.blind }));
+  const partly = exe.full || exe.unread > 1 / 3 || shut.length > 0;
+  return { answer: has('stop') ? 'stop' : exe.blind ? 'blind' : has('careful') ? 'careful' : partly ? 'partly' : 'none', blind: exe.blind, partly, shut, found, exe };
+}
+
+// Holds the rules against one program, or against one group of files
+async function hold(unit, rules, step) {
+  const clues = new Map(), main = unit.layers[0], inside = main.name; // clue -> what we saw, or null
+  for (const r of rules) for (const line of r.find) {
+    for (const t of line.text || []) clues.set('text:' + t, null);
+    for (const t of line.exact || []) clues.set('exact:' + t, null);
+    for (const c of line.calls || []) clues.set('calls:' + c, null);
+    for (const l of line.libs || []) { const at = unit.libs?.get(l.toLowerCase()); clues.set('libs:' + l, at === undefined ? null : { text: l, at: inside ? -1 : at, inside }); }
+  }
+  const known = new Map();
+  for (const [name, at] of [...unit.calls || [], ...unit.names || []]) for (const n of [name, name.replace(/(Ex)?[AW]$/, '')]) known.set(n, { text: name, at: inside ? -1 : at, inside: inside || (at < 0 ? 'the unpacked code' : '') });
+  for (const key of clues.keys()) if (key.startsWith('calls:') && known.has(key.slice(6))) clues.set(key, known.get(key.slice(6)));
+
+  const open = () => [...clues].filter(([k, seen]) => seen === null && !k.startsWith('libs:')).map(([k]) => k);
+  const finders = {}; // one for scripts and one for everything else
+  for (const layer of unit.layers) {
+    const finder = finders[!!layer.script] ||= makeFinder(open(), !!layer.script);
+    for (let at = 0; at < layer.bytes.length; at += CHUNK) {
+      const part = layer.bytes.subarray(at, at + CHUNK + OVERLAP);
+      finder(plainText(part), (key, text, i) => { clues.get(key) || clues.set(key, { text, at: layer.name ? -1 : at + plainText(part, i), inside: layer.name }); });
+      await step(Math.min(CHUNK, layer.bytes.length - at));
+    }
+  }
+
+  const found = [];
+  for (const rule of rules) {
+    const seen = [];
+    const ok = rule.find.every(line => {
+      const hits = ['text', 'exact', 'calls', 'libs'].flatMap(k => (line[k] || []).map(c => clues.get(`${k}:${c}`))).filter(x => x !== null);
+      seen.push(...hits);
+      return hits.length >= (line.need || 1);
+    });
+    if (ok) found.push({ rule, seen: seen.filter((s, i) => !seen.some((t, k) => t.text.includes(s.text) && (t.text !== s.text || k < i))) });
+  }
+  return found;
 }
 
 // Keeps the readable letters. Windows often stores text as two bytes per letter: those become one.
@@ -75,10 +98,10 @@ function makeFinder(keys, inside) {
   const drawer = (a, b, c) => (a & 31) << 10 | (b & 31) << 5 | c & 31; // & 31 also makes A and a the same
   const drawers = new Array(32768).fill(null);
   for (const key of keys) {
-    const cut = key.indexOf(':'), clue = key.slice(cut + 1), exact = key.slice(0, cut) === 'calls';
-    if (exact && !inside && clue.length < 12) continue; // short function names appear in text by luck
+    const cut = key.indexOf(':'), clue = key.slice(cut + 1), kind = key.slice(0, cut), exact = kind !== 'text', call = kind === 'calls';
+    if (call && !inside && clue.length < 12) continue; // short function names appear in text by luck
     const want = Array.from(exact ? clue : clue.toLowerCase(), c => c.charCodeAt(0));
-    (drawers[drawer(...want)] ||= []).push({ key, clue, exact, want });
+    (drawers[drawer(...want)] ||= []).push({ key, clue, exact, call, want });
   }
   const letter = c => c >= 97 && c <= 122 || c >= 65 && c <= 90 || c >= 48 && c <= 57 || c === 95;
   return (text, hit) => {
@@ -94,8 +117,8 @@ function makeFinder(keys, inside) {
         }
         if (k < size) continue;
         // Some programs look functions up by name while running, so the name is only text: want the whole word.
-        if (c.exact && !inside && (letter(text[i - 1]) || !/^(Ex)?[AW]?(\W|$)/.test(latin1(text.subarray(i + size, i + size + 4))))) continue;
-        hit(c.key, c.exact ? c.clue : around(text, i, size), i);
+        if (c.call && !inside && (letter(text[i - 1]) || !/^(Ex)?[AW]?(\W|$)/.test(latin1(text.subarray(i + size, i + size + 4))))) continue;
+        hit(c.key, c.call ? c.clue : around(text, i, size), i);
         list.splice(list.indexOf(c), 1);
       }
       if (!list.length) drawers[drawer(text[i], text[i + 1], text[i + 2])] = null;

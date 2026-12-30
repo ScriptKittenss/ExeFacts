@@ -31,23 +31,27 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 function report(r, name, hash, sample) {
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
   const answer = ANSWERS[r.answer], strong = signs.filter(f => f.rule.level === 'stop').length;
-  const blind = r.blind && BLIND[r.blind.why].replace('{by}', r.blind.by);
+  const say = b => BLIND[b.why].replace('{by}', b.by), blind = r.blind && say(r.blind);
   const fact = (name, ...value) => el('div', el('dt', name), el('dd', value));
   $('report').replaceChildren(
     verdict(r.answer, signs, common, [
       sample && el('p.sample', 'Sample report for a made-up file'),
       el('h1', { tabindex: '-1' }, answer.title),
       r.answer === 'blind' && el('p', blind),
+      r.answer === 'partly' && el('p', notRead(r)),
       el('p', answer.say(strong)),
       el('p.file', name),
     ]),
     el('div.wide.columns', el('div.side', el('h2.facts', 'File Facts'), el('dl',
         fact('Size', size(r.exe.size)), fact('Type', `${r.exe.library && r.exe.made === 'normal' ? 'Windows library (.dll)' : MADE[r.exe.made]}, ${r.exe.arch}`),
+        r.exe.opened.length > 0 && fact('Opened inside', insideWords(r)),
         fact('Signature', r.exe.signed ? 'Has one, not verified here' : 'None'),
         fact('Fingerprint (SHA-256)', hash ? el('code', hash) : sample ? 'None, this is a sample' : 'This browser can’t make one here'),
       )),
       el('div.main-part', ...mapView(r, signs),
-      r.answer === 'stop' && blind && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind),
+      (r.answer === 'stop' || r.answer === 'careful') && (blind || r.partly) && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind || notRead(r)),
+      r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), s.why === 'hidden' ? 'Most of it is packed or encrypted data.' : say(s)))),
+        r.shut.length > 8 && el('p.note', `And ${r.shut.length - 8} more.`)),
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => sign(f, i + 1, wherePart)))),
       common.length > 0 && el('section', el('h2', 'What else it can do'), el('p.note', 'Most normal programs can do these things too.'), el('ul.signs', common.map(f => sign(f, 0, wherePart)))),
       ),
@@ -56,6 +60,22 @@ function report(r, name, hash, sample) {
         el('a.button', { href: `https://www.virustotal.com/gui/file/${hash}`, target: '_blank', rel: 'noreferrer noopener' }, 'Look it up on VirusTotal')),
     ),
   );
+}
+
+const percent = share => `${Math.min(99, Math.max(1, Math.round(share * 100)))}%`;
+const count = (n, what) => `${n.toLocaleString('en')} ${what}${n === 1 ? '' : 's'}`;
+
+function notRead(r) {
+  if (r.exe.full) return 'It holds more than this page can open here, so only a part was read.';
+  if (r.exe.unread > 1 / 3) return `About ${percent(r.exe.unread)} of it is packed or locked in a way that can’t be opened here.`;
+  return `${count(r.shut.length, 'program')} inside it can’t be read.`;
+}
+
+// "NSIS and 7-Zip: 12 programs and 430 other files"
+function insideWords(r) {
+  const boxes = [...new Set(r.exe.opened.filter(o => o.files).map(o => o.by))], files = r.exe.opened.reduce((n, o) => n + o.files, 0), programs = r.exe.programs.length;
+  const names = boxes.length > 1 ? `${boxes.slice(0, -1).join(', ')} and ${boxes.at(-1)}` : boxes[0], others = Math.max(0, files - programs);
+  return boxes.length ? `${names}: ${[programs && count(programs, 'program'), others && count(others, programs ? 'other file' : 'file')].filter(Boolean).join(' and ')}` : 'Nothing could be opened';
 }
 
 // The coloured band on top: the answer, and how many signs there are.
@@ -123,7 +143,9 @@ async function check(text, sample) {
   const trouble = !text.trim() ? 'Paste a command first.' : text.length > 100000 ? 'This is too long to be one command. Paste only the part you were told to run.'
     : /^\s*https?:\/\/\S+\s*$/i.test(text) ? 'This is a web address, not a command. Opening it is not checked here.' : '';
   if (trouble) { box.textContent = trouble; box.hidden = false; $('command').focus(); return; }
-  commandReport(await readCommand(text, commandRules), sample);
+  let result;
+  try { result = await readCommand(text, commandRules); } catch { box.textContent = 'This command could not be read. Treat it as unknown, and don’t run it.'; box.hidden = false; return; }
+  commandReport(result, sample);
   show('report');
   $('report').querySelector('h1').focus({ preventScroll: true });
 }
@@ -132,7 +154,7 @@ async function check(text, sample) {
 function mapView(r, signs) {
   const { map, size: all } = r.exe;
   const bars = el('div.bars', { 'aria-hidden': 'true' }, map.map(p => {
-    const bar = el(p.packed ? 'i.packed' : 'i');
+    const bar = el(p.kind === 'media' ? 'i.media' : p.kind === 'opened' ? 'i.opened' : p.packed ? 'i.packed' : 'i');
     bar.style.height = `${Math.max(3, p.level * 100)}%`;
     return bar;
   }));
@@ -145,18 +167,21 @@ function mapView(r, signs) {
     let level = rows.findIndex(last => p.x - last > 9);
     if (level < 0) level = rows.length;
     rows[level] = p.x;
-    const pin = el(`button.pin.${p.level}`, { type: 'button', 'aria-label': `Warning sign ${p.number}: ${p.title}`, onclick: () => open(p.number) }, p.number);
+    const pin = el(`button.pin.${p.level}`, { type: 'button', 'aria-label': `Warning sign ${p.number}, ${LEVELS[p.level].toLowerCase()}: ${p.title}`, onclick: () => open(p.number) }, p.number);
     pin.style.left = `${p.x}%`;
     pin.style.setProperty('--row', level);
     return pin;
   }));
   row.style.setProperty('--rows', rows.length);
-  const packed = map.filter(p => p.packed).length / map.length;
-  const inside = r.exe.made === 'python' && !r.blind;
+  const share = f => map.filter(f).length / map.length, opened = share(p => p.kind === 'opened'), media = share(p => p.kind === 'media'), packed = share(p => p.packed && !p.kind);
+  const key = (kind, share, what) => share > 0 && el('li', el(`i.${kind}`), `${percent(share)} ${what}`);
   return [el('section.map', el('h2', 'Inside the file'), row, bars,
     el('div.scale', el('span', 'Start'), el('span', size(all))),
-    el('p.note', packed ? `The solid bars are packed data, ${Math.max(1, Math.round(packed * 100))}% of the file. ` + (inside ? 'The Python scripts in it were opened and read.' : 'It can’t be read here.') : 'Each bar is a piece of the file. Taller bars hold denser data. No packed pieces were seen.',
-      pins.length > 0 && ' The numbers show where the warning signs are.'))];
+    opened + media + packed > 0 && el('ul.key', key('opened', opened, 'was packed, and was opened and read'), key('packed', packed, 'is packed or locked, and can’t be read here'), key('media', media, 'is pictures, sound or fonts')),
+    el('p.note', 'Each bar is a piece of the file. Taller bars hold denser data.', opened + media + packed === 0 && ' No packed pieces were seen.',
+      pins.length > 0 && ' The numbers show where the warning signs are.'),
+    r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
+      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.exe.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
 }
 
 function open(number) {
@@ -187,7 +212,12 @@ async function look(name, bytes, sample) {
   const started = Date.now();
   let r;
   try {
-    r = await scan(bytes, name, rules, async share => { bar.value = share; await wait(0); });
+    // Phones have less memory, so they open less
+    const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
+    r = await scan(bytes, name, rules, async share => {
+      if (share === null) { bar.removeAttribute('value'); $('reading').textContent = `Opening what is packed inside ${name}`; } else { bar.value = share; $('reading').textContent = `Checking ${name}`; }
+      await wait(0);
+    }, small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {});
   } catch (e) {
     if (PROBLEMS[e.why]) return problem(PROBLEMS[e.why]);
     const { is, next, script } = whatIsIt(bytes, name);

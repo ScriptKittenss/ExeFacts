@@ -7,7 +7,7 @@
   "example": "del /f /s /q C:\\Windows\\System32",
   "find": [
     {
-      "text": ["del ... \\system32", "rd ... \\system32", "rmdir ... \\system32", "remove-item ... \\system32", "rm ... \\system32", "del ... %systemroot%", "rd ... %systemroot%", "remove-item ... c:\\windows ", "rd ... c:\\windows ", "rmdir ... c:\\windows ", "del ... c:\\windows ", "chmod -r ... / ", "chown -r ... / "]
+      "text": ["del ... \\system32", "rd ... \\system32", "rmdir ... \\system32", "remove-item ... \\system32", "rm ... \\system32", "del ... %systemroot% ", "del ... %systemroot%\\* ", "rd ... %systemroot% ", "remove-item ... c:\\windows ", "rd ... c:\\windows ", "rmdir ... c:\\windows ", "del ... c:\\windows ", "chmod -r ... / ", "chown -r ... / "]
     }
   ]
 }

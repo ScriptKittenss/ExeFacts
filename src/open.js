@@ -180,7 +180,7 @@ async function sortOut(f, box, to, group, help, depth) {
       const exe = await readExe(b, help, depth, f.name);
       to.programs.push({ name: f.name, exe }, ...exe.programs);
       to.groups.push(...exe.groups);
-      return exe.unread * b.length;
+      return exe.dark * b.length;
     } catch (e) { if (!e.why) throw e; }
   }
   if (mediaEnd(b, 0) >= b.length * 0.9) return 0;

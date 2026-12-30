@@ -3,12 +3,8 @@
 
 import { Help, lookInside } from './open.js';
 import { inflate } from './unpack.js';
+import { lockOf, unpacksItself } from './locks.js';
 
-const PACKERS = [
-  [/^upx\d?/i, 'UPX'], [/^\.?themida|^\.winlice/i, 'Themida'], [/^\.vmp\d?/i, 'VMProtect'],
-  [/^\.enigma\d?/i, 'Enigma'], [/^\.aspack|^\.adata/i, 'ASPack'], [/^\.mpress\d?/i, 'MPRESS'],
-  [/^pec\d|^pecompact/i, 'PECompact'], [/^\.petite/i, 'Petite'], [/^\.nsp\d/i, 'NsPack'],
-];
 const INSTALLERS = [
   ['Inno Setup Setup Data', 'Inno Setup'], ['wextract.pdb', 'IExpress'], ['.wixburn', 'WiX'],
   ['InstallShield Setup', 'InstallShield'],
@@ -44,21 +40,22 @@ export async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   exe.unread = inside.unread / bytes.length; // the share that nobody can read here
   exe.full = help.over || help.cut; // there was more than the limits allow
 
-  const packer = exe.sections.map(s => PACKERS.find(([re]) => re.test(s.name))).find(Boolean);
   const opened = by => exe.opened.some(o => (o.by === by || /^(CAB|MSI)$/.test(o.by) && /WiX|IExpress|InstallShield/.test(by)) && o.files), some = exe.full && exe.programs.length > 0;
+  const packer = opened('UPX') ? null : lockOf(bytes, exe);
   const glued = bytes.subarray(Math.max(...exe.sections.map(s => s.at + s.size), 0));
   const installer = python ? null : INSTALLERS.find(([mark]) => indexOf(bytes, mark) >= 0) ||
     (glued.length > 4096 && GLUED.find(([mark]) => indexOf(glued.subarray(0, 1 << 20), mark) >= 0));
   const code = exe.sections.filter(s => s.code && s.size >= 16384);
   if (exe.sections.some(s => s.at + s.size > bytes.length + 512)) exe.blind = { why: 'cut', by: '' };
   else if (python?.locked) exe.blind = { why: 'scrambled', by: 'Python' };
-  else if (packer && !opened(packer[1])) exe.blind = { why: 'packed', by: packer[1] };
+  else if (packer) exe.blind = { why: packer.maybe ? 'likely' : / Box$/.test(packer.by) ? 'boxed' : 'packed', by: packer.by };
   else if ([...exe.names.keys()].some(n => SCRAMBLED_NET.some(re => re.test(n)))) exe.blind = { why: 'scrambled', by: '.NET' };
   else if (indexOf(bytes, 'AU3!EA0') >= 0) exe.blind = { why: 'script', by: 'AutoIt' };
   else if (installer && !opened(installer[1]) && (exe.unread > 1 / 3 || glued.length > 4096 && (exe.unread > 0.1 || !exe.opened.length))) exe.blind = { why: /ZIP|Rar|7-Zip/i.test(installer[1]) ? 'attached' : 'installer', by: installer[1] };
-  else if (!packer && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3 && !some) exe.blind = { why: 'hidden', by: '' };
+  else if (!opened('UPX') && unpacksItself(bytes, exe)) exe.blind = { why: 'wrapped', by: '' };
+  else if (!opened('UPX') && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3 && !some) exe.blind = { why: 'hidden', by: '' };
   if (exe.blind && depth && help.over) exe.blind = { why: 'limit', by: '' };
-  if (exe.blind) exe.unread = Math.max(exe.unread, 0.67);
+  exe.dark = exe.blind ? Math.max(exe.unread, 0.67) : exe.unread; // for the file around it
   if (!depth) exe.map = drawMap(bytes, exe.ranges);
   return exe;
 }
@@ -77,7 +74,7 @@ export function readHeaders(bytes) {
     sections.push({
       name: zText(bytes, s, 8), rva: v.getUint32(s + 12, true), vsize: v.getUint32(s + 8, true),
       size: v.getUint32(s + 16, true), at: v.getUint32(s + 20, true),
-      code: !!(v.getUint32(s + 36, true) & 0x20000000),
+      code: !!(v.getUint32(s + 36, true) & 0x20000000), writes: !!(v.getUint32(s + 36, true) & 0x80000000),
     });
   }
   const where = rva => { // address in memory -> place in the file
@@ -129,8 +126,9 @@ export function readHeaders(bytes) {
     names.set('(.NET)', net);
   }
   const mine = net >= 0 ? v.getUint32(net + 24, true) : 0; // where a .NET program keeps its resources
+  const entry = v.getUint32(opt + 16, true);
   return {
-    where, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
+    start: entry ? where(entry) : -1, where, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
     end: Math.max(0, ...sections.map(s => s.at + s.size)), signature: dir(4),
     net: mine && where(mine) >= 0 ? { at: where(mine), size: v.getUint32(net + 28, true) } : null,
     library: !!(v.getUint16(pe + 22, true) & 0x2000),

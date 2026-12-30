@@ -4,7 +4,7 @@ import { makeExample, SAMPLE_COMMAND } from './example.js';
 import { examine } from './work.js';
 import { shownName } from './archive.js';
 import { judgeShortcut } from './shortcut.js';
-import { ANSWERS, ARCHIVE_ANSWERS, ARCHIVES, BLIND, COMMAND_ANSWERS, FILE_LEVELS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS } from './words.js';
+import { ANSWERS, ARCHIVE_ANSWERS, ARCHIVES, BLIND, COMMAND_ANSWERS, FILE_LEVELS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS, WHY_LOCKED } from './words.js';
 import { COMMAND_RULES, RULES } from './rules-list.js';
 
 const $ = id => document.getElementById(id);
@@ -55,7 +55,7 @@ function report(r, name, hash, sample) {
       )),
       el('div.main-part', items.length > 0 && itemsView(items), ...archive && r.exe.unread < 0.03 ? [] : mapView(r, signs),
       (r.answer === 'stop' || r.answer === 'careful') && (blind || r.partly) && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind || notRead(r)),
-      r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), s.why === 'hidden' ? 'Most of it is packed or encrypted data.' : say(s)))),
+      r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), say(s).replace(WHY_LOCKED, '')))),
         r.shut.length > 8 && el('p.note', `And ${r.shut.length - 8} more.`)),
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => sign(f, i + 1, wherePart)))),
       common.length > 0 && el('section', el('h2', 'What else it can do'), el('p.note', 'Most normal programs can do these things too.'), el('ul.signs', common.map(f => sign(f, 0, wherePart)))),

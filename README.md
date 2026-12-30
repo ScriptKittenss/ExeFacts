@@ -32,7 +32,9 @@ Both are made-up samples. Press **See a sample report** on the page to open them
 
 An `.exe` holds code, text, and a list of the Windows functions that the program wants to use. ExeFacts reads the text and that list. It never runs the file.
 
-Most downloads are packed, so it also looks inside: UPX, ZIP, 7-Zip and CAB, installers made with NSIS, Inno Setup, WiX or MSI, single-file .NET programs, Python programs made with PyInstaller, and apps made with Tauri. Every program it finds in there gets the same check, and the report says in which file a sign was found. What it can't open, it says so: RAR, files with a password, and protectors like VMProtect and Themida.
+Most downloads are packed, so it also looks inside: UPX, ZIP, 7-Zip and CAB, installers made with NSIS, Inno Setup, WiX or MSI, single-file .NET programs, Python programs made with PyInstaller, and apps made with Tauri. Every program it finds in there gets the same check, and the report says in which file a sign was found. What it can't open, it says so: RAR, files with a password, and locks like VMProtect and Themida.
+
+**Locked programs:** it names the common locks, also when their usual section names are gone. It never tries to open a lock. A program that unpacks itself when it starts gets "can't see inside", also when the tool is unknown. This was tried on 22 test programs with VMProtect 3, on more than 130 with Themida, and on 1,644 normal files, where no name was wrong. The Enigma check was only tried on made-up files.
 
 **ZIP files:** drop a `.zip` as it is, and every program, script and shortcut in it gets its own answer, with the worst one on top. It works for `.7z`, `.cab` and `.msi` files too. If a file in it needs a password or can't be read, the report says so.
 
@@ -107,4 +109,4 @@ The tests use pretend programs that only hold words (some of them packed with th
 
 ## Licence
 
-MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). The one-line explanations of commands come from the [tldr pages](https://github.com/tldr-pages/tldr) by the tldr-pages contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened. Zstandard and Brotli are unpacked with code from [fzstd](https://github.com/101arrowz/fzstd) and [brotli.js](https://github.com/devongovett/brotli.js), see [vendor/LICENSES.txt](vendor/LICENSES.txt). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt).
+MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). A few of the checks that name locks follow the rules of [Detect It Easy](https://github.com/horsicq/Detect-It-Easy) (MIT). The one-line explanations of commands come from the [tldr pages](https://github.com/tldr-pages/tldr) by the tldr-pages contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened. Zstandard and Brotli are unpacked with code from [fzstd](https://github.com/101arrowz/fzstd) and [brotli.js](https://github.com/devongovett/brotli.js), see [vendor/LICENSES.txt](vendor/LICENSES.txt). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt).

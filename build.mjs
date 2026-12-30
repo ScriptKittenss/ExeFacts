@@ -14,7 +14,7 @@ const name = JSON.parse(read('package.json')).displayName; // to rename the page
 let rules, commandRules;
 try { rules = loadRules('files'); commandRules = loadRules('commands'); } catch (e) { console.error('Some rules need a fix:' + e.message); process.exit(1); }
 
-const parts = ['vendor/zstd', 'vendor/brotli', 'vendor/tldr', ...['file-types', 'unpack', 'boxes', 'open', 'reader', 'scan', 'programs', 'tldr', 'command', 'check-rule', 'example', 'shortcut', 'kinds', 'archive', 'work', 'words'].map(f => 'src/' + f)];
+const parts = ['vendor/zstd', 'vendor/brotli', 'vendor/tldr', ...['file-types', 'unpack', 'boxes', 'open', 'locks', 'reader', 'scan', 'programs', 'tldr', 'command', 'check-rule', 'example', 'shortcut', 'kinds', 'archive', 'work', 'words'].map(f => 'src/' + f)];
 const code = parts.map(f => read(f + '.js'));
 code.push(`const RULES = ${JSON.stringify(rules, null, 1)};`, `const COMMAND_RULES = ${JSON.stringify(commandRules, null, 1)};`, '// ==== The page starts here. Everything above also runs in the worker.', read('src/app.js'));
 // All files end up in one place, so a name may be used only once

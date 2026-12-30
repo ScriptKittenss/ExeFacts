@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c1+FVKlCeub9Jqn36yupZW3M14LzP05QYAzZJ/IVf60='; style-src 'sha256-0tDwvvTZ2fFllgWGqy6qeYuN+4PvKzFpbdP46SarXQc='; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cY2ranzRivoDqo5rIaRb98LpZqjqm6FWpjrJ2PUkPMo='; style-src 'sha256-0tDwvvTZ2fFllgWGqy6qeYuN+4PvKzFpbdP46SarXQc='; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
@@ -5596,7 +5596,7 @@ async function sortOut(f, box, to, group, help, depth) {
       const exe = await readExe(b, help, depth, f.name);
       to.programs.push({ name: f.name, exe }, ...exe.programs);
       to.groups.push(...exe.groups);
-      return exe.unread * b.length;
+      return exe.dark * b.length;
     } catch (e) { if (!e.why) throw e; }
   }
   if (mediaEnd(b, 0) >= b.length * 0.9) return 0;
@@ -5634,15 +5634,64 @@ function noise(b, ranges) {
   return Math.min(sum, b.length);
 }
 
+// Names the tool that locked or packed a program. Section names are the easy way, but these tools can change or remove
+// them, so it also looks at how the file is built. It only gives a name. It never tries to open a lock.
+// The start codes of ASPack, PECompact and Enigma, and the MPRESS words, follow the rules of Detect It Easy (MIT, see vendor/LICENSES.txt).
+
+const NAMES = [
+  [/^upx\d?/i, 'UPX'], [/^\.?themida|^\.winlice/i, 'Themida'], [/^\.vmp\d?/i, 'VMProtect'],
+  [/^\.enigma[12]$/i, 'Enigma Virtual Box'], [/^\.enigma\d?/i, 'Enigma'], [/^\.aspack|^\.adata/i, 'ASPack'], [/^\.mpress\d?/i, 'MPRESS'],
+  [/^pec\d|^pecompact/i, 'PECompact'], [/^\.petite/i, 'Petite'], [/^\.nsp\d/i, 'NsPack'],
+];
+// The first bytes that run. A dot is half a byte that can be anything
+const STARTS = [
+  ['e84b0100005389e3538b73088b7b10fcb2808a0646880747', 'Themida', true], // 32-bit, true: the section before it must be empty in the file
+  ['e88201000041524989e24152498b7210498b7a20fcb2808a', 'Themida', true], // 64-bit
+  ['60e803000000e9eb045d4555c3e801000000eb5dbb', 'ASPack'],
+  ['b8........5064ff35000000006489250000000033c08908504543', 'PECompact'],
+  ['60e8000000005d81ed........81ed........e9', 'Enigma'],
+  ['5051525355565741504151415241534154415541564157489c4881ec080000000fae1c24e8000000005d', 'Enigma'],
+];
+// VMProtect 3 leaves this in the code that it makes, each time with other values at the dots
+const VMP = '50f01ffdfd8..7926...b4..c2...07.4.....c.c..f.d2.6..19cbf0.9912.717..3635ca8a.7.0...f.c.d7d7..9e5.1.84e4...24..d45.5.c.04b9e.d.2.15.89..6.784.....d9..1.1.e..03.....446.6...3ec941e.6a..4.5........8.c..8...2...0c8eb.c1.d.4';
+
+const fits = (b, at, code) => {
+  if (at < 0 || at + code.length / 2 > b.length) return false;
+  for (let i = 0; i < code.length; i++) if (code[i] !== '.' && parseInt(code[i], 16) !== (i & 1 ? b[at + (i >> 1)] & 15 : b[at + (i >> 1)] >> 4)) return false;
+  return true;
+};
+
+/** Gives { by, maybe } for the tool that locked the program, or null. maybe: only the way it is built points to that tool. */
+function lockOf(b, exe) {
+  const s = exe.sections, named = s.map(x => NAMES.find(([re]) => re.test(x.name))).find(Boolean);
+  if (named) return { by: named[1] };
+  for (const x of s) {
+    if (!x.code || !x.size) continue;
+    const part = b.subarray(x.at, x.at + x.size);
+    for (let i = part.indexOf(0x50); i >= 0; i = part.indexOf(0x50, i + 1)) if (part[i + 1] === 0xf0 && part[i + 2] === 0x1f && fits(part, i, VMP)) return { by: 'VMProtect' };
+  }
+  if (/^Win(32|64) \.[A-Z]{3}\.\r\n$|^It's \.NET EXE$/.test(latin1(b.subarray(0x2e, 0x3b)))) return { by: 'MPRESS' };
+  const at = exe.start, n = s.findIndex(x => x.size && at >= x.at && at < x.at + x.size), before = s[n - 1];
+  if (n < 0) return null;
+  const start = STARTS.find(([code, , empty]) => fits(b, at, code) && (!empty || before && !before.size && before.vsize > 0x10000));
+  if (start) return { by: start[1] };
+  // VMProtect again: the program's own sections are empty, then come an empty one for code, a small one, and the one where it starts
+  if (n > 2 && fits(b, at, '68........e8') && dense(b, s[n]) > 7.2 && !before.code && before.size && before.size <= 8192 && !s[n - 2].size && s[n - 2].code && s.slice(0, n - 1).every(x => !x.size)) return { by: 'VMProtect', maybe: true };
+  return null;
+}
+
+const dense = (b, s) => s.size >= 4096 && s.at + s.size <= b.length ? disorder(b, s.at, Math.min(s.size, 1 << 20)) : 0;
+
+/** Normal programs never start in a part that can be written to. Packed ones do, because they unpack themselves there. */
+function unpacksItself(b, exe) {
+  const at = exe.start, home = exe.sections.find(x => x.size && at >= x.at && at < x.at + x.size);
+  return !!home && (home.writes || !home.code) && exe.sections.some(x => dense(b, x) > 7 || x.code && !x.size && x.vsize >= 4096 && x.rva < home.rva);
+}
+
 // Opens a Windows program (.exe) as plain bytes and lists what is inside.
 // Nothing here ever runs the program. Parts of this come from patchspy (loader.py).
 
 
-const PACKERS = [
-  [/^upx\d?/i, 'UPX'], [/^\.?themida|^\.winlice/i, 'Themida'], [/^\.vmp\d?/i, 'VMProtect'],
-  [/^\.enigma\d?/i, 'Enigma'], [/^\.aspack|^\.adata/i, 'ASPack'], [/^\.mpress\d?/i, 'MPRESS'],
-  [/^pec\d|^pecompact/i, 'PECompact'], [/^\.petite/i, 'Petite'], [/^\.nsp\d/i, 'NsPack'],
-];
 const INSTALLERS = [
   ['Inno Setup Setup Data', 'Inno Setup'], ['wextract.pdb', 'IExpress'], ['.wixburn', 'WiX'],
   ['InstallShield Setup', 'InstallShield'],
@@ -5678,21 +5727,22 @@ async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   exe.unread = inside.unread / bytes.length; // the share that nobody can read here
   exe.full = help.over || help.cut; // there was more than the limits allow
 
-  const packer = exe.sections.map(s => PACKERS.find(([re]) => re.test(s.name))).find(Boolean);
   const opened = by => exe.opened.some(o => (o.by === by || /^(CAB|MSI)$/.test(o.by) && /WiX|IExpress|InstallShield/.test(by)) && o.files), some = exe.full && exe.programs.length > 0;
+  const packer = opened('UPX') ? null : lockOf(bytes, exe);
   const glued = bytes.subarray(Math.max(...exe.sections.map(s => s.at + s.size), 0));
   const installer = python ? null : INSTALLERS.find(([mark]) => indexOf(bytes, mark) >= 0) ||
     (glued.length > 4096 && GLUED.find(([mark]) => indexOf(glued.subarray(0, 1 << 20), mark) >= 0));
   const code = exe.sections.filter(s => s.code && s.size >= 16384);
   if (exe.sections.some(s => s.at + s.size > bytes.length + 512)) exe.blind = { why: 'cut', by: '' };
   else if (python?.locked) exe.blind = { why: 'scrambled', by: 'Python' };
-  else if (packer && !opened(packer[1])) exe.blind = { why: 'packed', by: packer[1] };
+  else if (packer) exe.blind = { why: packer.maybe ? 'likely' : / Box$/.test(packer.by) ? 'boxed' : 'packed', by: packer.by };
   else if ([...exe.names.keys()].some(n => SCRAMBLED_NET.some(re => re.test(n)))) exe.blind = { why: 'scrambled', by: '.NET' };
   else if (indexOf(bytes, 'AU3!EA0') >= 0) exe.blind = { why: 'script', by: 'AutoIt' };
   else if (installer && !opened(installer[1]) && (exe.unread > 1 / 3 || glued.length > 4096 && (exe.unread > 0.1 || !exe.opened.length))) exe.blind = { why: /ZIP|Rar|7-Zip/i.test(installer[1]) ? 'attached' : 'installer', by: installer[1] };
-  else if (!packer && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3 && !some) exe.blind = { why: 'hidden', by: '' };
+  else if (!opened('UPX') && unpacksItself(bytes, exe)) exe.blind = { why: 'wrapped', by: '' };
+  else if (!opened('UPX') && code.some(s => hiddenShare(bytes.subarray(s.at, s.at + s.size)) > 0.7) || exe.unread >= 2 / 3 && !some) exe.blind = { why: 'hidden', by: '' };
   if (exe.blind && depth && help.over) exe.blind = { why: 'limit', by: '' };
-  if (exe.blind) exe.unread = Math.max(exe.unread, 0.67);
+  exe.dark = exe.blind ? Math.max(exe.unread, 0.67) : exe.unread; // for the file around it
   if (!depth) exe.map = drawMap(bytes, exe.ranges);
   return exe;
 }
@@ -5711,7 +5761,7 @@ function readHeaders(bytes) {
     sections.push({
       name: zText(bytes, s, 8), rva: v.getUint32(s + 12, true), vsize: v.getUint32(s + 8, true),
       size: v.getUint32(s + 16, true), at: v.getUint32(s + 20, true),
-      code: !!(v.getUint32(s + 36, true) & 0x20000000),
+      code: !!(v.getUint32(s + 36, true) & 0x20000000), writes: !!(v.getUint32(s + 36, true) & 0x80000000),
     });
   }
   const where = rva => { // address in memory -> place in the file
@@ -5763,8 +5813,9 @@ function readHeaders(bytes) {
     names.set('(.NET)', net);
   }
   const mine = net >= 0 ? v.getUint32(net + 24, true) : 0; // where a .NET program keeps its resources
+  const entry = v.getUint32(opt + 16, true);
   return {
-    where, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
+    start: entry ? where(entry) : -1, where, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
     end: Math.max(0, ...sections.map(s => s.at + s.size)), signature: dir(4),
     net: mine && where(mine) >= 0 ? { at: where(mine), size: v.getUint32(net + 28, true) } : null,
     library: !!(v.getUint16(pe + 22, true) & 0x2000),
@@ -6939,15 +6990,19 @@ const ARCHIVE_ANSWERS = {
 const ARCHIVES = { ZIP: 'ZIP', '7-Zip': '7z file', CAB: 'CAB file', MSI: 'installer' };
 const FILE_LEVELS = { stop: 'Don’t run', careful: 'Be careful', blind: 'Can’t be read', none: 'No warning signs' };
 
+const WHY_LOCKED = ' Paid programs and games do this to stop copying, and malware does it to hide.';
 const BLIND = {
-  packed: 'It was packed with {by} in a way that hides the real code. Some games and paid programs do this, and so does malware.',
+  packed: 'It is locked with {by}, which hides the real code.' + WHY_LOCKED,
+  likely: 'It is probably locked with {by}, which hides the real code.' + WHY_LOCKED,
+  boxed: 'Other files are hidden inside it with {by}, and they can’t be read here.' + WHY_LOCKED,
+  wrapped: 'Its real code is packed, and only comes out when the program starts.' + WHY_LOCKED,
   scrambled: 'Its {by} code was scrambled on purpose so that nobody can read it.',
   installer: 'This is an installer ({by}). The real program is packed inside in a way that can’t be opened here, so only the wrapper can be read.',
   attached: 'A {by} archive is attached to it that can’t be opened here, and the real program is in there. It may need a password.',
   script: 'The real program is an {by} script, and it is stored in a locked form that can’t be read here.',
   cut: 'A part of this file is missing, so the download probably stopped halfway. Download it again.',
   limit: 'It was not opened, because the limit was reached before it.',
-  hidden: 'Most of this file is packed or encrypted data that can’t be read.',
+  hidden: 'Most of this file is packed or encrypted data that can’t be read.' + WHY_LOCKED,
   password: 'It needs a password, so this page can’t open it. Harmful files are often sent like this, because virus scanners can’t open them either.',
   locked: 'It is packed in a way that can’t be opened here.',
   broken: 'It could not be read, so it may be damaged.',
@@ -8705,7 +8760,7 @@ function report(r, name, hash, sample) {
       )),
       el('div.main-part', items.length > 0 && itemsView(items), ...archive && r.exe.unread < 0.03 ? [] : mapView(r, signs),
       (r.answer === 'stop' || r.answer === 'careful') && (blind || r.partly) && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind || notRead(r)),
-      r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), s.why === 'hidden' ? 'Most of it is packed or encrypted data.' : say(s)))),
+      r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), say(s).replace(WHY_LOCKED, '')))),
         r.shut.length > 8 && el('p.note', `And ${r.shut.length - 8} more.`)),
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => sign(f, i + 1, wherePart)))),
       common.length > 0 && el('section', el('h2', 'What else it can do'), el('p.note', 'Most normal programs can do these things too.'), el('ul.signs', common.map(f => sign(f, 0, wherePart)))),

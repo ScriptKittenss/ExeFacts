@@ -19,15 +19,19 @@ export const ARCHIVE_ANSWERS = {
 export const ARCHIVES = { ZIP: 'ZIP', '7-Zip': '7z file', CAB: 'CAB file', MSI: 'installer' };
 export const FILE_LEVELS = { stop: 'Don’t run', careful: 'Be careful', blind: 'Can’t be read', none: 'No warning signs' };
 
+export const WHY_LOCKED = ' Paid programs and games do this to stop copying, and malware does it to hide.';
 export const BLIND = {
-  packed: 'It was packed with {by} in a way that hides the real code. Some games and paid programs do this, and so does malware.',
+  packed: 'It is locked with {by}, which hides the real code.' + WHY_LOCKED,
+  likely: 'It is probably locked with {by}, which hides the real code.' + WHY_LOCKED,
+  boxed: 'Other files are hidden inside it with {by}, and they can’t be read here.' + WHY_LOCKED,
+  wrapped: 'Its real code is packed, and only comes out when the program starts.' + WHY_LOCKED,
   scrambled: 'Its {by} code was scrambled on purpose so that nobody can read it.',
   installer: 'This is an installer ({by}). The real program is packed inside in a way that can’t be opened here, so only the wrapper can be read.',
   attached: 'A {by} archive is attached to it that can’t be opened here, and the real program is in there. It may need a password.',
   script: 'The real program is an {by} script, and it is stored in a locked form that can’t be read here.',
   cut: 'A part of this file is missing, so the download probably stopped halfway. Download it again.',
   limit: 'It was not opened, because the limit was reached before it.',
-  hidden: 'Most of this file is packed or encrypted data that can’t be read.',
+  hidden: 'Most of this file is packed or encrypted data that can’t be read.' + WHY_LOCKED,
   password: 'It needs a password, so this page can’t open it. Harmful files are often sent like this, because virus scanners can’t open them either.',
   locked: 'It is packed in a way that can’t be opened here.',
   broken: 'It could not be read, so it may be damaged.',

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ReaX/lLGtMLKx/b82KOw7F0FINKd30ai7jzETKrBM5A='; style-src 'sha256-0TSgVfKORPPvyS3J8wBw57Pc3tU5mz9xWMh/BULWiX4='; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2L3yNebWgxo5LV9J7JEH0AFopG0Rz3jm9H0ih0LWX3Q='; style-src 'sha256-9luf4/nMDK3Gawvoo7uQUpI59BLxEbZ9IZWXKAk2ho4='; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
@@ -44,10 +44,11 @@ h1 { font-size: clamp(36px, 5vw, 60px); font-weight: 800; line-height: 1.04; let
 h1:focus { outline: none; }
 h2 { font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 12px; }
 h3 { font-size: 17px; font-weight: 700; margin: 0; }
-p { margin: 0 0 12px; max-width: 64ch; }
+p { margin: 0 0 12px; max-width: 64ch; text-wrap: pretty; }
 code { font: .88em/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; overflow-wrap: anywhere; }
 .note { color: var(--soft); font-size: 15px; }
 section { margin-top: 72px; }
+html { scroll-padding-top: 24px; }
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 22px; border: 1.5px solid var(--ink); border-radius: 6px; font-weight: 700; text-decoration: none; color: var(--ink); white-space: nowrap; }
@@ -71,7 +72,10 @@ header .wide { display: flex; justify-content: space-between; align-items: cente
 [data-view=start] header :focus-visible, .hero :focus-visible { outline-color: #ffc53d; }
 [data-view=start] header .sheet { fill: #fff; }
 [data-view=start] header .letter { fill: #1b48cc; }
-body:not([data-view=report]) #back, [data-view=report] #code, body:not([data-view=start]) footer { display: none; }
+nav { display: flex; gap: 28px; margin-left: auto; }
+nav .link { text-decoration-color: transparent; }
+nav .link:hover { text-decoration-color: currentcolor; }
+body:not([data-view=report]) #back, body:not([data-view=start]) nav, [data-view=busy] footer { display: none; }
 body:not([data-view=start]) #start, body:not([data-view=busy]) #busy, body:not([data-view=report]) #report { display: none; }
 main { padding-bottom: 88px; }
 footer { background: var(--panel); border-top: 1px solid var(--line); }
@@ -90,6 +94,8 @@ footer p:first-child { gap: 10px; }
 #peek { align-self: end; height: calc(100% - 14px); min-height: 100%; margin: 0 28px -40px 0; background: #fff; color: #14171d; border-radius: 4px 4px 0 0; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; justify-content: flex-start; font-size: 16px; line-height: 1.3; box-shadow: 14px 14px 0 #12338f; }
 #peek .facts { border-color: #14171d; }
 .facts { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -.035em; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin: 0; }
+#peek:hover { translate: 0 -4px; }
+#peek:focus-visible { outline-color: #1b48cc; outline-offset: -7px; }
 .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #aeb4bf; }
 .row b { font-weight: 700; }
 .row.name { border-bottom: 10px solid #14171d; }
@@ -109,9 +115,10 @@ footer p:first-child { gap: 10px; }
 .terminal { background: #14171d; border: 1px solid light-dark(#14171d, #333843); display: flex; flex-direction: column; align-items: flex-end; }
 .terminal .button { margin: 0 12px 12px; background: #2d5ce6; border-color: #2d5ce6; }
 .terminal .button:hover { background: #4470f0; }
-.terminal:focus-within { outline: 3px solid light-dark(#7d9dff, #ffc53d); outline-offset: 2px; }
+.terminal:has(textarea:focus-visible) { outline: 3px solid light-dark(#7d9dff, #ffc53d); outline-offset: 2px; }
+.terminal textarea:focus-visible { outline: none; } /* the box around it shows the frame */
 .terminal .button:focus-visible { outline-color: #ffc53d; }
-textarea { flex: 1; min-height: 130px; font: 16px/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; color: #eef0f4; background: none; border: 0; outline: 0; padding: 16px 18px; width: 100%; resize: vertical; overflow-wrap: anywhere; }
+textarea { flex: 1; min-height: 130px; font: 16px/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; color: #eef0f4; background: none; border: 0; outline: 0; padding: 16px 18px; width: 100%; resize: none; field-sizing: content; max-height: 420px; overflow-wrap: anywhere; }
 textarea::placeholder { color: #9aa2b1; opacity: 1; }
 .box > .link { align-self: center; margin-top: 8px; }
 .problem { background: light-dark(#fff4d6, #33290f); border: 1px solid light-dark(#e0a920, #8a6a17); border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; font-size: 16px; overflow-wrap: anywhere; }
@@ -231,6 +238,7 @@ td { font-size: 16px; }
   dl div:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 800px) {
+  nav .page { display: none; }
   .boxes, .how, .lists, .figures { grid-template-columns: minmax(0, 1fr); }
   .drop { min-height: 0; border: 0; background: none; padding: 0; }
   .drop .button { width: 100%; }
@@ -256,19 +264,23 @@ td { font-size: 16px; }
   .terminal .button { align-self: stretch; }
   dl { grid-template-columns: auto minmax(0, 1fr); }
   dl div:nth-child(3) { grid-column: 1 / -1; }
-  #code { font-size: 15px; }
+  nav { font-size: 15px; }
+  nav .link { text-decoration-color: currentcolor; }
   #home { font-size: 20px; gap: 8px; }
   #back { font-size: 15px; padding-inline: 12px; }
   th, td { padding: 8px 10px; }
   th:last-child, td:last-child { width: 7.4em; }
 }
-@media (prefers-reduced-motion: no-preference) { progress::-webkit-progress-value { transition: width .2s; } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  #peek { transition: translate .15s; }
+  progress::-webkit-progress-value { transition: width .2s; } }
 </style>
 </head>
 <body data-view="start">
 <header><div class="wide">
   <button id="home" type="button"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="sheet" d="M2 4a3 3 0 0 1 3-3h16l9 9v18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><path class="fold" d="M21 1l9 9h-7a2 2 0 0 1-2-2z"/><path class="letter" d="M8 10h16v4H12v8h12v4H8z"/><path class="fact" d="M12 16h9v4h-9z"/></svg>ExeFacts</button>
-  <a id="code" class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">Code on GitHub</a>
+  <nav><a class="link page" href="#looks">What it looks for</a><a class="link page" href="#how">How it works</a><a class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">Code on GitHub</a></nav>
   <button id="back" class="button" type="button">Check something else</button>
 </div></header>
 
@@ -317,7 +329,7 @@ td { font-size: 16px; }
       </div>
       <p class="note">Checked on December 30, 2026. It has not been tried on real malware yet.</p>
     </section>
-    <section class="wide">
+    <section id="looks" class="wide">
       <h2>What it looks for</h2>
       <details class="looks"><summary><span class="title">In a file</span><span id="file-count" class="note"></span></summary><div class="lists">
         <div class="stop"><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
@@ -330,7 +342,7 @@ td { font-size: 16px; }
         <div class="info"><h3>Common things</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="command-info"></ul></div>
       </div></details>
     </section>
-    <section class="wide how">
+    <section id="how" class="wide how">
       <div>
         <h2>How it works</h2>
         <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list.</p>
@@ -2945,7 +2957,7 @@ function verdict(answer, signs, common, words) {
   const tally = (n, what) => el('div', el('b', n), el('span', what));
   const kind = (level, what) => { const n = signs.filter(f => f.rule.level === level).length; return tally(n, n === 1 ? what : what + 's'); };
   return el(`div.verdict.${answer}`, el('div.wide', el('div', words),
-    el('div.tally', kind('stop', 'Strong sign'), kind('careful', 'Weaker sign'), tally(common.length, 'Common'))));
+    el('div.tally', kind('stop', 'Strong sign'), kind('careful', 'Weaker sign'), tally(common.length, common.length === 1 ? 'Common ability' : 'Common abilities'))));
 }
 
 const wherePart = s => s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) : 'File name';
@@ -3051,7 +3063,7 @@ function open(number) {
 // ---- reading a file
 function show(view) {
   document.body.dataset.view = view;
-  scrollTo(0, 0);
+  scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function problem(...content) {

@@ -27,10 +27,11 @@ h1 { font-size: clamp(36px, 5vw, 60px); font-weight: 800; line-height: 1.04; let
 h1:focus { outline: none; }
 h2 { font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 12px; }
 h3 { font-size: 17px; font-weight: 700; margin: 0; }
-p { margin: 0 0 12px; max-width: 64ch; }
+p { margin: 0 0 12px; max-width: 64ch; text-wrap: pretty; }
 code { font: .88em/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; overflow-wrap: anywhere; }
 .note { color: var(--soft); font-size: 15px; }
 section { margin-top: 72px; }
+html { scroll-padding-top: 24px; }
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 22px; border: 1.5px solid var(--ink); border-radius: 6px; font-weight: 700; text-decoration: none; color: var(--ink); white-space: nowrap; }
@@ -54,7 +55,10 @@ header .wide { display: flex; justify-content: space-between; align-items: cente
 [data-view=start] header :focus-visible, .hero :focus-visible { outline-color: #ffc53d; }
 [data-view=start] header .sheet { fill: #fff; }
 [data-view=start] header .letter { fill: #1b48cc; }
-body:not([data-view=report]) #back, [data-view=report] #code, body:not([data-view=start]) footer { display: none; }
+nav { display: flex; gap: 28px; margin-left: auto; }
+nav .link { text-decoration-color: transparent; }
+nav .link:hover { text-decoration-color: currentcolor; }
+body:not([data-view=report]) #back, body:not([data-view=start]) nav, [data-view=busy] footer { display: none; }
 body:not([data-view=start]) #start, body:not([data-view=busy]) #busy, body:not([data-view=report]) #report { display: none; }
 main { padding-bottom: 88px; }
 footer { background: var(--panel); border-top: 1px solid var(--line); }
@@ -73,6 +77,8 @@ footer p:first-child { gap: 10px; }
 #peek { align-self: end; height: calc(100% - 14px); min-height: 100%; margin: 0 28px -40px 0; background: #fff; color: #14171d; border-radius: 4px 4px 0 0; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; justify-content: flex-start; font-size: 16px; line-height: 1.3; box-shadow: 14px 14px 0 #12338f; }
 #peek .facts { border-color: #14171d; }
 .facts { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -.035em; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin: 0; }
+#peek:hover { translate: 0 -4px; }
+#peek:focus-visible { outline-color: #1b48cc; outline-offset: -7px; }
 .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #aeb4bf; }
 .row b { font-weight: 700; }
 .row.name { border-bottom: 10px solid #14171d; }
@@ -92,9 +98,10 @@ footer p:first-child { gap: 10px; }
 .terminal { background: #14171d; border: 1px solid light-dark(#14171d, #333843); display: flex; flex-direction: column; align-items: flex-end; }
 .terminal .button { margin: 0 12px 12px; background: #2d5ce6; border-color: #2d5ce6; }
 .terminal .button:hover { background: #4470f0; }
-.terminal:focus-within { outline: 3px solid light-dark(#7d9dff, #ffc53d); outline-offset: 2px; }
+.terminal:has(textarea:focus-visible) { outline: 3px solid light-dark(#7d9dff, #ffc53d); outline-offset: 2px; }
+.terminal textarea:focus-visible { outline: none; } /* the box around it shows the frame */
 .terminal .button:focus-visible { outline-color: #ffc53d; }
-textarea { flex: 1; min-height: 130px; font: 16px/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; color: #eef0f4; background: none; border: 0; outline: 0; padding: 16px 18px; width: 100%; resize: vertical; overflow-wrap: anywhere; }
+textarea { flex: 1; min-height: 130px; font: 16px/1.5 "Cascadia Mono", Consolas, "Roboto Mono", monospace; color: #eef0f4; background: none; border: 0; outline: 0; padding: 16px 18px; width: 100%; resize: none; field-sizing: content; max-height: 420px; overflow-wrap: anywhere; }
 textarea::placeholder { color: #9aa2b1; opacity: 1; }
 .box > .link { align-self: center; margin-top: 8px; }
 .problem { background: light-dark(#fff4d6, #33290f); border: 1px solid light-dark(#e0a920, #8a6a17); border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; font-size: 16px; overflow-wrap: anywhere; }
@@ -214,6 +221,7 @@ td { font-size: 16px; }
   dl div:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 800px) {
+  nav .page { display: none; }
   .boxes, .how, .lists, .figures { grid-template-columns: minmax(0, 1fr); }
   .drop { min-height: 0; border: 0; background: none; padding: 0; }
   .drop .button { width: 100%; }
@@ -239,10 +247,14 @@ td { font-size: 16px; }
   .terminal .button { align-self: stretch; }
   dl { grid-template-columns: auto minmax(0, 1fr); }
   dl div:nth-child(3) { grid-column: 1 / -1; }
-  #code { font-size: 15px; }
+  nav { font-size: 15px; }
+  nav .link { text-decoration-color: currentcolor; }
   #home { font-size: 20px; gap: 8px; }
   #back { font-size: 15px; padding-inline: 12px; }
   th, td { padding: 8px 10px; }
   th:last-child, td:last-child { width: 7.4em; }
 }
-@media (prefers-reduced-motion: no-preference) { progress::-webkit-progress-value { transition: width .2s; } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  #peek { transition: translate .15s; }
+  progress::-webkit-progress-value { transition: width .2s; } }

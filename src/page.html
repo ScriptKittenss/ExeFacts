@@ -20,7 +20,7 @@
 <body data-view="start">
 <header><div class="wide">
   <button id="home" type="button"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="sheet" d="M2 4a3 3 0 0 1 3-3h16l9 9v18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><path class="fold" d="M21 1l9 9h-7a2 2 0 0 1-2-2z"/><path class="letter" d="M8 10h16v4H12v8h12v4H8z"/><path class="fact" d="M12 16h9v4h-9z"/></svg>{{name}}</button>
-  <a id="code" class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">Code on GitHub</a>
+  <nav><a class="link page" href="#looks">What it looks for</a><a class="link page" href="#how">How it works</a><a class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">Code on GitHub</a></nav>
   <button id="back" class="button" type="button">Check something else</button>
 </div></header>
 
@@ -69,7 +69,7 @@
       </div>
       <p class="note">Checked on December 30, 2026. It has not been tried on real malware yet.</p>
     </section>
-    <section class="wide">
+    <section id="looks" class="wide">
       <h2>What it looks for</h2>
       <details class="looks"><summary><span class="title">In a file</span><span id="file-count" class="note"></span></summary><div class="lists">
         <div class="stop"><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
@@ -82,7 +82,7 @@
         <div class="info"><h3>Common things</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="command-info"></ul></div>
       </div></details>
     </section>
-    <section class="wide how">
+    <section id="how" class="wide how">
       <div>
         <h2>How it works</h2>
         <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list.</p>

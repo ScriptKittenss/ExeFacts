@@ -63,7 +63,7 @@ function verdict(answer, signs, common, words) {
   const tally = (n, what) => el('div', el('b', n), el('span', what));
   const kind = (level, what) => { const n = signs.filter(f => f.rule.level === level).length; return tally(n, n === 1 ? what : what + 's'); };
   return el(`div.verdict.${answer}`, el('div.wide', el('div', words),
-    el('div.tally', kind('stop', 'Strong sign'), kind('careful', 'Weaker sign'), tally(common.length, 'Common'))));
+    el('div.tally', kind('stop', 'Strong sign'), kind('careful', 'Weaker sign'), tally(common.length, common.length === 1 ? 'Common ability' : 'Common abilities'))));
 }
 
 const wherePart = s => s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) : 'File name';
@@ -169,7 +169,7 @@ function open(number) {
 // ---- reading a file
 function show(view) {
   document.body.dataset.view = view;
-  scrollTo(0, 0);
+  scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function problem(...content) {

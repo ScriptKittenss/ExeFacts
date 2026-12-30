@@ -1,5 +1,7 @@
 name: tests
-on: [push, pull_request]
+# Windows and Linux on every change. GitHub is sometimes out of Mac machines, and a run that never
+# starts looks like a failed test, so Mac is only added when someone starts this by hand.
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -7,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

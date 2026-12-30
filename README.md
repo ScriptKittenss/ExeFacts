@@ -1,16 +1,32 @@
-# <img src="icons/icon.svg" width="30" alt=""> ExeFacts
+<div align="center">
 
-Know what it does before you run it.
+<img src="icons/icon.svg" width="72" alt="">
 
-**[Open ExeFacts](https://scriptkittenss.github.io/ExeFacts/)**
+# ExeFacts
 
-Check an `.exe` you downloaded, or a command that a website told you to paste. You get a plain report on what it can do to your PC, with the evidence.
+**Know what it does before you run it.**
 
-![A sample report that says: don't run this file](docs/report.png)
+Check an `.exe` you downloaded, or a command that a website told you to paste.<br>You get the facts in plain English, with the evidence.
+
+### [Open ExeFacts](https://scriptkittenss.github.io/ExeFacts/)
+
+Free. Nothing to install. Nothing leaves your PC.
+
+<a href="https://scriptkittenss.github.io/ExeFacts/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png"><img src="docs/home.png" width="860" alt="The ExeFacts page: a box to check a file, a box to check a command, and a label with the facts about a sample program"></picture></a>
+
+</div>
 
 - **Private:** nothing leaves your PC. The page is blocked from connecting to the internet.
 - **Nothing to install:** open the site, or download this project and double click `index.html`. It works offline too.
 - **Honest:** it never says that something is safe. It can miss things, and it does not replace your antivirus.
+
+## What you get
+
+| A file | A command |
+| --- | --- |
+| ![A sample report that says: don't run this file](docs/report.png) | ![A sample report that says: don't run this command](docs/command.png) |
+
+Both are made-up samples. Press **See a sample report** on the page to open them.
 
 ## Files
 
@@ -23,8 +39,6 @@ It reads `.dll` files too. If you drop something else, like a ZIP, a shortcut or
 ## Commands
 
 Many websites now trick people with "paste this command to prove that you are human", and the command installs malware. Paste it into ExeFacts instead of your terminal.
-
-![A sample report that says: don't run this command](docs/command.png)
 
 It cuts the command into steps and says what each step does. It opens parts that are written in Base64, hex or backwards, and finds words that are cut up or spelled with lookalike letters. It knows PowerShell, the Windows command prompt, and the shells on Mac and Linux.
 

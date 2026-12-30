@@ -23,11 +23,28 @@ const twice = names.filter((n, i) => names.indexOf(n) !== i);
 if (twice.length) { console.error('Used twice: ' + twice.join(', ')); process.exit(1); }
 const script = '\n' + code.join('\n').replace(/^import .*\n/gm, '').replace(/^export (?=const|let|function|class|async)/gm, '').replaceAll('</script', '<\\/script');
 const style = read('src/style.css').replace(/url\((\S+?\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(at('fonts/' + f)).toString('base64')})`);
-// The browser itself enforces this line: no connections out, and no code except ours.
-const lock = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${hash(script)}; style-src ${hash(style)}; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">`;
+// The browser itself enforces this line: no code except ours, and no connections, only the videos that lie next to the page.
+const lock = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${hash(script)}; style-src ${hash(style)}; font-src data:; img-src data:; media-src 'self'; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">`;
 const icon = 'data:image/svg+xml,' + encodeURIComponent(read('icons/icon.svg').trim());
 const phone = 'data:image/png;base64,' + readFileSync(at('icons/phone.png')).toString('base64');
-const page = csp => read('src/page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ csp, name, icon, phone, style, script })[k]);
+// Each video in videos/list.json has three files with its name: .mp4, .vtt (what is said, and when) and .webp (the still picture).
+// Only the picture is in the page. The video is not touched before someone presses play.
+const text = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const videos = JSON.parse(read('videos/list.json')).map(({ file, title, seconds, about, note }) => {
+  const said = read(`videos/${file}.vtt`).split('\n\n').filter(part => part.includes('-->')).map(part => part.trim().split('\n').slice(1).join(' '));
+  const still = 'data:image/webp;base64,' + readFileSync(at(`videos/${file}.webp`)).toString('base64');
+  return `<article class="video">
+        <div class="screen"><video src="videos/${file}.mp4" poster="${still}" preload="none" playsinline width="1280" height="720" aria-label="${text(title)}"><track kind="captions" srclang="en" label="English" src="videos/${file}.vtt"></video><button class="play" type="button" aria-label="Play the video: ${text(title)}, ${seconds} seconds"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32"/><path d="M25 18v28l23-14z"/></svg></button></div>
+        <div>
+          <h3>${text(title)}</h3>
+          <p>${text(about)}</p>
+          <p class="note">${seconds} seconds, with sound. ${text(note)}</p>
+          <p class="problem" role="alert" hidden>The video did not load. It is not part of this file, so it needs the internet, or the folder “videos” next to it.</p>
+          <details class="said"><summary><span class="title">Read what it says</span></summary><p>${said.map(text).join(' ')}</p></details>
+        </div>
+      </article>`;
+}).join('\n      ');
+const page = csp => read('src/page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ csp, name, icon, phone, style, script, videos })[k]);
 
 const [flag, file] = process.argv.slice(2);
 if (flag === '--web') {

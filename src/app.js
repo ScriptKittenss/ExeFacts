@@ -218,6 +218,7 @@ function open(number) {
 function show(view) {
   document.body.dataset.view = view;
   if (view !== 'report') wrongForm('');
+  if (view !== 'start') for (const v of document.querySelectorAll('video')) v.pause();
   scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -330,6 +331,19 @@ addEventListener('drop', e => { e.preventDefault(); document.body.classList.remo
   const folder = e.dataTransfer.items?.[0]?.webkitGetAsEntry?.()?.isDirectory;
   if (folder) return busy || problem(PROBLEMS.folder);
   take(e.dataTransfer.files[0]);
+});
+
+// A video is loaded when its play button is pressed, and not before
+for (const button of document.querySelectorAll('.play')) button.addEventListener('click', () => {
+  const box = button.closest('.video'), video = box.querySelector('video'), trouble = box.querySelector('.problem');
+  trouble.hidden = true;
+  video.onerror = () => { video.controls = false; button.hidden = false; trouble.hidden = false; };
+  for (const other of document.querySelectorAll('video')) if (other !== video) other.pause();
+  video.controls = true;
+  button.hidden = true;
+  if (video.error) video.load();
+  video.play().catch(() => {}); // when it can't load, onerror says so
+  video.focus({ preventScroll: true });
 });
 
 const builtIn = Object.values(BUILT_IN);

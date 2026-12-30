@@ -1,0 +1,9 @@
+[
+  {
+    "file": "exefacts",
+    "title": "The fake robot check",
+    "seconds": 38,
+    "about": "A website says “I am not a robot” and wants you to press some keys. See what that really does, and how ExeFacts shows it.",
+    "note": "The command and the file in it are made-up samples. A computer voice reads the text."
+  }
+]

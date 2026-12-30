@@ -111,6 +111,20 @@ textarea::placeholder { color: #9aa2b1; opacity: 1; }
 .problem ul { margin: 6px 0 0; padding-left: 20px; }
 .tip { margin: 24px 0 0; max-width: none; background: var(--careful); color: #1c1500; border-radius: 10px; padding: 18px 24px; font-size: 18px; }
 @media (hover: none), (max-width: 800px) { .drop p, .drop svg { display: none; } }
+.video { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; gap: 20px clamp(28px, 4vw, 56px); margin-top: 24px; }
+.video + .video { margin-top: 48px; }
+.video h3 { font-size: 22px; margin-bottom: 8px; }
+.video .problem { margin: 0 0 14px; }
+.screen { position: relative; border-radius: 10px; overflow: hidden; background: #14171d; }
+.screen video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.screen:has(:focus-visible) { outline: 3px solid light-dark(#14171d, #ffc53d); outline-offset: 2px; }
+/* The whole picture is the button. The sign sits high, so that the picture can still be read. */
+.play { position: absolute; inset: 0; width: 100%; outline: none; }
+.play svg { position: absolute; left: 50%; top: 20%; width: clamp(48px, 11%, 84px); translate: -50% -50%; fill: #fff; }
+.play path { fill: #1b48cc; }
+.play:hover svg { scale: 1.08; }
+.said { border-block: 1px solid var(--line); }
+.said p { font-size: 16px; }
 .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px); margin: 24px 0 20px; }
 .figures div { border-top: 8px solid var(--ink); padding-top: 14px; }
 .figures b { display: block; font-size: clamp(34px, 4vw, 52px); font-weight: 900; line-height: 1.1; letter-spacing: -.035em; margin-bottom: 6px; }
@@ -244,7 +258,7 @@ td { font-size: 16px; }
 }
 @media (max-width: 800px) {
   nav .page { display: none; }
-  .boxes, .how, .lists, .figures { grid-template-columns: minmax(0, 1fr); }
+  .boxes, .how, .lists, .figures, .video { grid-template-columns: minmax(0, 1fr); }
   .drop { min-height: 0; border: 0; background: none; padding: 0; }
   .drop .button { width: 100%; }
   .words { padding-top: 20px; }
@@ -281,6 +295,7 @@ td { font-size: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   #peek { transition: translate .15s; }
+  .play svg { transition: scale .15s; }
   progress::-webkit-progress-value { transition: width .2s; }
   progress:indeterminate { animation: along 1.6s linear infinite; }
   @keyframes along { from { background-position: 0 0; } to { background-position: 66.6667% 0; } } }

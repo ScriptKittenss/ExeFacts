@@ -16,7 +16,7 @@ Free. Nothing to install. Nothing leaves your PC.
 
 </div>
 
-- **Private:** nothing leaves your PC. The page is blocked from connecting to the internet.
+- **Private:** nothing leaves your PC. The page is blocked from connecting to the internet, except to load its own video if you press play.
 - **Nothing to install:** open the site, or download this project and double click `index.html`. It works offline too.
 - **Honest:** it never says that something is safe. It can miss things, and it does not replace your antivirus.
 
@@ -108,6 +108,7 @@ node tools/tldr.mjs   makes the list of explanations again, from a fixed tldr re
 - `src/kinds.js` says what a file is when it is not an `.exe`, and `src/shortcut.js` reads shortcuts
 - `src/work.js` runs the slow part in a worker, so that the page does not freeze
 - `src/app.js`, `src/words.js`, `src/page.html` and `src/style.css` are the page
+- `videos/list.json` names the videos on the page. Each one has an `.mp4`, the still picture as `.webp`, and what it says as `.vtt`. Keep the `.mp4` under 6 MB
 
 File endings, like `.bat` and `.hta`, are all in `src/file-types.js`. Add new ones there and nowhere else: a test fails if a list of them is typed in another file. Put other shared lists in the file that is named for them, like the list of known programs in `src/programs.js`.
 
@@ -115,4 +116,4 @@ The tests use pretend programs that only hold words (some of them packed with th
 
 ## Licence
 
-MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). A few of the checks that name locks follow the rules of [Detect It Easy](https://github.com/horsicq/Detect-It-Easy) (MIT). The one-line explanations of commands come from the [tldr pages](https://github.com/tldr-pages/tldr) by the tldr-pages contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened. Zstandard and Brotli are unpacked with code from [fzstd](https://github.com/101arrowz/fzstd) and [brotli.js](https://github.com/devongovett/brotli.js), see [vendor/LICENSES.txt](vendor/LICENSES.txt). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt).
+MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). A few of the checks that name locks follow the rules of [Detect It Easy](https://github.com/horsicq/Detect-It-Easy) (MIT). The one-line explanations of commands come from the [tldr pages](https://github.com/tldr-pages/tldr) by the tldr-pages contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened. Zstandard and Brotli are unpacked with code from [fzstd](https://github.com/101arrowz/fzstd) and [brotli.js](https://github.com/devongovett/brotli.js), see [vendor/LICENSES.txt](vendor/LICENSES.txt). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt). The voice in the video is a computer voice, [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).

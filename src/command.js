@@ -59,26 +59,34 @@ export function straighten(text) {
   const gap = text.match(/\S[^\S\n]{40,}(\S.{0,60})|\S(?:[^\S\n]*\n){8,}\s*(\S.{0,60})/);
   if (gap) tricks.push(['pushed-out-of-sight', gap[1] || gap[2]]);
   const swapped = Object.keys(LOOKALIKES).join('');
-  const fake = text.match(new RegExp(`\\S*(?:[a-z][${swapped}]|[${swapped}][a-z]|[\\uff21-\\uff5a])\\S*`, 'i'));
-  if (fake) tricks.push(['lookalike-letters', fake[0]]);
+  const mixed = new RegExp(`[a-z][${swapped}]|[${swapped}][a-z]|[\\uff21-\\uff5a]`, 'i');
+  const fake = text.split(/\s+/).find(w => mixed.test(w));
+  if (fake) tricks.push(['lookalike-letters', fake]);
   text = text.normalize('NFKC').replace(/[\u0370-\u052f]/g, c => LOOKALIKES[c] || c).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-');
+  // Every later search is only fast when the empty space is already short.
+  text = tidy(text);
 
   const before = text;
   // p^ower`shell, cu""rl: only when the pieces make a word that matters, because ` and ^ also have normal uses
-  text = text.replace(/[a-z][a-z-]*(?:(?:[\^`]|''|"")[a-z-]+)+/gi, w => { const whole = w.replace(/[\^`'"]/g, ''); return KNOWN.has(whole.toLowerCase()) || /^(https?|bypass|hidden|downloadstring|encodedcommand|webclient)$/i.test(whole) ? whole : w; });
-  text = text.replace(/\[char\]\s*\(?\s*(0x[\da-f]+|\d+)\s*\)?/gi, (_, c) => `'${String.fromCharCode(+c)}'`); // [char]105
-  text = text.replace(/\(?(["'])((?:(?!\1).)*\{\d\}(?:(?!\1).)*)\1\s*-f\s*((?:\s*,?\s*(["'])(?:(?!\4).)*\4)+)\)?/gi, // "{1}{0}" -f 'x','ie'
-    (_, q, shape, list) => { const w = [...list.matchAll(/(["'])(.*?)\1/g)].map(m => m[2]); return `'${shape.replace(/\{(\d+)\}/g, (_, i) => w[i] ?? '')}'`; });
+  text = text.replace(/(?=[a-z])(?<![a-z][a-z-]*?)[a-z][a-z-]*(?:(?:[\^`]|''|"")[a-z-]+)+/gi, w => { const whole = w.replace(/[\^`'"]/g, ''); return KNOWN.has(whole.toLowerCase()) || /^(https?|bypass|hidden|downloadstring|encodedcommand|webclient)$/i.test(whole) ? whole : w; });
+  text = text.replace(/\[char\]\s*\(?\s*(0x[\da-f]+|\d+)(?:\s*\))?/gi, (_, c) => `'${String.fromCharCode(+c)}'`); // [char]105
+  text = text.replace(/\(?(["'])((?:(?!\1).)*)\1\s*-f\s*((?:\s*,?\s*(["'])(?:(?!\4).)*\4)+)\)?/gi, // "{1}{0}" -f 'x','ie'
+    (all, q, shape, list) => { if (!/\{\d\}/.test(shape)) return all; const w = [...list.matchAll(/(["'])(.*?)\1/g)].map(m => m[2]); return `'${shape.replace(/\{(\d+)\}/g, (_, i) => w[i] ?? '')}'`; });
   const joined = text.replace(/(["'])\s*\+\s*\1/g, ''); // 'ie'+'x'
   const count = t => (t.match(/iex|https?:|invoke|download|powershell|start-process|mshta|webclient/gi) || []).length;
   if (text !== before || count(joined) > count(text) || (joined !== text && /\b(iex|irm|iwr|invoke-\w+|download\w+)\b/i.test(text)))
     tricks.push(['broken-up-words', shorten(joined)]);
   text = joined;
   // Words built from pieces of other words, or names with a * in them so that the real name is not written
-  const built = text.match(/%\w+:~-?\d+(,-?\d+)?%|!\w+!!\w+!|%\w+%%\w+%(?!%)|\b[a-z]:\\+\w*\*\w*\\\S*|[&.]\s*\(?\s*(?:gcm|gal|get-command|get-alias)\b[^)|]*\*[^)|]*|\b(?:gal|get-alias)\s+\S*\*\S*\s*\|/i);
+  const built = text.match(/%\w+:~-?\d+(,-?\d+)?%|!\w+!!\w+!|%\w+%%\w+%(?!%)|\b[a-z]:\\+\w*\*\w*\\\S*|[&.]\s*\(?\s*(?:gcm|gal|get-command|get-alias)\b[^)|]*\*[^)|]*|\b(?:gal|get-alias)\s+[^\s*]*\*\S*\s*\|/i);
   if (built) tricks.push(['broken-up-words', built[0].trim()]);
-  const flat = text.replace(/\s*[\\^`]\r?\n\s*/g, ' ').replace(/\s*\r?\n\s*/g, '\n').replace(/[^\S\n]+/g, ' ').trim() + ' ';
-  return { flat, tricks };
+  return { flat: tidy(text).trim() + ' ', tricks };
+}
+
+// Joins lines that end in \ ^ or `, and leaves one space or one new line of every gap.
+// (?<!\s) makes a search start only where a gap starts. Without it, a long gap would take seconds.
+function tidy(text) {
+  return text.replace(/(?:(?<!\s)\s+)?[\\^`]\r?\n\s*/g, ' ').replace(/\s+/g, gap => gap.includes('\n') ? '\n' : ' ');
 }
 
 /** Makes characters that you can't see visible. */
@@ -192,14 +200,19 @@ export function explain(flat, depth = 0) {
 // Commands that sit inside another command.
 function insides(text, name) {
   const out = [];
+  let end = 0;
   for (const m of text.matchAll(/[$<]\(|`(?=\w)/g)) {
     const from = m.index + m[0].length;
-    if (m[0] === '`') { const end = text.indexOf('`', from); if (end > 0) out.push(text.slice(from, end)); continue; }
-    let level = 1, i = from;
-    for (; i < text.length && level; i++) level += text[i] === '(' ? 1 : text[i] === ')' ? -1 : 0;
-    out.push(text.slice(from, i - 1));
+    if (from <= end) continue; // it is inside the one before, which gets opened on its own
+    if (m[0] === '`') { const close = text.indexOf('`', from); if (close < 0) continue; end = close; }
+    else {
+      let level = 1;
+      for (end = from; end < text.length; end++) if (!(level += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0)) break;
+    }
+    out.push(text.slice(from, end));
+    end++;
   }
-  if (out.length) return out.filter((t, i) => !out.some((o, k) => k < i && o.includes(t)));
+  if (out.length) return [...new Set(out)];
   if (!SHELLS.test(name)) return out;
   let rest = text.replace(/^\S+\s*/, '');
   if (/^(bash|sh|zsh|dash|su)$/.test(name)) { const m = rest.match(/(?:^|\s)-\w*c\s+(["'])([\s\S]*)\1/); return m ? [m[2]] : []; }

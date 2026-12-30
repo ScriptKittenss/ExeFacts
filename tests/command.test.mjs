@@ -121,7 +121,8 @@ test('nothing typed can crash or hang it', async () => {
   const random = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n;
   for (let i = 0; i < 1500; i++) await read(Array.from({ length: 1 + random(14) }, () => pieces[random(pieces.length)]).join(''));
   const started = Date.now();
-  for (const c of ['(', '"a" + ', 'curl ', '$(', "''a", 'a^', 'https://a.b/', '41', 'A', '\n', ' ']) await read(c.repeat(20000 / c.length));
+  // The page takes up to 100,000 characters. "x" at both ends keeps empty space from being trimmed away.
+  for (const c of ['(', '"a" + ', 'curl ', '$(', "''a", 'a^', 'a-', 'https://a.b/', '41', 'A', '\n', ' ', '"{0}', '"{0}" -f ', 'gal *', '*']) await read('x' + c.repeat(100000 / c.length) + 'x');
   assert.ok(Date.now() - started < 8000, `long input took ${Date.now() - started} ms`);
 });
 

@@ -39,6 +39,8 @@ test('VMProtect is named by the mark in its code, whatever the parts are called'
 test('without the mark it says "probably", and only for the exact shape', async () => {
   const shape = [[CODE, 0x1000], [DATA, 0x1000], [CODE, 0x90000], [DATA, plain.subarray(0, 0xa00)], [CODE, start('68112233a0e855667700')]];
   assert.deepEqual(await blind(shape, 4), { why: 'likely', by: 'VMProtect' });
+  const all = [[CODE, 0x1000], [DATA, 0x1000], [DATA, 0x1000], [DATA, 0x1000], [CODE, 0x90000], [DATA, plain.subarray(0, 0xa00)], [CODE, plain]]; // all of the usual parts are empty: then the start does not matter
+  assert.deepEqual(await blind(all, 6), { why: 'likely', by: 'VMProtect' });
   const other = [...shape]; other[0] = [CODE, plain];
   assert.notEqual((await blind(other, 4))?.by, 'VMProtect');
 });

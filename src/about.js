@@ -167,7 +167,10 @@ export function headerFacts(b, exe) {
     }
   } catch { /* damaged */ }
   // Microsoft's linker writes a hidden list of its tools between the old header and the new one
-  out.rich = indexOf(b.subarray(0x40, Math.min(pe, 4096)), 'Rich') >= 0;
+  const end = 0x40 + indexOf(b.subarray(0x40, Math.min(pe, 4096)), 'Rich');
+  out.rich = end >= 0x40;
+  out.others = 0; // the parts that another compiler made. Rust has one of its own, so a Rust program always has some.
+  if (out.rich) for (let at = end - 8, key = v.getUint32(end + 4, true); at >= 0x40 && v.getUint32(at, true) !== (key ^ 0x536e6144) >>> 0; at -= 8) if (((v.getUint32(at, true) ^ key) >>> 0) === 0) out.others += (v.getUint32(at + 4, true) ^ key) >>> 0;
   if (out.rich && visualStudio(...out.linker)) out.studio = visualStudio(...out.linker);
   return out;
 }
@@ -198,6 +201,16 @@ export function goInfo(b, exe) {
   if (indexOf(b, 'runtime: goroutine stack exceeds') < 0) return null;
   for (const at of each(b, 'go1.', 0, 60)) { const m = /^go(1\.\d+(?:\.\d+)?)[^\w.]/.exec(latin1(b.subarray(at, at + 12))); if (m) return { version: m[1], libs: [] }; }
   return { version: '', libs: [] };
+}
+
+// Rust's own code calls these functions of Windows, also when the maker cut out all paths and names
+const RUST_START = ['SetThreadStackGuarantee', 'NtWriteFile', 'RtlNtStatusToDosError'], RUST_SMALL = ['NtReadFile', 'NtWriteFile', 'RtlNtStatusToDosError', 'WaitOnAddress', 'WakeByAddressSingle'];
+const RUST_FILES = ['bcryptprimitives.dll', 'api-ms-win-core-synch-l1-2-0.dll', 'ntdll.dll', 'vcruntime140.dll'];
+/** Is the program itself written in Rust, or only a part of it? Returns what shows it: { text, at } */
+function rustStart(code, exe) {
+  for (const text of ['std\\src\\rt.rs', 'std/src/rt.rs', '\' has overflowed its stack\n']) for (const b of code) { const at = indexOf(b, text); if (at >= 0) return { text: text.trim(), at, sure: /rt\.rs$/.test(text) }; }
+  const small = exe.opened.some(o => o.by === 'UPX'), calls = name => exe.calls.has(name) || small && code.some(b => indexOf(b, name) >= 0), all = list => list.every(calls) && { text: list.join(', '), at: exe.calls.get(list[0]) ?? -1 };
+  return all(RUST_START) || !code.some(b => indexOf(b, 'panicked at') >= 0) && all(RUST_SMALL) || null; // in its smallest form, Rust leaves out the words for a crash
 }
 
 /** What Rust leaves behind: { version, libs }. The libraries come from the paths in its error messages. */
@@ -269,12 +282,19 @@ function partner(exe, name, programs) {
   return programs.find(p => want.includes(fileOf(p.name).toLowerCase()) && p.exe.names.size)?.exe;
 }
 
+/** How many classes of its own a C++ program names. Microsoft's parts bring a few too, and those don't count. */
+function ownClasses(exe) {
+  const names = new Set();
+  for (const { bytes: b } of exe.layers.filter((l, i) => !i || /the unpacked code$/.test(l.name))) for (const at of each(b, '.?AV', 0, 400)) { const name = zText(b, at, 120); if (/^\.\?AV[\w@?$]+@@$/.test(name) && !/@std@@|type_info/.test(name)) names.add(name); }
+  return names.size;
+}
+
 /** Reads the parts of a program that the rules in rules/tools need: { go, rust, net, libs, ... }. libs: every library that it names */
 export function toolParts(exe, name, programs) {
   const code = exe.layers.filter((l, i) => !i || /the unpacked code$/.test(l.name)).map(l => l.bytes), first = f => { for (const b of code) { const x = f(b); if (x) return x; } return null; };
   const twin = exe.names.size ? null : partner(exe, name, [...exe.programs, ...programs]), net = exe.names.size ? exe : twin;
-  const go = first(b => goInfo(b, exe)), rust = go || net ? null : first(b => rustInfo(b, RUST)), python = exe.python || null;
-  if (rust) rust.main = code.some(b => indexOf(b, 'std\\src\\rt.rs') >= 0 || indexOf(b, 'std/src/rt.rs') >= 0); // the part that starts a program written in Rust
+  const go = first(b => goInfo(b, exe)), start = go || net ? null : rustStart(code, exe), rust = go || net ? null : first(b => rustInfo(b, RUST)) || start && { version: '', libs: [] }, python = exe.python || null;
+  if (rust) rust.main = start;
   const libs = new Map();
   for (const l of [...exe.libs.keys(), ...go?.libs.map(l => l.name) || [], ...rust?.libs.map(l => l.name) || [], ...exe.programs.map(p => fileOf(p.name)), ...net ? net.names.keys() : []]) libs.set(l.toLowerCase().replace(/\/v\d+$/, ''), l);
   return { go, rust, python, net: net && netInfo(net.layers[0].bytes, net), libs };
@@ -292,7 +312,7 @@ export function describe(exe, name, role, parts, tools, now = Date.now()) {
   const b = exe.layers[0].bytes, list = resources(b, exe), v = versionTexts(b, list), head = headerFacts(b, exe), signer = exe.signed ? signerOf(b, exe) : null;
   const has = kind => tools.filter(t => t.rule.kind === kind), seenText = text => [{ text, at: indexOf(b, text) }];
   const built = [], add = (kind, name, version, says, seen, guess = false) => built.push({ kind, name, version, says, seen, guess });
-  const { go, rust, net, python } = parts, maker = has('installer')[0], locked = exe.blind && /packed|likely|wrapped|hidden|scrambled/.test(exe.blind.why);
+  const { go, net, python } = parts, engine = has('framework').some(t => /^nodejs|^electron|^bun$/.test(t.rule.id)), rust = engine && !parts.rust?.version && !parts.rust?.libs.length ? null : parts.rust, maker = has('installer')[0], locked = exe.blind && /packed|likely|wrapped|hidden|scrambled/.test(exe.blind.why);
   const from = has('framework').find(t => t.rule.language);
   const starter = /[\\/](apphost|singlefilehost)\.pdb$/.test(head.pdb);
   if (maker) role = role === 'file' ? 'installer' : role;
@@ -302,11 +322,20 @@ export function describe(exe, name, role, parts, tools, now = Date.now()) {
       if (net.language) add('language', net.language, '', { 'C#': 'Microsoft’s main language for .NET programs.', 'F#': 'A language for .NET programs.', 'Visual Basic': 'An easy Microsoft language for .NET programs.' }[net.language] || 'C++ that can use .NET.', [{ text: 'Names in the .NET tables', at: -1 }], true);
       add('framework', net.kind === 'NETFramework' ? '.NET Framework' : '.NET', net.version, net.kind === 'NETFramework' ? 'The .NET that is part of Windows.' : 'Microsoft’s set of parts for programs.', net.old ? seenText(net.old) : net.kind ? seenText(`.${net.kind},Version=v${net.version}`) : [{ text: '.NET header', at: -1 }]);
     } else if (python) add('language', 'Python', python, 'An easy script language.', [{ text: 'PyInstaller header', at: -1 }]);
-    else if (rust?.main && !has('framework').some(t => /^nodejs|^electron|^bun$/.test(t.rule.id))) add('language', 'Rust', rust.version, 'A newer language for fast programs.', seenText('rustc'), !rust.libs.length && b.length > 3e7);
+    else if (rust?.main && !engine) add('language', 'Rust', rust.version, 'A newer language for fast programs.', [rust.main], !rust.version && !rust.main.sure || !rust.libs.length && b.length > 3e7);
     else if (has('language').length) for (const t of has('language')) built.push(shown(t));
     else if (from) add('language', from.rule.language, '', `Programs made with ${from.rule.name} are written in it.`, from.seen);
     else if (starter) add('framework', '.NET', '', 'This is only a small starter. The program itself is in a .dll file next to it.', [{ text: head.pdb.split(/[\\/]/).at(-1), at: -1 }]);
-    else if (!locked && (head.rich || rust || has('compiler').length || [...exe.libs.keys()].some(l => /^(msvc|vcruntime|libstdc|libgcc)/.test(l)))) add('language', 'C or C++', '', 'The most used languages for Windows programs.', [{ text: head.rich ? 'Hidden list of Microsoft’s tools' : 'The compiler’s name', at: -1 }], true);
+    else if (locked) {
+      // A locked program still names a few Windows files. This set is the one that Rust's own code needs.
+      if (RUST_FILES.every(l => exe.libs.has(l))) add('language', 'Rust', '', 'It loads the same Windows files as Rust programs do. The rest is locked, so this is a clue and not proof.', RUST_FILES.map(l => ({ text: l, at: exe.libs.get(l) })), true);
+    } else {
+      const dark = exe.unread > 0.25, names = [...exe.libs.keys()], clue = head.rich ? 'Hidden list of Microsoft’s tools' : has('compiler').length ? 'The compiler’s name' : names.find(l => /^(msvc|vcruntime|libstdc|libgcc)/.test(l)) || rust && 'Parts in C++ and Rust';
+      const sure = head.rich && (!head.others || head.linker[0] < 14) || // Rust never worked with the older ones
+         rust || has('compiler').length && !dark || names.some(l => /^(msvcp\d|libstdc)/.test(l)) || ownClasses(exe) > 2;
+      if (clue && sure) add('language', 'C or C++', '', 'The most used languages for Windows programs.', [{ text: clue, at: -1 }], true);
+      else if (clue) add('language', 'C, C++ or Rust', '', `Programs in these languages can look the same from outside, and nothing in this one tells which it is.${dark ? ' A big part of it can’t be read here.' : ''}`, [{ text: clue, at: -1 }], true);
+    }
     if (rust && !from && !built.some(x => x.name === 'Rust')) add('language', 'Rust', rust.version, 'Only for some parts of it.', seenText('rustc'));
     built.push(...has('framework').map(shown), ...has('engine').map(shown));
     if (built.some(x => x.name === 'C or C++')) {

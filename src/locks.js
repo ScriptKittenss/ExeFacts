@@ -40,8 +40,9 @@ export function lockOf(b, exe) {
   if (n < 0) return null;
   const start = STARTS.find(([code, , empty]) => fits(b, at, code) && (!empty || before && !before.size && before.vsize > 0x10000));
   if (start) return { by: start[1] };
-  // VMProtect again: the program's own sections are empty, then come an empty one for code, a small one, and the one where it starts
-  if (n > 2 && fits(b, at, '68........e8') && dense(b, s[n]) > 7.2 && !before.code && before.size && before.size <= 8192 && !s[n - 2].size && s[n - 2].code && s.slice(0, n - 1).every(x => !x.size)) return { by: 'VMProtect', maybe: true };
+  // VMProtect again: the program's own sections are empty, then come an empty one for code, a small one, and the one where it starts.
+  // With all of the usual sections empty, that is enough. With fewer, the code at the start has to fit too.
+  if (n > 2 && (n > 4 && s[0].code || fits(b, at, '68........e8') && dense(b, s[n]) > 7.2) && !before.code && before.size && before.size <= 8192 && !s[n - 2].size && s[n - 2].code && s.slice(0, n - 1).every(x => !x.size)) return { by: 'VMProtect', maybe: true };
   return null;
 }
 

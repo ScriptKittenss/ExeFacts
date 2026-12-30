@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": ".NET Native AOT",
+  "says": "Turns a .NET program into normal machine code.",
+  "find": [
+    { "text": ["DotNetRuntimeDebugHeader"] }
+  ],
+  "language": "C#",
+  "guess": true
+}

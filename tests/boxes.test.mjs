@@ -213,3 +213,12 @@ function zipOne(name, text) {
   head.write('PK\x03\x04', 'latin1'); head[4] = 20; head.writeUInt32LE(data.length, 18); head.writeUInt32LE(data.length, 22); head.writeUInt16LE(n.length, 26);
   return Buffer.concat([head, n, data]);
 }
+
+test('the script of an Inno Setup installer is read, also in the newer versions that have a part in front of it', async () => {
+  const words = deflateSync(Buffer.from('these pretend words\nsecond pretend line\nCreateRemoteThread\n' + 'x'.repeat(200))), id = v => Buffer.from(`Inno Setup Setup Data (${v})`.padEnd(64, '\0'));
+  const block = wide => Buffer.concat([u32(0, words.length + 4, ...wide ? [0] : []), Buffer.from([1]), u32(0), words]);
+  for (const [version, parts] of [['6.2.0', [block(false)]], ['6.7.0', [Buffer.alloc(53), block(true)]]]) {
+    const r = await glue(id(version), ...parts);
+    assert.deepEqual([r.answer, r.exe.opened.map(o => o.by)], ['stop', ['Inno Setup']], version);
+  }
+});

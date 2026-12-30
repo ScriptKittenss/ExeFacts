@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "KeyAuth",
+  "says": "A service for logins and licence keys.",
+  "find": [
+    {
+      "text": ["keyauth.win"]
+    }
+  ]
+}

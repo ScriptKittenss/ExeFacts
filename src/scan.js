@@ -50,6 +50,10 @@ export async function scan(bytes, fileName, rules, tick = async () => {}, limits
   const outer = about.find(a => a.exe === exe), wraps = kind || outer?.text?.role === 'installer' && outer.tools?.some(t => t.rule.kind === 'installer') || exe.ranges.some(r => r.kind === 'opened' && r.at >= exe.end && r.end - r.at > bytes.length / 2);
   if (outer?.text && !wraps) outer.text.role = 'file';
   exe.about = about.filter(a => wraps || a === outer).map(a => a.text).filter(Boolean);
+  for (const { name, what, company } of exe.about) {
+    const odd = [name, what, company].find(oddLetters);
+    if (odd && !found.some(f => f.rule === ODD_LETTERS)) found.push({ rule: ODD_LETTERS, seen: [{ text: odd, at: -1, inside: '' }] });
+  }
   const trick = nameTrick(fileName);
   if (trick) found.unshift({ rule: trick, seen: [{ text: showMarks(fileName), at: -1, inside: '' }] });
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
@@ -243,6 +247,12 @@ function nameTrick(name, packed = false) {
 const NAME_TRICK = {
   id: 'fake-file-name', level: 'stop', title: 'Its name pretends to be another kind of file',
   why: 'It wants you to think it is a picture or a document, but it is a program.', normal: 'Almost no normal program does this.',
+};
+// Letters for maths, and Russian letters next to English ones. They look the same, but a search for the name does not find them.
+const oddLetters = name => /[\u{1d400}-\u{1d7ff}]|[a-z][авеікмнорстухѕј]|[авеікмнорстухѕј][a-z]/iu.test(name);
+const ODD_LETTERS = {
+  id: 'look-alike-letters', level: 'careful', title: 'Its name is written with look-alike letters',
+  why: 'Some letters in the name only look normal. That hides the name from people and tools that search for it.', normal: 'Almost no normal program does this.',
 };
 const FILLER = {
   id: 'empty-filler', level: 'careful', title: 'Made much bigger with empty data',

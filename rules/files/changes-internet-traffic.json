@@ -1,0 +1,11 @@
+{
+  "level": "careful",
+  "title": "Can read and change the traffic of other programs",
+  "why": "It uses WinDivert, which can catch, change and add what other programs on this PC send and receive.",
+  "normal": "Some network tools and filters do this. So do cheats for online games, and they can get you banned.",
+  "find": [
+    {
+      "calls": ["WinDivertOpen"]
+    }
+  ]
+}

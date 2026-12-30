@@ -1,0 +1,11 @@
+{
+  "level": "careful",
+  "title": "May offer or install extra programs",
+  "why": "It has parts of a kit that shows ads for other programs while it installs, and it can download them.",
+  "normal": "Some free programs earn money this way. Read each page, and say no to what you don't want.",
+  "find": [
+    {
+      "text": ["zbShieldUtils", "OCSetupHlp.dll"]
+    }
+  ]
+}

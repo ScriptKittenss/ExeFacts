@@ -415,9 +415,11 @@ export function innoCalls(b) {
 export async function openInnoScript(b, at, help) {
   const v = view(b), files = [];
   let from = at + 64;
+  const [, major, minor] = /\((\d+)\.(\d+)/.exec(latin1(b.subarray(at, from))) || [];
+  if (major > 6 || major == 6 && minor >= 5) from += 53; // since 6.5 a part about the password comes first
   for (let n = 0; n < 2 && from + 9 < b.length; n++) {
     let size = v.getUint32(from + 4, true), data = from + 9;
-    if (b[data - 1] > 1) { data += 4; if (b[data - 1] > 1) break; } // newer ones store the size as 8 bytes
+    if (b[data - 1] > 1 || from >= at + 117 && !v.getUint32(from + 8, true) && b[from + 12] <= 1) { data += 4; if (b[data - 1] > 1) break; } // newer ones store the size as 8 bytes
     const packed = b[data - 1], parts = [], end = data + size;
     if (end > b.length || size < 16) break;
     for (let i = data; i < end; i += 4100) parts.push(b.subarray(i + 4, Math.min(i + 4100, end)));

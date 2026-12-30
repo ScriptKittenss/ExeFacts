@@ -92,6 +92,32 @@ test('Rust leaves the paths of its libraries', async () => {
   assert.deepEqual(a.libs.list, [{ name: 'serde_json', version: '1.0.120' }, { name: 'tauri', version: '1.7.1' }]);
 });
 
+test('Rust is known by the Windows functions that it needs, when all of its words are cut out', async () => {
+  const needs = { 'kernel32.dll': ['SetThreadStackGuarantee'], 'ntdll.dll': ['NtWriteFile', 'RtlNtStatusToDosError'] };
+  const a = await about({ calls: needs });
+  assert.deepEqual([names(a), a.tools[0].guess], [['Rust'], true]);
+  for (const lib of Object.keys(needs)) assert.deepEqual(names(await about({ calls: { ...needs, [lib]: ['Something'] } })), []);
+});
+
+test('the hidden list of Microsoft’s tools does not tell C++ from Rust when another compiler helped', async () => {
+  const list = async (others, linker = 14) => {
+    const b = makeExe({}), v = new DataView(b.buffer), key = 0x12345678, at = 0x40;
+    b.copyWithin(0x100, 0x80, 0x400); v.setUint32(0x3c, 0x100, true); b[0x100 + 26] = linker;
+    [0x536e6144, 0, 0, 0, 0x01058000, 9, others ? 0 : 0x01028000, 4].forEach((x, i) => v.setUint32(at + i * 4, (x ^ key) >>> 0, true));
+    b.set(Buffer.from('Rich'), at + 32); v.setUint32(at + 36, key, true);
+    return (await scan(b, 'a.exe', [], undefined, {}, [], tools)).exe.about[0].tools.filter(t => t.kind === 'language').map(t => t.name)[0];
+  };
+  assert.equal(await list(false), 'C or C++');
+  assert.equal(await list(true), 'C, C++ or Rust');
+  assert.equal(await list(true, 12), 'C or C++'); // older than Rust for these tools
+});
+
+test('a name in look-alike letters is a warning sign, and names in other languages are not', async () => {
+  const signs = async name => (await look({ version: { ProductName: name } })).found.map(f => f.rule.id);
+  for (const name of ['\u{1d5af}aypal', 'G\u043e\u043egle']) assert.deepEqual(await signs(name), ['look-alike-letters'], name);
+  for (const name of ['Paypal', 'μTorrent', 'Яндекс Браузер', 'Браузер Chrome', '微信', 'Café']) assert.deepEqual(await signs(name), [], name);
+});
+
 test('dates that are not real are not shown as real', async () => {
   const dated = stamp => { const b = makeExe({}); new DataView(b.buffer).setUint32(0x88, stamp, true); return scan(b, 'a.exe', []).then(r => r.exe.about[0].date); };
   assert.equal(await dated(Date.UTC(2024, 5) / 1000), 'fine');

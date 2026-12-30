@@ -67,7 +67,7 @@ const iconList = icon => { const b = new Uint8Array(20), v = new DataView(b.buff
 
 // { ProductName: 'My app' } the way that Windows keeps it: boxes in boxes, each with its size, and a name with two bytes per letter
 function versionPart(texts) {
-  const wide = s => [...s, '\0'].flatMap(c => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]), pad = a => { while (a.length & 3) a.push(0); return a; };
+  const wide = s => (s + '\0').split('').flatMap(c => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]), pad = a => { while (a.length & 3) a.push(0); return a; };
   const box = (key, value, inside, isText, count) => { const b = pad([0, 0, count & 255, count >> 8, isText, 0, ...wide(key)]); b.push(...value); pad(b); for (const i of inside) { b.push(...i); pad(b); } b[0] = b.length & 255; b[1] = b.length >> 8; return b; };
   const list = Object.entries(texts).map(([k, t]) => box(k, wide(t), [], 1, t.length + 1));
   return Uint8Array.from(box('VS_VERSION_INFO', new Array(52).fill(0), [box('StringFileInfo', [], [box('040904b0', [], list, 1, 0)], 1, 0)], 0, 52));

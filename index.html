@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uCvhNRQW/OSazlWXjbb8+X0wE8pMQv/RLPiqkR5tkL8='; style-src 'sha256-k2Sn+somuZafkFIyjT/bYVrRkD11dkek+Wm87mUidwk='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uCvhNRQW/OSazlWXjbb8+X0wE8pMQv/RLPiqkR5tkL8='; style-src 'sha256-L2FmNh52Sb/eZni3+jEd2WzsC5MCqFcNUOgGUA3oLlc='; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .button:hover { background: var(--panel); }
 .main { background: var(--ink); color: var(--page); }
 .main:hover { background: var(--ink); opacity: .86; }
-.link { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.link { color: inherit; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid light-dark(#2563c9, #7fb0ff); outline-offset: 2px; }
 #file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
@@ -229,7 +229,7 @@ td { font-size: 16px; }
         <h2>What it can’t do</h2>
         <p>It finds clues, not proof. It can’t look inside packed or encrypted programs, and it does not open web addresses, so it can’t see what a command downloads. A clever file or command can still hide from it.</p>
         <p>It is not an antivirus. Keep yours on, and use the VirusTotal links in the reports as a second opinion.</p>
-        <p>The code is free and open. <a href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">See it on GitHub</a></p>
+        <p>The code is free and open. <a class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">See it on GitHub</a></p>
       </div>
     </section>
   </div>

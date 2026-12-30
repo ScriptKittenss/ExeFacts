@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .button:hover { background: var(--panel); }
 .main { background: var(--ink); color: var(--page); }
 .main:hover { background: var(--ink); opacity: .86; }
-.link { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.link { color: inherit; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid light-dark(#2563c9, #7fb0ff); outline-offset: 2px; }
 #file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 

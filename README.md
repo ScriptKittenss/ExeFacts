@@ -1,0 +1,72 @@
+# ExeFacts
+
+Know what it does before you run it.
+
+Check an `.exe` you downloaded, or a command that a website told you to paste. You get a plain report on what it can do to your PC, with the evidence.
+
+![A sample report that says: don't run this file](docs/report.png)
+
+- **Private:** nothing leaves your PC. The page is blocked from connecting to the internet.
+- **Nothing to install:** double click `index.html`.
+- **Honest:** it never says that something is safe. When it can't see inside, it says that.
+
+## Files
+
+An `.exe` holds code, text, and a list of the Windows functions that the program wants to use. ExeFacts reads the text and that list. It never runs the file.
+
+It also opens Python programs packed with PyInstaller and reads the scripts inside.
+
+## Commands
+
+Many websites now trick people with "paste this command to prove that you are human", and the command installs malware. Paste it into ExeFacts instead of your terminal.
+
+![A sample report that says: don't run this command](docs/command.png)
+
+It cuts the command into steps and says what each step does. It opens parts that are written in Base64, hex or backwards, and finds words that are cut up or spelled with lookalike letters. It knows PowerShell, the Windows command prompt, and the shells on Mac and Linux.
+
+## Add a warning sign
+
+Each sign is one small rule file, and you don't need to know how to code. Read [RULES.md](RULES.md).
+
+## How often is it wrong about normal things?
+
+**Files:** checked on December 30, 2026 with 521 normal Windows programs. They include Node.js, Firefox, Inkscape, Git, WinSCP, NetHack, a game built on the Doom engine, the Stride game studio and 105 programs from Wine.
+
+- 502 had no warning signs
+- 10 got "be careful": Firefox, Electron and three Node.js programs can change other running programs, and five FFmpeg ones can use a webcam. Those functions really are in them.
+- 9 got "can't see inside", because they are packed or are installers
+- 0 got "don't run this file"
+
+**Commands:** checked on the same day with 8,216 blocks of commands and code from the guides of about 3,900 npm and Python packages:
+
+- 7,858 had no warning signs
+- 254 got "be careful", most of them because they download code and run it at once
+- 104 got "not known here" or "can't read all of it"
+- 0 got "don't run this command". Some did at first, like writing a system to an SD card, and those signs were fixed.
+
+It has not been tried on mod managers, game launchers or real malware yet.
+
+Try it on your own programs: `node tools/try-folder.mjs "C:\Program Files"`
+
+## What it can't do
+
+It finds clues, not proof. A clever file or command can hide from it. It can't look inside packed or encrypted programs, and it does not open web addresses, so it can't see what a command downloads. It is not an antivirus, so the reports link to VirusTotal for a second opinion.
+
+## Change the code
+
+You need [Node.js](https://nodejs.org) 20 or newer. There is nothing else to install.
+
+```
+node build.mjs    checks every rule and writes index.html
+node --test       runs the tests
+```
+
+- `src/reader.js` opens the `.exe`, and `src/scan.js` holds the rules against it
+- `src/command.js` reads a command, and `src/programs.js` says what well-known programs do
+- `src/app.js`, `src/words.js`, `src/page.html` and `src/style.css` are the page
+
+The tests use pretend programs that only hold words, and made-up commands that only point at example.com. There is no malware here, so please don't add any.
+
+## Licence
+
+MIT. The reader started from [patchspy](https://github.com/ScriptKittenss/patchspy). The font is Schibsted Grotesk, under the [SIL Open Font License](fonts/OFL-SchibstedGrotesk.txt).

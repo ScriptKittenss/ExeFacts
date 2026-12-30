@@ -1,0 +1,12 @@
+{
+  "level": "stop",
+  "title": "May turn off your antivirus",
+  "why": "It has the commands that switch off Windows Defender or tell it to look away.",
+  "normal": "Almost no normal program touches your antivirus.",
+  "find": [
+    {
+      "need": 2,
+      "text": ["Add-MpPreference", "Set-MpPreference", "-ExclusionPath", "-ExclusionProcess", "DisableRealtimeMonitoring", "DisableAntiSpyware", "DisableBehaviorMonitoring", "DisableIOAVProtection", "SOFTWARE\\Policies\\Microsoft\\Windows Defender"]
+    }
+  ]
+}

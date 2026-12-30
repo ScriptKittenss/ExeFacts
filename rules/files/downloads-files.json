@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Can download more files",
+  "why": "What it downloads later is not in this file, so it cannot be checked here.",
+  "normal": "Updaters and launchers do this.",
+  "find": [
+    {
+      "calls": ["URLDownloadToFile", "DownloadFile", "urlretrieve"]
+    }
+  ]
+}

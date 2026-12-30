@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Can start by itself with Windows",
+  "why": "It can add itself to the list of programs that open when you turn on your PC.",
+  "normal": "Chat apps, launchers and updaters do this.",
+  "find": [
+    {
+      "text": ["CurrentVersion\\Run", "CurrentVersion\\\\Run", "schtasks /create", "schtasks.exe /create", "Start Menu\\Programs\\Startup"]
+    }
+  ]
+}

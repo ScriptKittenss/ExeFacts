@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Part of it is written in code",
+  "why": "It holds text that people can't read. What was inside is shown above, if it could be opened.",
+  "normal": "Some tools do this to avoid problems with quotes. In a command from a website, it often hides something.",
+  "example": "echo ZWNobyBoZWxsbyBmcm9tIGEgdGVzdA== | base64 -d",
+  "find": [
+    {
+      "text": ["-enc", "-encodedcommand", "-ec", "powershell ... -e ", "frombase64string", "base64 -d", "base64 --decode", "base64 -D", "xxd -r", "atob(", "openssl ... -d", "openssl base64 -d"]
+    }
+  ]
+}

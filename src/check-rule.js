@@ -1,0 +1,45 @@
+// Says what is wrong with a rule, in plain words. An empty list means the rule is fine.
+const RULE_LEVELS = ['stop', 'careful', 'info'];
+
+export function checkRule(id, rule) {
+  const bad = [], command = rule?.for === 'command'; // the other kind is for .exe files
+  const isText = x => typeof x === 'string' && x.trim().length > 0;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad.push(`The file name "${id}" can only use small letters, numbers and dashes.`);
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return [...bad, 'The file must start with { and end with }.'];
+  for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : [])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
+  if (!RULE_LEVELS.includes(rule.level)) bad.push(`"level" must be one of: ${RULE_LEVELS.join(', ')}.`);
+  for (const part of ['title', 'why', 'normal']) {
+    const t = rule[part];
+    if (!isText(t)) { bad.push(`It needs a "${part}".`); continue; }
+    if (t.length > (part === 'title' ? 60 : 170)) bad.push(`"${part}" is too long (${t.length} letters). Keep it short.`);
+    if (/\b(is|are|100%) safe\b/i.test(t)) bad.push(`"${part}" must never say a file is safe.`);
+  }
+  if (command && !isText(rule.example)) bad.push('It needs an "example": a made-up command that sets it off.');
+  if (command && /https?:\/\/(?!([\w-]+\.)*example\.(com|org|net)\b)/i.test(rule.example || '')) bad.push('"example" can only use the web address example.com, so that nobody opens a bad one.');
+  if (!Array.isArray(rule.find) || !rule.find.length) return [...bad, '"find" needs at least one line.'];
+  let must = 0;
+  rule.find.forEach((line, i) => {
+    const say = t => bad.push(`"find" line ${i + 1}: ${t}`);
+    if (!line || typeof line !== 'object') return say('must look like { "text": ["..."] }.');
+    for (const k of Object.keys(line)) if (!(command ? ['text', 'need'] : ['text', 'calls', 'libs', 'need']).includes(k)) say(`I don't know the word "${k}".`);
+    const clues = ['text', 'calls', 'libs'].flatMap(k => {
+      if (line[k] === undefined) return [];
+      if (!Array.isArray(line[k]) || !line[k].every(isText)) { say(`"${k}" must be a list of words in quotes.`); return []; }
+      return line[k];
+    });
+    if (!clues.length) say('needs a "text", "calls" or "libs" list with something in it.');
+    if (new Set(clues).size !== clues.length) say('has the same clue twice.');
+    for (const t of Array.isArray(line.text) ? line.text : [])
+      if (typeof t === 'string') {
+        if (t.length < (command ? 2 : 5)) say(`"${t}" is too short. It would match by luck in many files. Use ${command ? 2 : 5} letters or more.`);
+        if (/[^\x20-\x7e\n]/.test(t)) say(`"${t}" can only use plain English letters and signs.`);
+      }
+    const need = line.need ?? 1;
+    if (!Number.isInteger(need) || need < 1 || need > clues.length) say(`"need" must be a number from 1 to ${clues.length}.`);
+    else must += need;
+    if (need > 1 && !command) for (const a of clues) for (const b of clues)
+      if (a !== b && b.toLowerCase().includes(a.toLowerCase())) say(`"${b}" already has "${a}" inside it, so one word would count twice. Remove one.`);
+  });
+  if (rule.level === 'stop' && !command && must < 2) bad.push('A "stop" rule needs at least 2 clues, because one clue alone is too weak to scare people.');
+  return bad;
+}

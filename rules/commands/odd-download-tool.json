@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Downloads with an odd tool",
+  "why": "It uses a Windows tool that is not made for downloads. That can be a way to avoid antivirus tools.",
+  "normal": "Old guides sometimes do this.",
+  "example": "certutil -urlcache -f https://example.com/a.txt a.txt",
+  "find": [
+    {
+      "text": ["certutil ... -urlcache", "certutil ... /urlcache", "bitsadmin ... /transfer", "desktopimgdownldr", "esentutl ... http"]
+    }
+  ]
+}

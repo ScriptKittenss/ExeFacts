@@ -1,0 +1,14 @@
+{
+  "level": "stop",
+  "title": "May use your PC to mine crypto",
+  "why": "Someone else earns the coins. You get a slow, hot PC and a bigger power bill.",
+  "normal": "Fine only if you downloaded a mining program on purpose.",
+  "find": [
+    {
+      "text": ["stratum+tcp://", "stratum+ssl://", "stratum2+tcp://"]
+    },
+    {
+      "text": ["xmrig", "randomx", "cryptonight", "donate-level", "ethash", "kawpow", "--coin=", "nicehash"]
+    }
+  ]
+}

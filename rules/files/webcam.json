@@ -1,0 +1,12 @@
+{
+  "level": "careful",
+  "title": "Can use your webcam",
+  "why": "It has the old, simple way to take pictures with your camera.",
+  "normal": "Fine for a camera or video call program. Odd for anything else.",
+  "find": [
+    {
+      "calls": ["capCreateCaptureWindow"],
+      "text": ["cv2.VideoCapture", "AForge.Video.DirectShow"]
+    }
+  ]
+}

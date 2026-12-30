@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Turns off your antivirus",
+  "why": "It tells Windows Defender to stop, or to ignore a folder where bad files can hide.",
+  "normal": "Some game tools ask for this. It is a bad sign, because a good program does not need it.",
+  "example": "powershell Add-MpPreference -ExclusionPath C:\\",
+  "find": [
+    {
+      "text": ["add-mppreference", "set-mppreference", "disablerealtimemonitoring", "disableantispyware", "sc stop windefend", "sc delete windefend", "stop-service windefend", "uninstall-windowsfeature windows-defender"]
+    }
+  ]
+}

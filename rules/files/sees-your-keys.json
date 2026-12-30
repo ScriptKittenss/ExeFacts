@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Can notice which keys you press",
+  "why": "Even when you are using another program.",
+  "normal": "Games and shortcut tools need this.",
+  "find": [
+    {
+      "calls": ["GetAsyncKeyState", "SetWindowsHookEx", "RegisterRawInputDevices"]
+    }
+  ]
+}

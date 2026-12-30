@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Sets something to run by itself later",
+  "why": "It adds a program that starts with your computer or at set times.",
+  "normal": "Updaters and servers do this.",
+  "example": "schtasks /create /tn Example /tr C:\\a.exe /sc onlogon",
+  "find": [
+    {
+      "text": ["schtasks ... /create", "register-scheduledtask", "currentversion\\run", "start menu\\programs\\startup", "crontab", "launchctl load", "launchctl bootstrap", "systemctl enable"]
+    }
+  ]
+}

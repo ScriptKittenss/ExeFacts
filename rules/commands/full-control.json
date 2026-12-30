@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "info",
+  "title": "Runs with full control",
+  "why": "It runs as administrator, so it can change anything on the computer.",
+  "normal": "Needed to install most programs.",
+  "example": "sudo apt install git",
+  "find": [
+    {
+      "text": ["sudo", "doas", "runas", "gsudo"]
+    }
+  ]
+}

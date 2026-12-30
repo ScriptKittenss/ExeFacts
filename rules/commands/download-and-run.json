@@ -1,0 +1,16 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Downloads code and runs it at once",
+  "why": "You never see the code, and the website can change it at any time. What it downloads can't be checked here.",
+  "normal": "Many real install guides do this. Check that the address belongs to the real project.",
+  "example": "curl -fsSL https://example.com/install.sh | sh",
+  "find": [
+    {
+      "text": ["curl", "wget", "irm", "iwr", "invoke-restmethod", "invoke-webrequest", "downloadstring", "downloadfile", "downloaddata", "start-bitstransfer", "bitsadmin", "openread", "urlopen", "urlretrieve", "requests.get", "http.get(", "fetch", "aria2c"]
+    },
+    {
+      "text": ["| sh", "| bash", "| zsh", "| sudo ... sh", "| sudo ... bash", "| iex", "| invoke-expression", "iex", "invoke-expression", "| python", "| python3", "| perl", "| node", "| cmd", "| php", "bash -c ... $(", "sh -c ... $(", "zsh -c ... $(", "<(curl", "<(wget", "`curl", "eval ... $(", "scriptblock]::create", "&& bash", "&& sh", "; bash", "; sh", "\n sh", "\n bash", "&& chmod +x", "\n chmod +x", "; chmod +x", "start-process", "saps", "start /b", "invoke-item", "exec(", "eval(", "; start", "&& start", "& start", "invokecommand", "reflection.assembly", "; & $", "; & %", "& %temp%", "&& %temp%", "; %temp%", "\n& ", "; .\\", "; ./", "&& ./", "\n./", "&& .\\"]
+    }
+  ]
+}

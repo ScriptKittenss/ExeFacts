@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Can start other programs",
+  "why": "It can open or run other files on your PC.",
+  "normal": "Very common.",
+  "find": [
+    {
+      "calls": ["CreateProcess", "ShellExecute", "WinExec", "ProcessStartInfo", "subprocess"]
+    }
+  ]
+}

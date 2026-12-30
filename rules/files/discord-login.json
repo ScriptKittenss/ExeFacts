@@ -1,0 +1,17 @@
+{
+  "level": "stop",
+  "title": "May steal your Discord login",
+  "why": "It knows the folder where Discord keeps you signed in. With that, someone can use your account without your password.",
+  "normal": "Normal programs have no reason to look there.",
+  "find": [
+    {
+      "text": ["discord"]
+    },
+    {
+      "text": ["Local Storage\\leveldb", "Local Storage/leveldb", "Local Storage\\\\leveldb"]
+    },
+    {
+      "text": ["dQw4w9WgXcQ", "mfa\\.", "[\\w-]{24}", "discord.com/api/v9/users/@me", "discordapp.com/api/v9/users/@me", "discord.com/api/users/@me", "discordcanary", "discordptb"]
+    }
+  ]
+}

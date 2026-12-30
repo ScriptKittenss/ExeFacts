@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Freezes your computer",
+  "why": "It copies itself again and again until the computer stops responding.",
+  "normal": "Never. It is a prank.",
+  "example": ":(){ :|:& };:",
+  "find": [
+    {
+      "text": [":(){", "%0|%0", "%0 | %0"]
+    }
+  ]
+}

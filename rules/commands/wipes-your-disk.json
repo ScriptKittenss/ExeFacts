@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Erases your files or a whole disk",
+  "why": "It deletes everything, or writes over the disk. You can't undo it.",
+  "normal": "Only when you set up a new disk yourself.",
+  "example": "sudo rm -rf / --no-preserve-root",
+  "find": [
+    {
+      "text": ["rm -rf / ", "rm -fr / ", "rm -rf /*", "rm -rf ~ ", "rm -rf ~/ ", "rm -rf ~/*", "rm -rf $home ", "rm -rf --no-preserve-root", "--no-preserve-root", "mkfs", "mkfs.ext4", "dd if=/dev/zero of=/dev/", "dd if=/dev/urandom of=/dev/", "dd if=/dev/random of=/dev/", "dd of=/dev/ ... if=/dev/zero", "> /dev/sda", "> /dev/nvme0n1", "mv ... /dev/null", "format c:", "format d:", "rd /s /q c:\\ ", "rmdir /s /q c:\\ ", "del /f /s /q c:\\", "del /s /q c:\\", "rd /s /q %userprofile% ", "remove-item ... -recurse ... c:\\ ", "diskpart ... clean", "clear-disk", "deltree"]
+    }
+  ]
+}

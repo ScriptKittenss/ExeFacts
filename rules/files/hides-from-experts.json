@@ -1,0 +1,12 @@
+{
+  "level": "careful",
+  "title": "Checks if someone is studying it",
+  "why": "It looks for the tools that virus experts use. Bad programs then behave well or stop.",
+  "normal": "Games with anti-cheat and paid programs do this too.",
+  "find": [
+    {
+      "need": 3,
+      "text": ["SbieDll.dll", "vmtoolsd", "vboxservice", "VBoxGuest", "VBoxTray", "wireshark", "x64dbg", "ollydbg", "processhacker", "httpdebugger", "joeboxcontrol", "ksdumper", "vmusrvc", "fiddler"]
+    }
+  ]
+}

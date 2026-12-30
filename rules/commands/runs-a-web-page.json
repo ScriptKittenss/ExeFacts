@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Runs a web page as a program",
+  "why": "It uses mshta, an old Windows tool that gives a web page full access to your PC.",
+  "normal": "Almost nothing real uses it today.",
+  "example": "mshta https://example.com/check.hta",
+  "find": [
+    {
+      "text": ["mshta"]
+    }
+  ]
+}

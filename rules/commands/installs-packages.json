@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "info",
+  "title": "Installs a package",
+  "why": "Packages can run code while they install. Check the spelling of the name, because fake ones use names that look close.",
+  "normal": "Very common.",
+  "example": "npm install example",
+  "find": [
+    {
+      "text": ["npm install", "npm i", "pnpm add", "yarn add", "npx", "bunx", "pnpm dlx", "uvx", "pipx", "pip install", "pip3 install", "uv pip install", "uv tool install", "cargo install", "gem install", "go install", "install-module", "winget install", "choco install", "scoop install", "brew install", "apt install", "apt-get install", "dnf install", "pacman -s", "snap install", "flatpak install", "docker run"]
+    }
+  ]
+}

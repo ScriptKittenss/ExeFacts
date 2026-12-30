@@ -1,0 +1,17 @@
+{
+  "level": "careful",
+  "title": "May delete itself after it runs",
+  "why": "It has a command that waits a few seconds and then removes the file, so no trace is left.",
+  "normal": "Some uninstallers do this.",
+  "find": [
+    {
+      "text": ["choice /C Y /N /D Y /T", "ping 127.0.0.1 -n", "ping 1.1.1.1 -n", "ping -n ", "timeout /t "]
+    },
+    {
+      "text": ["& del ", "&& del ", "&del ", "del /f /q \"", "del /q /f", "Remove-Item $"]
+    },
+    {
+      "text": ["cmd.exe", "cmd /c", "%COMSPEC%", "COMSPEC"]
+    }
+  ]
+}

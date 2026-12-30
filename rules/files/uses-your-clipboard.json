@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Can read what you copied",
+  "why": "If you copied a password, it could see it.",
+  "normal": "Any program with a text box can do this.",
+  "find": [
+    {
+      "calls": ["GetClipboardData", "Clipboard", "pyperclip"]
+    }
+  ]
+}

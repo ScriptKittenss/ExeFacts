@@ -1,0 +1,14 @@
+{
+  "level": "stop",
+  "title": "May block your Task Manager",
+  "why": "It can stop you from opening Task Manager, so you cannot see it or close it.",
+  "normal": "Office and school PCs use this setting. A download should not.",
+  "find": [
+    {
+      "text": ["DisableTaskMgr", "DisableRegistryTools"]
+    },
+    {
+      "text": ["Policies\\System", "Policies\\\\System"]
+    }
+  ]
+}

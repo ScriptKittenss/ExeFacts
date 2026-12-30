@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{{csp}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}</title>
+<style>{{style}}</style>
+</head>
+<body data-view="start">
+<header><div class="wide">
+  <button id="home" type="button">{{name}}</button>
+  <button id="back" class="button" type="button">Check something else</button>
+</div></header>
+
+<main>
+  <div id="start">
+    <div class="hero wide">
+      <h1>Know what it does before you run it</h1>
+      <p class="lead">Check a program you downloaded, or a command that a website told you to paste. You get a plain report with the evidence.</p>
+      <p class="private"><strong>Nothing leaves this device.</strong> Files and commands are read here in the page. They are not uploaded and never run.<span id="locked"> The page is blocked from connecting to the internet.</span></p>
+    </div>
+    <div class="boxes wide">
+      <section class="box" aria-labelledby="file-title">
+        <h2 id="file-title">Check a file</h2>
+        <p class="note">An .exe, like a game mod or an installer.</p>
+        <div id="problem" class="problem" role="alert" hidden></div>
+        <div class="drop"><p>Drop an .exe here</p><button class="choose button" type="button">Choose a file</button></div>
+        <button id="sample" class="link" type="button">See a sample report</button>
+      </section>
+      <section class="box" aria-labelledby="command-title">
+        <h2 id="command-title"><label for="command">Check a command</label></h2>
+        <p class="note">For Windows, Mac or Linux. Paste it here, not in your terminal.</p>
+        <div id="command-problem" class="problem" role="alert" hidden></div>
+        <textarea id="command" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="powershell -c ..."></textarea>
+        <button id="check" class="button main" type="button">Check the command</button>
+        <button id="command-sample" class="link" type="button">See a sample report</button>
+      </section>
+    </div>
+    <p class="wide tip"><strong>A website asks you to paste a command to prove that you are human?</strong> That is always a trick. No real website does this.</p>
+    <section class="wide">
+      <h2>What it looks for</h2>
+      <details class="looks"><summary><span class="title">In a file</span></summary><div class="lists">
+        <div><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
+        <div><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li></ul></div>
+        <div><h3>Common abilities</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="list-info"></ul></div>
+      </div></details>
+      <details class="looks"><summary><span class="title">In a command</span></summary><div class="lists">
+        <div><h3>Strong signs</h3><p class="note">Install guides almost never have these.</p><ul id="command-stop"></ul></div>
+        <div><h3>Weaker signs</h3><p class="note">Some real install guides have these too.</p><ul id="command-careful"></ul></div>
+        <div><h3>Common things</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="command-info"></ul></div>
+      </div></details>
+    </section>
+    <section class="wide how">
+      <div>
+        <h2>How it works</h2>
+        <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list.</p>
+        <p><strong>Commands:</strong> it cuts the command into steps, opens the parts that are written in code, and says what each step does.</p>
+        <p>Each sign is a small rule. For example, the path of Chrome’s folder, the words <code>Login Data</code> and the function that unlocks them together mean that the program can probably read your Chrome passwords.</p>
+      </div>
+      <div>
+        <h2>What it can’t do</h2>
+        <p>It finds clues, not proof. It can’t look inside packed or encrypted programs, and it does not open web addresses, so it can’t see what a command downloads. A clever file or command can still hide from it.</p>
+        <p>It is not an antivirus. Keep yours on, and use the VirusTotal links in the reports as a second opinion.</p>
+      </div>
+    </section>
+  </div>
+  <div id="busy" class="wide" role="status">
+    <p id="reading"></p>
+    <progress id="progress" max="1" value="0" aria-labelledby="reading"></progress>
+  </div>
+  <article id="report"></article>
+</main>
+<input id="file" type="file" aria-label="File to check" tabindex="-1">
+<script type="module">{{script}}</script>
+</body>
+</html>

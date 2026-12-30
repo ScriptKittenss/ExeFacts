@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Does not check the website",
+  "why": "It ignores the warning that the website may be a fake.",
+  "normal": "Sometimes used for a server at home.",
+  "example": "curl -k https://example.com/a",
+  "find": [
+    {
+      "text": ["curl ... -k ", "curl ... -sk", "curl ... -ks", "curl ... --insecure", "wget ... --no-check-certificate", "-skipcertificatecheck", "servercertificatevalidationcallback"]
+    }
+  ]
+}

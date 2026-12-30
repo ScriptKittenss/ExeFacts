@@ -1,0 +1,17 @@
+{
+  "level": "careful",
+  "title": "May run hidden commands",
+  "why": "It can start PowerShell in a window you never see, and download or unlock more code there.",
+  "normal": "Some installers and updaters do this.",
+  "find": [
+    {
+      "text": ["powershell"]
+    },
+    {
+      "text": ["-WindowStyle Hidden", "-w hidden", "-windowstyle h ", "-WindowStyle 1"]
+    },
+    {
+      "text": ["-EncodedCommand", "-enc ", ".DownloadString(", ".DownloadFile(", "Net.WebClient", "FromBase64String", "Invoke-WebRequest", "iwr -", "IEX ("]
+    }
+  ]
+}

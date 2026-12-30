@@ -1,0 +1,16 @@
+{
+  "level": "careful",
+  "title": "May write down what you type",
+  "why": "It watches your keys and has names for them, like [ENTER], ready to save in a list.",
+  "normal": "Some shortcut and macro tools do this too.",
+  "find": [
+    {
+      "calls": ["GetAsyncKeyState", "SetWindowsHookEx", "GetKeyboardState"],
+      "text": ["pynput.keyboard"]
+    },
+    {
+      "need": 2,
+      "text": ["[BACKSPACE]", "[CAPSLOCK]", "[CAPS LOCK]", "[ENTER]", "[SPACE]", "[LSHIFT]", "[RSHIFT]", "[CTRL]", "<Backspace>", "keylog"]
+    }
+  ]
+}

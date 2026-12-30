@@ -1,0 +1,12 @@
+{
+  "level": "stop",
+  "title": "May look for your crypto wallets",
+  "why": "It has the names of the places where several crypto wallets keep their money keys.",
+  "normal": "A wallet program knows its own folder, not everyone else's.",
+  "find": [
+    {
+      "need": 2,
+      "text": ["exodus.wallet", "Electrum\\wallets", "Ethereum\\keystore", "atomic\\Local Storage", "Coinomi\\Coinomi", "wallet.dat", "nkbihfbeogaeaoehlefnkodbefgpgknn", "bfnaelmomeimhlpmgjnjophhpkkoljpa", "Guarda\\Local Storage", "com.liberty.jaxx"]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Can look up your IP address",
+  "why": "That shows roughly which city you are in.",
+  "normal": "Some online games and VPNs do this.",
+  "find": [
+    {
+      "text": ["api.ipify.org", "ip-api.com", "ipinfo.io", "ifconfig.me", "icanhazip.com", "checkip.amazonaws.com"]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Gets its commands from an odd place",
+  "why": "It asks an old tool like finger or a name server for text, and then runs that text. Malware does this to avoid being noticed.",
+  "normal": "Normal guides use these tools only to look something up.",
+  "example": "finger user@example.com | cmd",
+  "find": [
+    {
+      "text": ["finger", "nslookup", "dig"]
+    },
+    {
+      "text": ["| cmd", "| powershell", "| iex", "| sh", "| bash", "cmd ... for /f", "for /f", "iex", "invoke-expression"]
+    }
+  ]
+}

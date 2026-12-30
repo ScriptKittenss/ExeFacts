@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Turns off your firewall",
+  "why": "It lets other computers reach yours.",
+  "normal": "Some server guides do this.",
+  "example": "netsh advfirewall set allprofiles state off",
+  "find": [
+    {
+      "text": ["netsh ... state off", "set-netfirewallprofile ... -enabled false", "ufw disable", "systemctl stop firewalld", "setenforce 0"]
+    }
+  ]
+}

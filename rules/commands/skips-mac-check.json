@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Skips a Mac safety check",
+  "why": "It tells the Mac to stop checking a program that came from the internet.",
+  "normal": "Some small free apps ask for this, because their maker did not pay Apple to sign them.",
+  "example": "xattr -cr /Applications/Example.app",
+  "find": [
+    {
+      "text": ["xattr -c", "xattr -cr", "xattr -rc", "xattr ... com.apple.quarantine", "spctl --master-disable", "spctl --global-disable", "csrutil disable"]
+    }
+  ]
+}

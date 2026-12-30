@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Sends something to a website",
+  "why": "It uploads a file or text to the address in the command.",
+  "normal": "Developers do this to test a website. Read what it sends.",
+  "example": "curl -F \"file=@notes.txt\" https://example.com/up",
+  "find": [
+    {
+      "text": ["curl ... -f ... @", "curl ... --data ... @", "curl ... -d @", "curl ... --form ... @", "curl ... -t ", "curl ... --upload-file", "wget ... --post-file", "uploadstring", "uploadfile", "invoke-restmethod ... -body", "irm ... -body", "iwr ... -body", "invoke-webrequest ... -body", "-method post", "api/webhooks", "api.telegram.org/bot"]
+    }
+  ]
+}

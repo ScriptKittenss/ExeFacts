@@ -1,0 +1,16 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Installs a program from the web without showing you",
+  "why": "It installs something straight from a web address, and it tells Windows to show you nothing.",
+  "normal": "Rare. Guides for company PCs sometimes do it, with the maker's own address.",
+  "example": "msiexec /i https://example.com/a.msi /qn",
+  "find": [
+    {
+      "text": ["msiexec ... http", "msiexec ... https"]
+    },
+    {
+      "text": ["/q", "/qn", "/quiet", "/passive", "-q", "-qn", "-quiet"]
+    }
+  ]
+}

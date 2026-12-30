@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Writes over a whole disk",
+  "why": "It replaces everything on a disk with something else. If the disk name is wrong, you lose your files.",
+  "normal": "Normal when you put a system on an SD card or USB stick. Check the disk name twice.",
+  "example": "sudo dd if=image.img of=/dev/sdb bs=4M",
+  "find": [
+    {
+      "text": ["dd ... of=/dev/", "diskutil erasedisk", "diskpart"]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+# Add a warning sign
+
+One warning sign is one small file. You can make one in Notepad. Rules for programs are in `rules/files`, and rules for pasted commands are in `rules/commands`.
+
+1. Copy a rule that is close to your idea.
+2. Give it a new name with small letters and dashes, like `reads-minecraft-login.json`.
+3. Change the words inside.
+4. Open `index.html` and drop your file on it. If something is wrong, it tells you what. If it is right, the rule works until you close the page.
+5. Try something that should set it off, then a few normal programs or commands that should not.
+
+## A rule for programs
+
+```json
+{
+  "level": "stop",
+  "title": "May read the passwords saved in your browser",
+  "why": "It knows the file where Chrome, Edge and Brave keep your passwords, and how to unlock it.",
+  "normal": "Browsers and password managers do this when you import passwords. A game or a mod should not.",
+  "find": [
+    { "text": ["Google\\Chrome\\User Data", "BraveSoftware\\Brave-Browser"] },
+    { "text": ["Login Data"] },
+    { "text": ["encrypted_key"], "calls": ["CryptUnprotectData"] }
+  ]
+}
+```
+
+- **level:** `stop` is for things normal programs almost never do. `careful` is for things some normal programs do. `info` is for things most programs do.
+- **title, why, normal:** short and simple. Write "may" or "can", because a clue is not proof.
+- **find:** every line must be found. In one line, any one clue is enough. Add `"need": 2` if you want two from the same line.
+  - `text` is words anywhere in the file. Big and small letters are the same. Write `\` as `\\`.
+  - `calls` is the name of a Windows function. Leave off the A or W at the end.
+  - `libs` is a DLL the program uses, like `ws2_32.dll`.
+
+## A rule for commands
+
+```json
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Turns off your firewall",
+  "why": "It lets other computers reach yours.",
+  "normal": "Some server guides do this.",
+  "example": "netsh advfirewall set allprofiles state off",
+  "find": [
+    { "text": ["netsh ... state off", "ufw disable"] }
+  ]
+}
+```
+
+It works the same way, with three differences:
+
+- **for:** always `command`.
+- **example:** a made-up command that sets the rule off. The tests run it through the checker, and nobody runs it for real. If it needs a web address, use `example.com`.
+- **find:** only has `text`. Three dots mean "anything in between". A clue must be a whole word, so `| sh` does not match `| sha256sum`. A space at the end means that the word must end there.
+
+You don't need to think about coded or cut-up words. The checker opens those first, and your rule sees the plain command.
+
+## Good rules
+
+- Use words that are rare. `password` is in half of all programs. `Google\\Chrome\\User Data` is not.
+- A `stop` rule for programs needs at least 2 clues, because it scares people.
+- A rule that shouts at normal programs is worse than no rule.
+- Write rules from what you read or saw yourself. Don't copy them from another project unless its licence allows it.
+- Never send malware here, not even in a ZIP.

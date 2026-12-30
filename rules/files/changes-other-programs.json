@@ -1,0 +1,17 @@
+{
+  "level": "careful",
+  "title": "Can change other programs while they run",
+  "why": "It can put its own code inside another program, like your game or your browser.",
+  "normal": "Mod menus, trainers and debuggers do this. So do viruses. In online games it can also get you banned.",
+  "find": [
+    {
+      "calls": ["CreateRemoteThread", "CreateRemoteThreadEx", "NtCreateThreadEx", "RtlCreateUserThread", "QueueUserAPC", "SetThreadContext"]
+    },
+    {
+      "calls": ["WriteProcessMemory", "NtWriteVirtualMemory"]
+    },
+    {
+      "calls": ["VirtualAllocEx", "NtMapViewOfSection", "VirtualProtectEx", "NtUnmapViewOfSection"]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Skips a Windows safety check",
+  "why": "It lets scripts run that Windows would normally block.",
+  "normal": "Real installers like Chocolatey do this too.",
+  "example": "powershell -ExecutionPolicy Bypass -File a.ps1",
+  "find": [
+    {
+      "text": ["-executionpolicy bypass", "-executionpolicy unrestricted", "-ep bypass", "-ex bypass", "-exec bypass", "set-executionpolicy ... bypass", "set-executionpolicy ... unrestricted"]
+    }
+  ]
+}

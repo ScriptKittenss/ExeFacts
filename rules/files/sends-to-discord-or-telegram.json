@@ -1,0 +1,11 @@
+{
+  "level": "careful",
+  "title": "Can send things to a private chat",
+  "why": "It has a Discord or Telegram address for sending messages. Thieves use these to receive what they steal.",
+  "normal": "Some small tools use it for error reports.",
+  "find": [
+    {
+      "text": ["discord.com/api/webhooks/", "discordapp.com/api/webhooks/", "api.telegram.org/bot"]
+    }
+  ]
+}

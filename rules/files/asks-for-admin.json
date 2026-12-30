@@ -1,0 +1,11 @@
+{
+  "level": "info",
+  "title": "Asks for full control of your PC",
+  "why": "Windows will show you a box. If you press Yes, it can change anything.",
+  "normal": "Installers and driver tools need this. A small mod usually does not.",
+  "find": [
+    {
+      "text": ["requireAdministrator"]
+    }
+  ]
+}

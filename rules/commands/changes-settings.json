@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "info",
+  "title": "Changes Windows settings",
+  "why": "It changes the registry, where Windows keeps its settings.",
+  "normal": "Tweaks and fixes do this.",
+  "example": "reg add HKCU\\Software\\Example /v A /d 1",
+  "find": [
+    {
+      "text": ["reg add", "reg delete", "set-itemproperty", "new-itemproperty", "remove-itemproperty"]
+    }
+  ]
+}

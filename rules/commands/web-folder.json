@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Opens a folder on a web server",
+  "why": "It connects to a folder on another computer over the internet, and a program there can run as if it were on your PC.",
+  "normal": "Some companies share files this way.",
+  "example": "net use Z: https://example.com/share",
+  "find": [
+    {
+      "text": ["net use ... http", "net use ... https", "pushd \\\\", "@80\\", "@443\\", "@ssl\\", "\\davwwwroot\\"]
+    }
+  ]
+}

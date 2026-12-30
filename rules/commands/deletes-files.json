@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "info",
+  "title": "Deletes files",
+  "why": "Deleted files do not go to the Recycle Bin.",
+  "normal": "Common for cleaning up. Check the folder name.",
+  "example": "rm -rf node_modules",
+  "find": [
+    {
+      "text": ["rm ... -", "del /", "rmdir /s", "rd /s", "remove-item"]
+    }
+  ]
+}

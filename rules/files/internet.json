@@ -1,0 +1,12 @@
+{
+  "level": "info",
+  "title": "Can use the internet",
+  "why": "It can send and receive things online.",
+  "normal": "Most programs do this, often just to look for updates.",
+  "find": [
+    {
+      "libs": ["ws2_32.dll", "wsock32.dll", "wininet.dll", "winhttp.dll", "libcurl.dll", "urlmon.dll"],
+      "calls": ["HttpClient", "WebClient", "HttpWebRequest", "TcpClient", "requests.post", "urlopen"]
+    }
+  ]
+}

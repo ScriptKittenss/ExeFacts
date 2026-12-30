@@ -1,0 +1,14 @@
+{
+  "level": "info",
+  "title": "Can take pictures of your screen",
+  "why": "It has what it needs to copy what your screen shows.",
+  "normal": "Most programs with windows have this, because drawing uses the same parts.",
+  "find": [
+    {
+      "calls": ["BitBlt", "CopyFromScreen", "ImageGrab", "PrintWindow"]
+    },
+    {
+      "calls": ["GetDesktopWindow", "CopyFromScreen", "ImageGrab", "PrintWindow", "CreateCompatibleBitmap"]
+    }
+  ]
+}

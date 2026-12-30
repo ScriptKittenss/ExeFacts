@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Removes its own tracks",
+  "why": "It clears the list of commands that you ran, or deletes itself after it runs.",
+  "normal": "Rare in normal guides.",
+  "example": "history -c && rm install.sh",
+  "find": [
+    {
+      "text": ["history -c", ".bash_history", ".zsh_history", "clear-history", "unset histfile", "histfile=/dev/null", "explorer\\runmru", "del \"%~f0\"", "del %~f0", "wevtutil cl", "clear-eventlog"]
+    }
+  ]
+}

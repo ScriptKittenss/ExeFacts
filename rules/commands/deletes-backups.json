@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Deletes your Windows backups",
+  "why": "Programs that lock files and ask for money do this first, so that you can't get them back.",
+  "normal": "Rare. Some guides do it to free up space.",
+  "example": "vssadmin delete shadows /all /quiet",
+  "find": [
+    {
+      "text": ["vssadmin ... delete shadows", "shadowcopy delete", "wbadmin delete", "recoveryenabled no"]
+    }
+  ]
+}

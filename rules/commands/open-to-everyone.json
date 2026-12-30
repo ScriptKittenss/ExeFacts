@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "Lets everyone change your files",
+  "why": "It lets every user and program on the computer change these files.",
+  "normal": "Bad guides do it as a quick fix.",
+  "example": "chmod -R 777 /var/www",
+  "find": [
+    {
+      "text": ["chmod 777", "chmod ... 777", "icacls ... everyone:f", "icacls ... everyone:(f"]
+    }
+  ]
+}

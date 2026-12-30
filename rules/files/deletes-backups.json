@@ -1,0 +1,14 @@
+{
+  "level": "stop",
+  "title": "May delete your Windows backups",
+  "why": "Programs that lock your files and ask for money do this first, so you cannot get them back.",
+  "normal": "Some backup tools can do this too. A game cannot need it.",
+  "find": [
+    {
+      "text": ["vssadmin", "shadowcopy", "Win32_ShadowCopy", "wbadmin", "bcdedit"]
+    },
+    {
+      "text": ["delete shadows", "shadowcopy delete", "delete catalog", "delete systemstatebackup", "recoveryenabled no", "bootstatuspolicy ignoreallfailures"]
+    }
+  ]
+}

@@ -30,11 +30,11 @@ const phone = 'data:image/png;base64,' + readFileSync(at('icons/phone.png')).toS
 // Each video in videos/list.json has three files with its name: .mp4, .vtt (what is said, and when) and .webp (the still picture).
 // Only the picture is in the page. The video is not touched before someone presses play.
 const text = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
-const videos = JSON.parse(read('videos/list.json')).map(({ file, title, seconds, about, note }) => {
+const videos = JSON.parse(read('videos/list.json')).map(({ file, title, seconds, about, note, tall }) => {
   const said = read(`videos/${file}.vtt`).split('\n\n').filter(part => part.includes('-->')).map(part => part.trim().split('\n').slice(1).join(' '));
   const still = 'data:image/webp;base64,' + readFileSync(at(`videos/${file}.webp`)).toString('base64');
-  return `<article class="video">
-        <div class="screen"><video src="videos/${file}.mp4" poster="${still}" preload="none" playsinline width="1280" height="720" aria-label="${text(title)}"><track kind="captions" srclang="en" label="English" src="videos/${file}.vtt"></video><button class="play" type="button" aria-label="Play the video: ${text(title)}, ${seconds} seconds"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32"/><path d="M25 18v28l23-14z"/></svg></button></div>
+  return `<article class="video${tall ? ' tall' : ''}">
+        <div class="screen"><video src="videos/${file}.mp4" poster="${still}" preload="none" playsinline width="${tall ? 720 : 1280}" height="${tall ? 1280 : 720}" aria-label="${text(title)}"><track kind="captions" srclang="en" label="English" src="videos/${file}.vtt"></video><button class="play" type="button" aria-label="Play the video: ${text(title)}, ${seconds} seconds"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32"/><path d="M25 18v28l23-14z"/></svg></button></div>
         <div>
           <h3>${text(title)}</h3>
           <p>${text(about)}</p>

@@ -111,12 +111,14 @@ textarea::placeholder { color: #9aa2b1; opacity: 1; }
 .problem ul { margin: 6px 0 0; padding-left: 20px; }
 .tip { margin: 24px 0 0; max-width: none; background: var(--careful); color: #1c1500; border-radius: 10px; padding: 18px 24px; font-size: 18px; }
 @media (hover: none), (max-width: 800px) { .drop p, .drop svg { display: none; } }
-.video { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; gap: 20px clamp(28px, 4vw, 56px); margin-top: 24px; }
-.video + .video { margin-top: 48px; }
-.video h3 { font-size: 22px; margin-bottom: 8px; }
+/* A tall video next to a wide one: at full width both are about 480 high */
+.videos { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 48px clamp(28px, 4vw, 48px); margin-top: 24px; }
+.video h3 { font-size: 22px; margin: 20px 0 8px; }
 .video .problem { margin: 0 0 14px; }
 .screen { position: relative; border-radius: 10px; overflow: hidden; background: #14171d; }
 .screen video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.tall video { aspect-ratio: 9 / 16; }
+.tall .play svg { top: 82%; width: 56px; }
 .screen:has(:focus-visible) { outline: 3px solid light-dark(#14171d, #ffc53d); outline-offset: 2px; }
 /* The whole picture is the button. The sign sits high, so that the picture can still be read. */
 .play { position: absolute; inset: 0; width: 100%; outline: none; }
@@ -277,7 +279,8 @@ td { font-size: 16px; }
 }
 @media (max-width: 800px) {
   nav .page { display: none; }
-  .boxes, .how, .lists, .figures, .video { grid-template-columns: minmax(0, 1fr); }
+  .boxes, .how, .lists, .figures, .videos { grid-template-columns: minmax(0, 1fr); }
+  .tall .screen video { width: 270px; margin: 0 auto; }
   .drop { min-height: 0; border: 0; background: none; padding: 0; }
   .drop .button { width: 100%; }
   .words { padding-top: 20px; }

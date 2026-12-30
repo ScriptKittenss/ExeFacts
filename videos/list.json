@@ -5,5 +5,13 @@
     "seconds": 38,
     "about": "A website says “I am not a robot” and wants you to press some keys. See what that really does, and how ExeFacts shows it.",
     "note": "The command and the file in it are made-up samples. A computer voice reads the text."
+  },
+  {
+    "file": "not-a-pdf",
+    "title": "This is not a PDF",
+    "seconds": 25,
+    "tall": true,
+    "about": "Windows hides the end of a file name, so a program can look like a PDF. See the trick, and the setting that shows the full name.",
+    "note": "The steps are for Windows 11. The file in it is a made-up sample. A computer voice reads the text."
   }
 ]

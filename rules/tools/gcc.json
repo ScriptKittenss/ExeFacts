@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "compiler",
+  "name": "GCC",
+  "says": "A free tool that turns C and C++ into programs.",
+  "find": [
+    { "text": ["GCC: ("] }
+  ],
+  "version": "GCC: \\([^)]*\\) (\\d+(?:\\.\\d+)*)"
+}

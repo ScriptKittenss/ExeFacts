@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "OpenSSL",
+  "says": "Makes private connections and locks data.",
+  "find": [
+    { "text": ["OpenSSL "] }
+  ],
+  "version": "OpenSSL (\\d+\\.\\d+\\.\\d+[a-z]*)(?:-\\w+)? +\\d+ \\w{3} \\d{4}"
+}

@@ -34,7 +34,7 @@ export async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   exe.blind = null; // why we cannot see inside, if we cannot
 
   const python = await openPython(bytes, help);
-  if (python) exe.made = 'python';
+  if (python) { exe.made = 'python'; exe.python = python.version; }
   const inside = await lookInside(bytes, exe, python ? [python] : [], help, depth, path);
   exe.ranges = inside.ranges;
   exe.unread = inside.unread / bytes.length; // the share that nobody can read here
@@ -125,10 +125,10 @@ export function readHeaders(bytes) {
     } catch { /* damaged table: the text search still works */ }
     names.set('(.NET)', net);
   }
-  const mine = net >= 0 ? v.getUint32(net + 24, true) : 0; // where a .NET program keeps its resources
+  const mine = net >= 0 && net + 32 <= bytes.length ? v.getUint32(net + 24, true) : 0; // where a .NET program keeps its resources
   const entry = v.getUint32(opt + 16, true);
   return {
-    start: entry ? where(entry) : -1, where, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
+    start: entry ? where(entry) : -1, where, dir, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
     end: Math.max(0, ...sections.map(s => s.at + s.size)), signature: dir(4),
     net: mine && where(mine) >= 0 ? { at: where(mine), size: v.getUint32(net + 28, true) } : null,
     library: !!(v.getUint16(pe + 22, true) & 0x2000),
@@ -144,7 +144,7 @@ async function openPython(bytes, help) {
   if (mark < 0 || mark + 88 > bytes.length) return null;
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const start = mark + 88 - v.getUint32(mark + 8);
-  const files = [], later = [];
+  const files = [], later = [], number = v.getUint32(mark + 20); // 38, 308 or 311
   const open = async (raw, packed) => packed ? (await help.unpack(sink => inflate(raw, 2, sink)))?.bytes : raw;
   let scripts = 0, failed = 0, entries = 0, locked = false;
   try {
@@ -180,7 +180,7 @@ async function openPython(bytes, help) {
     const data = help.over ? null : await open(raw, packed);
     files.push(data ? { name, bytes: data } : { name, bytes: raw, locked: true });
   }
-  return { by: 'PyInstaller', at: Math.max(0, start), end: mark + 88, files, locked: locked || !help.over && (!scripts || failed > scripts) };
+  return { by: 'PyInstaller', version: number > 200 ? `${Math.floor(number / 100)}.${number % 100}` : number > 20 ? `${Math.floor(number / 10)}.${number % 10}` : '', at: Math.max(0, start), end: mark + 88, files, locked: locked || !help.over && (!scripts || failed > scripts) };
 }
 
 function listPyz(box) {

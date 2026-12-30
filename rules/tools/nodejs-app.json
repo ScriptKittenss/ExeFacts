@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Node.js single file",
+  "says": "One JavaScript program and its own copy of Node.js, put into one file.",
+  "find": [
+    { "text": ["NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2:1", "pkg/prelude/bootstrap.js"] }
+  ],
+  "language": "JavaScript"
+}

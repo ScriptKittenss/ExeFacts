@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "OCaml",
+  "says": "A language that is used for compilers and code checkers.",
+  "find": [
+    { "text": ["OCAMLRUNPARAM"] }
+  ]
+}

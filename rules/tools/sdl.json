@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "SDL",
+  "says": "Handles the picture, the sound and the controller for games.",
+  "find": [
+    { "libs": ["SDL.dll", "SDL2.dll", "SDL3.dll"] }
+  ]
+}

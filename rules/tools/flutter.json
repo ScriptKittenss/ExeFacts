@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Flutter",
+  "says": "Google’s set of parts for apps on phones and PCs.",
+  "find": [
+    { "libs": ["flutter_windows.dll"] }
+  ],
+  "language": "Dart"
+}

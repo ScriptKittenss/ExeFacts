@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "Velopack",
+  "says": "Installs an app and keeps it up to date.",
+  "find": [
+    { "libs": ["velopack", "Velopack"] }
+  ]
+}

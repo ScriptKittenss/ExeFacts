@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Node.js",
+  "says": "Runs JavaScript without a browser.",
+  "find": [
+    { "text": ["NODE_PENDING_DEPRECATION"] },
+    { "text": ["NODE_EXTRA_CA_CERTS"] }
+  ],
+  "unless": ["electron"]
+}

@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Wails",
+  "says": "A desktop app made of web pages, with a part in Go behind it.",
+  "find": [
+    { "libs": ["github.com/wailsapp/wails"] }
+  ]
+}

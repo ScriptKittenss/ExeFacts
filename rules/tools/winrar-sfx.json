@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "WinRAR",
+  "says": "A RAR file that unpacks itself.",
+  "find": [
+    { "text": ["WinRAR SFX"] }
+  ]
+}

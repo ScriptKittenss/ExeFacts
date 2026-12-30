@@ -1,0 +1,12 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "raylib",
+  "says": "A small set of parts for games.",
+  "find": [
+    {
+      "text": ["Initializing raylib"],
+      "libs": ["raylib.dll"]
+    }
+  ]
+}

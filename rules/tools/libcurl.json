@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "libcurl",
+  "says": "Downloads and uploads things.",
+  "find": [
+    { "text": ["libcurl/"] }
+  ],
+  "version": "libcurl/(\\d+\\.\\d+\\.\\d+)"
+}

@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "NW.js",
+  "says": "A desktop app made of web pages. It brings its own copy of the Chrome browser.",
+  "find": [
+    { "libs": ["nw_elf.dll"] }
+  ],
+  "language": "JavaScript"
+}

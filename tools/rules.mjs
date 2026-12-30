@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { checkRule } from '../src/check-rule.js';
 
-/** kind is "files" or "commands", like the two folders in rules. */
+/** kind is "files", "commands" or "tools", like the folders in rules. */
 export function loadRules(kind = 'files') {
   const folder = new URL(`../rules/${kind}/`, import.meta.url), rules = [], bad = [];
   for (const file of readdirSync(folder).filter(f => !f.startsWith('.')).sort()) {
@@ -14,7 +14,7 @@ export function loadRules(kind = 'files') {
       continue;
     }
     bad.push(...checkRule(id, rule).map(t => `${where}: ${t}`));
-    if ((rule?.for === 'command') !== (kind === 'commands')) bad.push(`${where}: rules with "for": "command" go in rules/commands, and the others in rules/files.`);
+    if (({ command: 'commands', tool: 'tools' }[rule?.for] || 'files') !== kind) bad.push(`${where}: rules with "for": "command" go in rules/commands, the ones with "for": "tool" in rules/tools, and the others in rules/files.`);
     rules.push({ id, ...rule });
   }
   if (bad.length) throw new Error('\n' + bad.join('\n'));

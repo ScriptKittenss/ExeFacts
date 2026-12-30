@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Nuitka",
+  "says": "Turns a Python program into an .exe.",
+  "find": [
+    { "text": ["NUITKA_ONEFILE_PARENT", "NUITKA_ORIGINAL_ARGV0"] }
+  ],
+  "language": "Python"
+}

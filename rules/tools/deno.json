@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Deno",
+  "says": "Runs JavaScript without a browser.",
+  "find": [
+    { "libs": ["deno_core"] }
+  ]
+}

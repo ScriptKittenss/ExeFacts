@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "MonoGame",
+  "says": "A set of parts for games in .NET.",
+  "find": [
+    { "libs": ["MonoGame.Framework"] }
+  ]
+}

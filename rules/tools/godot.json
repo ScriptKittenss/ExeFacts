@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "Godot",
+  "says": "A free game engine.",
+  "find": [
+    { "text": ["Godot Engine v"] }
+  ]
+}

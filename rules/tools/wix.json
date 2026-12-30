@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "WiX",
+  "says": "A free tool that makes installers.",
+  "find": [
+    { "sections": [".wixburn"] }
+  ]
+}

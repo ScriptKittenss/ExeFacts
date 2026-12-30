@@ -4,11 +4,11 @@ import { makeExample, SAMPLE_COMMAND } from './example.js';
 import { examine } from './work.js';
 import { shownName } from './archive.js';
 import { judgeShortcut } from './shortcut.js';
-import { ANSWERS, ARCHIVE_ANSWERS, ARCHIVES, BLIND, COMMAND_ANSWERS, FILE_LEVELS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS, WHY_LOCKED } from './words.js';
-import { COMMAND_RULES, RULES } from './rules-list.js';
+import { ANSWERS, ARCHIVE_ANSWERS, ARCHIVES, BLIND, BUILD_DATES, COMMAND_ANSWERS, FILE_LEVELS, LEVELS, MADE, PROBLEMS, SHORTCUT_ANSWERS, TOOL_KINDS_SAY, WHY_LOCKED, WINDOWS_NAMES, WINDOWS_PARTS } from './words.js';
+import { COMMAND_RULES, RULES, TOOL_RULES } from './rules-list.js';
 
 const $ = id => document.getElementById(id);
-const rules = [...RULES], commandRules = [...COMMAND_RULES];
+const rules = [...RULES], commandRules = [...COMMAND_RULES], toolRules = [...TOOL_RULES];
 let busy = false;
 
 /** el('p.note', 'text') or el('ul', {}, child, child). Text is always added as text, never as HTML. */
@@ -16,7 +16,7 @@ function el(what, ...rest) {
   const [tag, ...classes] = what.split('.');
   const node = document.createElement(tag);
   if (classes.length) node.className = classes.join(' ');
-  for (const r of rest.flat()) {
+  for (const r of rest.flat(Infinity)) {
     if (r == null || r === false) continue;
     if (r instanceof Node || typeof r !== 'object') node.append(r);
     else for (const [k, v] of Object.entries(r)) k.startsWith('on') ? node.addEventListener(k.slice(2), v) : node.setAttribute(k, v);
@@ -36,7 +36,7 @@ const wrongForm = kind => { $('wrong').href = kind ? `${FORMS}?template=wrong-${
 function report(r, name, hash, sample) {
   wrongForm('file');
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
-  const { archive, items } = r.exe, worst = items[0] && signs.some(f => f.seen.some(s => s.inside)) ? items[0].name : name;
+  const { archive, items, about } = r.exe, main = about[0], outer = about.find(a => a.role !== 'app'), built = main?.tools.filter(t => t.kind !== 'compiler').map(t => toolName(t) + (t.guess ? ' (likely)' : '')) || [], worst = items[0] && signs.some(f => f.seen.some(s => s.inside)) ? items[0].name : name;
   const fill = text => text.replace('{what}', ARCHIVES[archive]).replace('{file}', () => shownName(worst));
   // The number of strong signs of the worst file only, because the answer names that file
   const strong = signs.filter(f => f.rule.level === 'stop' && (!archive || worst === name || f.seen.some(s => s.inside === worst || s.inside.startsWith(worst + ' › ')))).length;
@@ -53,17 +53,20 @@ function report(r, name, hash, sample) {
       el('p.file', name),
     ]),
     el('div.wide.columns', el('div.side', el('h2.facts', 'File Facts'), el('dl',
+        main?.name && fact(main.role === 'app' ? 'App in it' : 'App', cutText([main.name, !main.name.includes(main.version) && main.version].filter(Boolean).join(' '), 60)),
+        built.length > 0 && fact('Built with', cutText(built.slice(0, 3).join(', '), 60)),
         fact('Size', size(r.exe.size)), fact('Type', archive ? `${ARCHIVES[archive][0].toUpperCase()}${ARCHIVES[archive].slice(1)}, ${count(r.exe.files, 'file')}` : `${r.exe.library && r.exe.made === 'normal' ? 'Windows library (.dll)' : MADE[r.exe.made]}, ${r.exe.arch}`),
         !archive && r.exe.opened.length > 0 && fact('Opened inside', insideWords(r)),
-        !archive && fact('Signature', r.exe.signed ? 'Has one, not verified here' : 'None'),
+        !archive && fact('Signature', !r.exe.signed ? 'None' : outer?.signer?.by ? `Says ${outer.signer.by}. Not verified here` : 'Has one, not verified here'),
         fact('Fingerprint (SHA-256)', hash ? el('code', hash) : sample ? 'None, this is a sample' : 'This browser can’t make one here'),
-      )),
+      ), main && el('a.link', { href: '#about' }, main.role === 'app' ? 'More about the app in it' : 'More about the app')),
       el('div.main-part', items.length > 0 && itemsView(items), ...archive && r.exe.unread < 0.03 ? [] : mapView(r, signs),
       (r.answer === 'stop' || r.answer === 'careful') && (blind || r.partly) && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind || notRead(r)),
       r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), say(s).replace(WHY_LOCKED, '')))),
         r.shut.length > 8 && el('p.note', `And ${r.shut.length - 8} more.`)),
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => sign(f, i + 1, wherePart)))),
       common.length > 0 && el('section', el('h2', 'What else it can do'), el('p.note', 'Most normal programs can do these things too.'), el('ul.signs', common.map(f => sign(f, 0, wherePart)))),
+      main && aboutView(main, about[1]),
       ),
       hash && el('section.second', el('div', el('h2', 'Get a second opinion'),
         el('p', 'VirusTotal compares a file with the results of many antivirus tools. This opens their site with the fingerprint only, and your file is not uploaded. If they have never seen it, be extra careful.')),
@@ -72,11 +75,50 @@ function report(r, name, hash, sample) {
   );
 }
 
+// ---- what the program says about itself, and what it was made with
+const toolName = t => t.name + (t.version ? ` ${t.version}` : '');
+const cutText = (s, most) => s.length > most ? s.slice(0, most - 1).trimEnd() + '…' : s;
+const day = ms => new Date(ms).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function aboutView(a, around) {
+  const rows = (...list) => { const shown = list.filter(x => x && x[1]); return shown.length > 0 && el('dl.about-facts', shown.map(([name, value]) => el('div', el('dt', name), el('dd', value)))); };
+  const more = (title, ...inside) => el('details.programs', el('summary', el('span.title', title)), inside);
+  const date = BUILD_DATES[a.date], sign = a.signer;
+  const picture = a.icon && el('img.icon', { alt: '', width: 56, height: 56, src: `data:${a.icon.type};base64,${btoa(Array.from(a.icon.bytes, c => String.fromCharCode(c)).join(''))}`, onerror: e => e.target.remove() });
+  const windows = WINDOWS_NAMES[a.windows.join('.')], libs = [...a.libs?.list || []], known = a.dlls.map(d => [d, WINDOWS_PARTS.find(([re]) => re.test(d))?.[1]]), seen = [...a.tools, ...a.parts].flatMap(t => t.seen.map(s => ({ ...s, tool: t })));
+  const title = a.role === 'app' ? 'About the app in it' : a.role === 'installer' ? 'About the installer' : a.dll ? 'About this library' : 'About the app';
+  const inside = [
+    a.role === 'app' && !a.sure && el('p.note', 'There are several programs in it. This one looks like the main one.'),
+    el('div.app', picture, el('div', el('h3', a.name || fileName(a.file)), el('p', [a.version && `Version ${a.version}`, a.company].filter(Boolean).join(', ') || 'It does not say who made it.'))),
+    el('ul.tools', a.tools.map(t => el('li', el('span.kind', TOOL_KINDS_SAY[t.kind]), el('div', el('strong', toolName(t)), t.guess && el('span.from', 'likely'), el('p', t.says)))),
+      !a.tools.length && el('li', el('span.kind', 'Built with'), el('div', el('p', 'Could not tell. It uses a tool that is not known here, or it hides it.')))),
+    rows(a.what && a.what !== a.name && ['What it is', a.what],
+      ['Signed by', sign ? sign.by ? `${sign.by}${sign.own ? '. It made this signature itself, so nobody checked the name' : `. Name checked by ${sign.issuer || 'an unknown company'}, says the signature`}` : 'It has a signature that can’t be read here' : 'Nobody'],
+      sign?.date > 0 && ['Signed on', `${day(sign.date)}, says the signature`], ['Built on', date(day(a.built))], a.codeDate > 0 && ['Its code is from', day(a.codeDate)], ['Copyright', a.copyright]),
+    el('p.note', 'The file says this about itself, and all of it can be faked. ', sign?.by ? 'This page does not verify signatures. In Windows, right-click the file and open Properties, then Digital Signatures.' : 'A known name here does not prove who made it.'),
+    libs.length + a.parts.length > 0 && more(count(libs.length + a.parts.length, 'library').replace('librarys', 'libraries') + ' in it',
+      el('p.note', 'Ready-made parts by other people. A list like this is normal.'),
+      longList([...a.parts.map(p => [toolName(p), p.says]), ...libs.map(l => [`${l.name} ${l.version}`.trim(), ''])].map(([name, says]) => el('li', name, says && el('span.note', ` ${says}`))))),
+    a.dlls.length > 0 && more(`${count(a.dlls.length, 'file')} it loads from Windows or its own folder`, longList(known.sort((x, y) => !x[1] - !y[1]).map(([d, says]) => el('li', d, says && el('span.note', ` ${says}`))))),
+    more('More details, and how this was found',
+      rows(['File', a.file], ['First name of the file', a.first !== a.file && a.first], ['Made for', `${a.arch === '?' ? 'an unknown kind of' : a.arch} Windows${windows ? `, ${windows}` : ''}`], ['Opens', a.console ? 'A black text window' : a.role === 'installer' ? '' : 'Normal windows, or nothing you can see'], ['Comment', a.comments],
+        ['Code it was made from', a.source], ['Project file on the maker’s PC', a.project], ['Linker', a.linker.map((n, i) => i ? String(n).padStart(2, '0') : n).join('.')]),
+      seen.length > 0 && el('table', el('thead', el('tr', ['It is', 'Because of', 'Where'].map(t => el('th', { scope: 'col' }, t)))),
+        el('tbody', seen.map(s => el('tr', el('td', toolName(s.tool)), el('td', el('code', s.text)), el('td', s.how === 'lib' ? 'List of libraries' : s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) : 'How it is built')))))),
+  ];
+  // The installer around an app is one more line to open, so that the page stays short
+  return a.around ? more(`${title}${a.tools[0] ? `, made with ${toolName(a.tools[0])}` : ''}`, inside) : el('section.about', { id: 'about' }, el('h2', title), inside, around && aboutView({ ...around, around: true }));
+}
+// Every line of a list. A long one goes on behind one more line to open, so nothing is hidden without a word
+const LIST = 40;
+const longList = lines => lines.length <= LIST + 10 ? el('ul', lines) : [el('ul', lines.slice(0, LIST)), el('details.programs', el('summary', el('span.title', `Show the other ${(lines.length - LIST).toLocaleString('en')}`)), el('ul', lines.slice(LIST)))];
+const fileName = path => path.split(/[\\/›]/).at(-1).trim();
+
 // The files of an archive that can start something, the worst one first
 function itemsView(items) {
   const row = i => el(`li.${i.answer}`, el('span.title', i.name), el('span.level', FILE_LEVELS[i.answer]));
   return el('section.items', el('h2', 'What can run in it'), el('ul', items.slice(0, 12).map(row)),
-    items.length > 12 && el('details.programs', el('summary', el('span.title', `${items.length - 12} more`)), el('ul', items.slice(12, 300).map(row))),
+    items.length > 12 && el('details.programs', el('summary', el('span.title', `${items.length - 12} more`)), longList(items.slice(12, 300).map(row))),
     items.length > 300 && el('p.note', `And ${(items.length - 300).toLocaleString('en')} more.`));
 }
 
@@ -204,7 +246,7 @@ function mapView(r, signs) {
     el('p.note', 'Each bar is a piece of the file. Taller bars hold denser data.', opened + media + packed === 0 && ' No packed pieces were seen.',
       pins.length > 0 && ' The numbers show where the warning signs are.'),
     !r.exe.archive && r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
-      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
+      longList(r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
 }
 
 function open(number) {
@@ -276,7 +318,7 @@ async function look(name, data, sample) {
   };
   // Phones have less memory, so they open less
   const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
-  const job = { ...data, name, rules, commandRules, sample, limits: small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {} };
+  const job = { ...data, name, rules, commandRules, tools: toolRules, sample, limits: small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {} };
   let result;
   try { result = await inWorker(job, say).catch(() => inPage(job, say)); } catch { result = { trouble: 'odd' }; }
   stopWork = null;
@@ -311,9 +353,9 @@ async function tryRule(file) {
   let rule, bad;
   try { rule = JSON.parse(await file.text()); bad = checkRule(id, rule); } catch (e) { bad = [`This is not valid JSON: ${e.message}`]; }
   if (bad.length) return problem(el('strong', 'This rule is not right yet'), el('ul', bad.map(b => el('li', b))));
-  const list = rule.for === 'command' ? commandRules : rules, old = list.findIndex(r => r.id === id);
+  const list = rule.for === 'command' ? commandRules : rule.for === 'tool' ? toolRules : rules, old = list.findIndex(r => r.id === id);
   list.splice(old < 0 ? list.length : old, old < 0 ? 0 : 1, { id, ...rule });
-  problem(`Rule added until you close this page: ${rule.title}`);
+  problem(`Rule added until you close this page: ${rule.title || rule.name}`);
 }
 
 for (const b of document.querySelectorAll('.choose')) b.addEventListener('click', () => busy || $('file').click());

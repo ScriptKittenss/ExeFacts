@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "Visual Basic 6",
+  "says": "An old Microsoft language from 1998.",
+  "find": [
+    { "libs": ["msvbvm60.dll", "msvbvm50.dll"] }
+  ]
+}

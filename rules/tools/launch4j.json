@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Launch4j",
+  "says": "Puts a Java program into an .exe.",
+  "find": [
+    { "text": ["Launch4j"] }
+  ],
+  "language": "Java"
+}

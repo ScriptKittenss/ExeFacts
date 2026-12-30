@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Tk",
+  "says": "A simple set of parts for windows and buttons. Many Python programs use it.",
+  "find": [
+    { "libs": ["tk86t.dll", "tk86.dll", "tcl86t.dll", "tk90.dll"] }
+  ]
+}

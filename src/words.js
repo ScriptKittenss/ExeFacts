@@ -68,3 +68,28 @@ export const SHORTCUT_ANSWERS = {
   described: { title: 'Can’t judge this shortcut', say: () => 'You can see below what the program is for, but this page has no warning signs for it. To check the program, drop the .exe itself here.' },
   none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Open it only if you know what it is for. To check the program that it starts, drop the .exe itself here.' },
 };
+
+// ---- the part about the app
+export const TOOL_KINDS_SAY = { language: 'Language', framework: 'Made with', engine: 'Game parts', compiler: 'Compiler', installer: 'Installer tool', packer: 'Packed with' };
+
+export const BUILD_DATES = {
+  fine: date => `${date}, says the file`,
+  odd: date => `The file says ${date}. That can’t be right, so the date is made up`,
+  same: () => 'Not in the file. The maker left it out, and many do',
+  none: () => 'Not in the file',
+  delphi: () => 'Not in the file. Old Delphi tools always write June 19, 1992',
+  tool: () => 'Only the date of the tool is in the file, not the date of the app',
+};
+
+export const WINDOWS_NAMES = { '5.0': '2000 or newer', '5.1': 'XP or newer', '5.2': 'XP or newer', '6.0': 'Vista or newer', '6.1': '7 or newer', '6.2': '8 or newer', '6.3': '8.1 or newer', '10.0': '10 or newer' };
+
+// What the files of Windows are for
+export const WINDOWS_PARTS = [
+  [/^(kernel32|ntdll|kernelbase|api-ms-win-core)/, 'The base of Windows'], [/^(user32|win32u)\./, 'Windows, buttons, mouse and keyboard'], [/^(gdi32|gdiplus|msimg32)/, 'Drawing'],
+  [/^advapi32\./, 'Registry, services and user rights'], [/^(shell32|shlwapi|shcore)/, 'Files, folders and starting things'], [/^(ole32|oleaut32|combase|oleacc|rpcrt4|olepro32|oledlg)\./, 'Lets programs talk to each other'],
+  [/^(ws2_32|wsock32|mswsock)/, 'Network connections'], [/^(wininet|winhttp|urlmon)/, 'Web addresses and downloads'], [/^(iphlpapi|dnsapi|netapi32|wlanapi|dhcpcsvc)/, 'Facts about the network'],
+  [/^(crypt32|bcrypt|ncrypt|cryptbase|bcryptprimitives|cryptui|wintrust)/, 'Locking data and checking signatures'], [/^(secur32|sspicli|credui)/, 'Signing in'], [/^(comctl32|comdlg32|uxtheme|dwmapi|usp10)/, 'The look of windows and boxes'],
+  [/^(d3d|dxgi|dxva|d2d1|dwrite|dcomp|opengl32|glu32|vulkan)/, 'Graphics, often for games'], [/^(winmm|dsound|xaudio|mmdevapi|avrt|msacm32)/, 'Sound'], [/^(xinput|dinput|hid\.|setupapi|cfgmgr32)/, 'Controllers and other devices'],
+  [/^(mf|avicap32|msvfw32|avifil32)/, 'Video and camera'], [/^(imm32|msctf)/, 'Typing in other languages'], [/^(version|imagehlp|dbghelp|psapi)\./, 'Facts about files and programs'], [/^(userenv|wtsapi32|profapi|powrprof)/, 'Users and power'],
+  [/^(vcruntime|msvcp|msvcr|ucrtbase|api-ms-win-crt|concrt|vcomp)/, 'The base of C and C++ programs'], [/^(libstdc|libgcc|libwinpthread|libc\+\+)/, 'The base of C and C++ programs'], [/^mscoree\./, 'Starts .NET'], [/^(winspool)/, 'Printing'], [/^msi\./, 'Installing programs'],
+];

@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "Discord status",
+  "says": "Shows in Discord what you are doing.",
+  "find": [
+    { "libs": ["discord-rpc.dll", "discord_game_sdk.dll", "DiscordRPC", "discord-rich-presence"] }
+  ]
+}

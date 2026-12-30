@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "Lua",
+  "says": "A small script language, used for add-ons.",
+  "find": [
+    { "text": ["Lua 5."] }
+  ],
+  "version": "Lua (5\\.\\d+(?:\\.\\d+)?)  Copyright"
+}

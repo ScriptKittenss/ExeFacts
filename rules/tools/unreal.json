@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "Unreal Engine",
+  "says": "A game engine for big games.",
+  "find": [
+    { "text": ["++UE4+Release-", "++UE5+Release-"] }
+  ],
+  "version": "\\+\\+UE\\d\\+Release-(\\d+\\.\\d+)"
+}

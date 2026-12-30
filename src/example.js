@@ -1,6 +1,6 @@
 // Makes a tiny pretend program in memory: a real .exe shape with a list of functions and some words in it.
 // It holds no working code. The page uses it for the sample report and the tests use it for every rule.
-export function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null } = {}) {
+export function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null, version = null, icon = null } = {}) {
   const at = 0x400, rva = 0x1000, parts = new Uint8Array(1 << 16), v = new DataView(parts.buffer);
   let end = 0;
   const put = s => { const p = end; for (const c of s) parts[end++] = c.charCodeAt(0); end++; return p; };
@@ -18,6 +18,23 @@ export function makeExe({ calls = {}, text = [], sections = ['.text'], glue = nu
     v.setUint32(d + 16, rva + slots, true);
   });
   for (const t of text) { end += 2; put(t); }
+  const about = version || icon ? putResources() : null;
+  // The part of a program that holds its name and its icon: a small tree with a branch for each kind
+  function putResources() {
+    const top = end = (end + 7) & ~7, kinds = [icon && [3, icon.slice()], icon && [14, iconList(icon)], version && [16, versionPart(version)]].filter(Boolean);
+    const table = (at, rows) => { v.setUint16(at + 14, rows.length, true); rows.forEach(([id, to], i) => { v.setUint32(at + 16 + i * 8, id, true); v.setUint32(at + 20 + i * 8, to, true); }); };
+    const deep = i => 16 + kinds.length * 8 + i * 64, start = top + deep(kinds.length);
+    end = start;
+    table(top, kinds.map(([id], i) => [id, 0x80000000 + deep(i)]));
+    kinds.forEach(([, bytes], i) => {
+      table(top + deep(i), [[1, 0x80000000 + deep(i) + 24]]);
+      table(top + deep(i) + 24, [[1033, deep(i) + 48]]);
+      end = (end + 7) & ~7;
+      v.setUint32(top + deep(i) + 48, rva + end, true); v.setUint32(top + deep(i) + 52, bytes.length, true);
+      parts.set(bytes, end); end += bytes.length;
+    });
+    return [top, end - top];
+  }
   const size = Math.ceil((end + 1) / 512) * 512;
   const out = new Uint8Array(at + size + (glue?.length || 0)), h = new DataView(out.buffer);
   out.set([0x4d, 0x5a]);
@@ -31,6 +48,7 @@ export function makeExe({ calls = {}, text = [], sections = ['.text'], glue = nu
   h.setUint32(0x98 + 16, rva, true);
   h.setUint32(0x98 + 108, 16, true);
   if (libs.length) h.setUint32(0x98 + 112 + 8, rva + list, true);
+  if (about) { h.setUint32(0x98 + 112 + 16, rva + about[0], true); h.setUint32(0x98 + 112 + 20, about[1], true); }
   sections.forEach((name, i) => {
     const s = 0x98 + 240 + i * 40;
     for (let k = 0; k < name.length; k++) out[s + k] = name.charCodeAt(k);
@@ -43,6 +61,16 @@ export function makeExe({ calls = {}, text = [], sections = ['.text'], glue = nu
   out.set(parts.subarray(0, size), at);
   if (glue) out.set(glue, at + size);
   return out;
+}
+
+const iconList = icon => { const b = new Uint8Array(20), v = new DataView(b.buffer); b.set([0, 0, 1, 0, 1, 0, 48, 48]); v.setUint16(12, 32, true); v.setUint32(14, icon.length, true); v.setUint16(18, 1, true); return b; };
+
+// { ProductName: 'My app' } the way that Windows keeps it: boxes in boxes, each with its size, and a name with two bytes per letter
+function versionPart(texts) {
+  const wide = s => [...s, '\0'].flatMap(c => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]), pad = a => { while (a.length & 3) a.push(0); return a; };
+  const box = (key, value, inside, isText, count) => { const b = pad([0, 0, count & 255, count >> 8, isText, 0, ...wide(key)]); b.push(...value); pad(b); for (const i of inside) { b.push(...i); pad(b); } b[0] = b.length & 255; b[1] = b.length >> 8; return b; };
+  const list = Object.entries(texts).map(([k, t]) => box(k, wide(t), [], 1, t.length + 1));
+  return Uint8Array.from(box('VS_VERSION_INFO', new Array(52).fill(0), [box('StringFileInfo', [], [box('040904b0', [], list, 1, 0)], 1, 0)], 0, 52));
 }
 
 // Harmless: the hidden part only names example.com, which belongs to nobody's project.
@@ -61,6 +89,8 @@ export function makeExample() {
   for (const [at, text] of words) glue.set(Uint8Array.from('\0' + text.replaceAll('~', '') + '\0', c => c.charCodeAt(0)), at);
   return makeExe({
     calls: { 'KERNEL32.dll': ['CreateProcessW'], 'WINHTTP.dll': ['WinHttpOpen'], 'CRYPT32.dll': ['CryptUnprotectData'], 'USER32.dll': ['GetClipboardData', 'GetAsyncKeyState'] },
+    text: ['pyi-runtime~-tmpdir'.replace('~', '')],
+    version: { ProductName: 'Free Skins Mod', ProductVersion: '2.4.1', CompanyName: 'Skins Team', FileDescription: 'Unlocks all skins', LegalCopyright: 'Copyright 2026 Skins Team' },
     glue,
   });
 }

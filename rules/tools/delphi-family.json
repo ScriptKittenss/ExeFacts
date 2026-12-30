@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "Delphi or C++Builder",
+  "says": "Two tools for Windows programs that share the same parts.",
+  "find": [
+    { "text": ["DVCLAL"] }
+  ],
+  "unless": ["delphi", "free-pascal"]
+}

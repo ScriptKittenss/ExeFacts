@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Tauri",
+  "says": "A desktop app made of web pages, with a part in Rust behind it.",
+  "find": [
+    { "libs": ["tauri"] }
+  ]
+}

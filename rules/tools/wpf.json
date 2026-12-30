@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "WPF",
+  "says": "Microsoft’s newer way to make windows and buttons in .NET.",
+  "find": [
+    { "libs": ["PresentationFramework"] }
+  ]
+}

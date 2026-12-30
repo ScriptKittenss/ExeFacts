@@ -36,6 +36,8 @@ Most downloads are packed, so it also looks inside: UPX, ZIP, 7-Zip and CAB, ins
 
 **Locked programs:** it names the common locks, also when their usual section names are gone. It never tries to open a lock. A program that unpacks itself when it starts gets "can't see inside", also when the tool is unknown. This was tried on 22 test programs with VMProtect 3, on more than 130 with Themida, and on 1,644 normal files, where no name was wrong. The Enigma check was only tried on made-up files.
 
+**About the app:** the report also says what the program tells about itself: its name, version, maker, icon, the name on its signature, and when it was built. And it says what it was made with, like Rust, Go, .NET, Python, Qt, Electron, Unity, NSIS or Inno Setup, often with the version and the list of libraries. For an installer, it looks at the app in it. All of this can be faked, so it never changes the answer, and the page does not verify signatures. Anything that is only likely is marked as likely.
+
 **ZIP files:** drop a `.zip` as it is, and every program, script and shortcut in it gets its own answer, with the worst one on top. It works for `.7z`, `.cab` and `.msi` files too. If a file in it needs a password or can't be read, the report says so.
 
 It reads `.dll` files too. A big installer can take a minute. The page shows how far it is, stays usable, and has a Cancel button.
@@ -106,6 +108,7 @@ node tools/tldr.mjs   makes the list of explanations again, from a fixed tldr re
 - `src/command.js` reads a command, and `src/programs.js` says what well-known programs do
 - `src/archive.js` gives each file in a ZIP its own answer
 - `src/kinds.js` says what a file is when it is not an `.exe`, and `src/shortcut.js` reads shortcuts
+- `src/about.js` reads the name, the icon, the signature and the tools that made a program. The words it looks for are in `rules/tools`
 - `src/work.js` runs the slow part in a worker, so that the page does not freeze
 - `src/app.js`, `src/words.js`, `src/page.html` and `src/style.css` are the page
 - `videos/list.json` names the videos on the page. Each one has an `.mp4`, the still picture as `.webp`, and what it says as `.vtt`. Keep the `.mp4` under 6 MB

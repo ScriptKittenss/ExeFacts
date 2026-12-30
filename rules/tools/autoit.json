@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "AutoIt",
+  "says": "A script language that can press keys and buttons by itself.",
+  "find": [
+    { "text": ["AU3!EA06", "AU3!EA05"] }
+  ]
+}

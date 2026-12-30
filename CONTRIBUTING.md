@@ -12,6 +12,8 @@ Did the page shout at a normal program, or say nothing about a bad one? [Tell us
 
 A warning sign is one small text file. [RULES.md](RULES.md) shows how to make one, and you can test it by dropping it on the page.
 
+The easiest start is a [rule for a tool](RULES.md#a-rule-for-a-tool). It teaches the page to recognise one more thing that programs are made with, like a game engine. It never changes an answer, so you can't break much.
+
 New here? Look at the [good first issues](https://github.com/ScriptKittenss/ExeFacts/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ## 3. Change the code

@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "AutoHotkey",
+  "says": "A script language for hotkeys and for pressing keys by itself.",
+  "find": [
+    { "text": [">AUTOHOTKEY SCRIPT<", "AUTOHOTKEY SCRIPT"] }
+  ]
+}

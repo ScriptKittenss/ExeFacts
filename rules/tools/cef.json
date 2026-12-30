@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Chromium Embedded Framework",
+  "says": "Shows web pages inside the app, with its own copy of the Chrome browser.",
+  "find": [
+    { "libs": ["libcef.dll"] }
+  ]
+}

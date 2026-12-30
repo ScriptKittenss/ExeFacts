@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "WinUI",
+  "says": "The look of Windows 11 apps.",
+  "find": [
+    { "libs": ["Microsoft.UI.Xaml"] }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "Json.NET",
+  "says": "Reads and writes JSON, a common format for settings and web data.",
+  "find": [
+    { "libs": ["Newtonsoft.Json"] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Electron",
+  "says": "A desktop app made of web pages. It brings its own copy of the Chrome browser.",
+  "find": [
+    { "text": ["Electron/"] }
+  ],
+  "version": "Electron/(\\d+\\.\\d+\\.\\d+)",
+  "language": "JavaScript"
+}

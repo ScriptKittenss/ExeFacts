@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Python script starter",
+  "says": "A small program that only starts a Python script next to it.",
+  "find": [
+    { "text": ["Fatal error in launcher: ", "Python Launcher for Windows ("] }
+  ],
+  "language": "Python"
+}

@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "cx_Freeze",
+  "says": "Puts a Python script and Python itself into one folder.",
+  "find": [
+    { "text": ["cx_Freeze Fatal Error", "cx_Freeze: "] }
+  ],
+  "language": "Python"
+}

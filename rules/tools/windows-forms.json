@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Windows Forms",
+  "says": "The simple way to make windows and buttons in .NET.",
+  "find": [
+    { "libs": ["System.Windows.Forms"] }
+  ]
+}

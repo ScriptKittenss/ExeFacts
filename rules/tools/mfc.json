@@ -1,0 +1,12 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "MFC",
+  "says": "Microsoft’s old set of parts for windows and buttons in C++.",
+  "find": [
+    {
+      "text": ["AfxFrameOrView"],
+      "libs": ["mfc*.dll"]
+    }
+  ]
+}

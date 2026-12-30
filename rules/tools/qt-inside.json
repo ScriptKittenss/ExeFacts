@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Qt",
+  "says": "A set of parts for windows and buttons, used by many big programs.",
+  "find": [
+    { "text": ["Qt 4.", "Qt 5.", "Qt 6."] }
+  ],
+  "version": "Qt (\\d\\.\\d+\\.\\d+) \\((?:x86_64|i386|arm64)",
+  "unless": ["qt5", "qt6"]
+}

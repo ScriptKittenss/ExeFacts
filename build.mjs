@@ -11,12 +11,12 @@ const read = f => readFileSync(at(f), 'utf8').replace(/\r\n/g, '\n');
 const hash = s => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 const name = JSON.parse(read('package.json')).displayName; // to rename the page, change it there
 
-let rules, commandRules;
-try { rules = loadRules('files'); commandRules = loadRules('commands'); } catch (e) { console.error('Some rules need a fix:' + e.message); process.exit(1); }
+let rules, commandRules, tools;
+try { rules = loadRules('files'); commandRules = loadRules('commands'); tools = loadRules('tools'); } catch (e) { console.error('Some rules need a fix:' + e.message); process.exit(1); }
 
-const parts = ['vendor/zstd', 'vendor/brotli', 'vendor/tldr', ...['file-types', 'unpack', 'boxes', 'open', 'locks', 'reader', 'scan', 'programs', 'tldr', 'command', 'check-rule', 'example', 'shortcut', 'kinds', 'archive', 'work', 'words'].map(f => 'src/' + f)];
+const parts = ['vendor/zstd', 'vendor/brotli', 'vendor/tldr', ...['file-types', 'unpack', 'boxes', 'open', 'locks', 'about', 'reader', 'scan', 'programs', 'tldr', 'command', 'check-rule', 'example', 'shortcut', 'kinds', 'archive', 'work', 'words'].map(f => 'src/' + f)];
 const code = parts.map(f => read(f + '.js'));
-code.push(`const RULES = ${JSON.stringify(rules, null, 1)};`, `const COMMAND_RULES = ${JSON.stringify(commandRules, null, 1)};`, '// ==== The page starts here. Everything above also runs in the worker.', read('src/app.js'));
+code.push(`const RULES = ${JSON.stringify(rules, null, 1)};`, `const COMMAND_RULES = ${JSON.stringify(commandRules, null, 1)};`, `const TOOL_RULES = ${JSON.stringify(tools)};`, '// ==== The page starts here. Everything above also runs in the worker.', read('src/app.js'));
 // All files end up in one place, so a name may be used only once
 const names = code.join('\n').match(/(?<=^(?:export )?(?:async )?(?:const|let|function\*?|class) )[\w$]+/gm);
 const twice = names.filter((n, i) => names.indexOf(n) !== i);
@@ -51,8 +51,8 @@ if (flag === '--web') {
   writeFileSync(file, page(''));
 } else if (flag === '--check') {
   if (!existsSync(at('index.html')) || read('index.html') !== page(lock)) { console.error('index.html is old. Run: node build.mjs'); process.exit(1); }
-  console.log(`${rules.length + commandRules.length} rules are fine and index.html is up to date.`);
+  console.log(`${rules.length + commandRules.length + tools.length} rules are fine and index.html is up to date.`);
 } else {
   writeFileSync(at('index.html'), page(lock));
-  console.log(`${rules.length + commandRules.length} rules are fine. index.html is ready (${Math.round(page(lock).length / 1024)} KB). Double click it to open.`);
+  console.log(`${rules.length + commandRules.length + tools.length} rules are fine. index.html is ready (${Math.round(page(lock).length / 1024)} KB). Double click it to open.`);
 }

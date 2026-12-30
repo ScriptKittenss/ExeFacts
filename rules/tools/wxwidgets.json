@@ -1,0 +1,12 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "wxWidgets",
+  "says": "A set of parts for windows and buttons.",
+  "find": [
+    {
+      "text": ["wxWindowNR"],
+      "libs": ["wxbase*", "wxmsw*"]
+    }
+  ]
+}

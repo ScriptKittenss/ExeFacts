@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "Unity",
+  "says": "A game engine. Many small and big games use it.",
+  "find": [
+    { "libs": ["UnityPlayer.dll"] }
+  ]
+}

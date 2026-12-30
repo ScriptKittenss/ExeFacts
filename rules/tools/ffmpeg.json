@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "FFmpeg",
+  "says": "Reads and makes video and sound.",
+  "find": [
+    { "text": ["avcodec_receive_frame", "avcodec_alloc_context3", "avcodec_decode_video2"], "libs": ["avcodec-*"] }
+  ]
+}

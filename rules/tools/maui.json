@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": ".NET MAUI",
+  "says": "For apps that run on Windows and on phones.",
+  "find": [
+    { "libs": ["Microsoft.Maui.Controls", "Microsoft.Maui"] }
+  ]
+}

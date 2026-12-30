@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "exe4j",
+  "says": "Puts a Java program into an .exe.",
+  "find": [
+    { "text": ["exe4j_log", "EXE4J_JAVA_HOME"] }
+  ],
+  "language": "Java"
+}

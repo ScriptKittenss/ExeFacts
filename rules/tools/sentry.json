@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "Sentry",
+  "says": "Sends a report to the maker when the program crashes.",
+  "find": [
+    { "libs": ["sentry", "github.com/getsentry/sentry-go", "Sentry", "sentry.dll"] }
+  ]
+}

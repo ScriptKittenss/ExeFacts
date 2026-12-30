@@ -1,0 +1,17 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "Delphi",
+  "says": "A language for Windows programs, based on Pascal.",
+  "find": [
+    { "text": ["Embarcadero Delphi for Win"] }
+  ],
+  "version": "compiler version (\\d+\\.\\d)",
+  "names": {
+    "33.0": "10.3",
+    "34.0": "10.4",
+    "35.0": "11",
+    "36.0": "12",
+    "37.0": "13"
+  }
+}

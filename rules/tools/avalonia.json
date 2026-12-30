@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Avalonia",
+  "says": "A set of parts for windows and buttons in .NET.",
+  "find": [
+    { "libs": ["Avalonia.Controls"] }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "Stride",
+  "says": "A free game engine in .NET.",
+  "find": [
+    { "libs": ["Stride.Engine"] }
+  ]
+}

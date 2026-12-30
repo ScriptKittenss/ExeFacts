@@ -1,4 +1,5 @@
 // Holds the rules against what reader.js found, and picks the big answer.
+import { describe, hasLib, pickApp, toolParts } from './about.js';
 import { BAD_SCRIPT, checkFiles, fileAnswer, readArchive, riskyParts, shownName, textOf } from './archive.js';
 import { readCommand } from './command.js';
 import { cutEnding, isType } from './file-types.js';
@@ -10,21 +11,25 @@ import { judgeShortcut, readShortcut } from './shortcut.js';
 const CHUNK = 8 << 20, OVERLAP = 512;
 
 /** Returns { answer, blind, partly, found: [{ rule, seen: [{ text, at, inside }] }], exe }.
- * commandRules are for the scripts and shortcuts that are packed inside. answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
-export async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, commandRules = []) {
+ * commandRules are for the scripts and shortcuts that are packed inside. tools are the rules that say what a program was made with: they fill about, and never change the answer. answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
+export async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, commandRules = [], tools = []) {
   const help = new Help({ pause: () => tick(null, start - help.files), ...limits }), start = help.files, kind = archiveKind(bytes, fileName);
   const exe = kind ? await readArchive(bytes, kind, help) : await readExe(bytes, help);
   // Signs must come together in one program, or in files that were packed next to each other
   const parts = [exe, ...exe.programs.map(p => p.exe), ...exe.groups].filter(u => u.layers.length), code = parts.filter(u => u.code), warnings = rules.filter(r => r.level !== 'info');
   const units = parts.filter(u => !u.code);
   for (let i = 0; i < code.length; i += 64) units.push({ code: true, many: code.slice(i, i + 64), layers: code.slice(i, i + 64).flatMap(u => u.layers) });
+  let app = null;
+  try { app = pickApp(exe, fileName); } catch { /* odd programs in it: then it is only about the file itself */ }
+  const about = [app && { ...app, role: 'app' }, !kind && { name: fileName, exe, role: app ? 'installer' : 'file' }].filter(Boolean);
+  for (const a of about) try { a.parts = toolParts(a.exe, a.name, exe.programs); } catch { a.parts = { libs: new Map() }; }
   const total = units.reduce((n, u) => n + u.layers.reduce((n, l) => n + l.bytes.length, 0), 0);
   let done = 0, rest = Date.now();
   const step = async n => { done += n; if (Date.now() - rest > 30) { await tick(done / total); rest = Date.now(); } };
   const all = new Map(), stop = Math.max(help.until, Date.now()) + 60000; // rule -> what was seen
   for (const unit of units) {
     if (Date.now() > stop) { exe.full = true; break; }
-    for (const { rule: whole, seen, expected } of unit.code ? await holdMany(unit.many, warnings, step) : await hold(unit, rules, step)) {
+    for (const { rule: whole, seen, expected } of unit.code ? await holdMany(unit.many, warnings, step) : await hold(unit, rules, step, about.find(a => a.exe === unit), tools)) {
       const rule = expected ? mild(whole, expected) : whole, before = all.get(rule);
       if (before) before.push(...seen.filter(s => !before.some(t => t.text === s.text && t.inside === s.inside))); else all.set(rule, seen);
     }
@@ -40,6 +45,11 @@ export async function scan(bytes, fileName, rules, tick = async () => {}, limits
   }
   const scripts = commandRules.length ? await badScripts(units, commandRules, () => step(0), new Set(exe.files?.map(f => f.name))) : [];
   if (scripts.length) found.push({ rule: BAD_SCRIPT, seen: scripts });
+  for (const a of about) try { a.text = describe(a.exe, a.name, a.role, a.parts, a.tools || []); a.text.sure = a.sure !== false; } catch { /* odd headers: the rest of the report still works */ }
+  // Many programs hold small helpers. Only an installer or a file that unpacks itself is about the program in it.
+  const outer = about.find(a => a.exe === exe), wraps = kind || outer?.text?.role === 'installer' && outer.tools?.some(t => t.rule.kind === 'installer') || exe.ranges.some(r => r.kind === 'opened' && r.at >= exe.end && r.end - r.at > bytes.length / 2);
+  if (outer?.text && !wraps) outer.text.role = 'file';
+  exe.about = about.filter(a => wraps || a === outer).map(a => a.text).filter(Boolean);
   const trick = nameTrick(fileName);
   if (trick) found.unshift({ rule: trick, seen: [{ text: showMarks(fileName), at: -1, inside: '' }] });
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
@@ -93,7 +103,7 @@ async function holdMany(units, rules, step) {
 }
 
 // Holds the rules against one program, or against one group of files
-async function hold(unit, rules, step) {
+async function hold(unit, rules, step, about = null, tools = []) {
   const clues = new Map(), main = unit.layers[0], inside = main.name; // clue -> what we saw, or null
   for (const r of rules) for (const line of r.find) {
     for (const t of line.text || []) clues.set('text:' + t, null);
@@ -102,21 +112,37 @@ async function hold(unit, rules, step) {
     for (const e of r.expected || []) for (const t of e.text) clues.set('text:' + t, null);
     for (const l of line.libs || []) { const at = unit.libs?.get(l.toLowerCase()); clues.set('libs:' + l, at === undefined ? null : { text: l, at: inside ? -1 : at, inside }); }
   }
+  const marks = about ? tools.flatMap((rule, i) => rule.find.flatMap(line => (line.text || []).map(t => [`tool:${i}:${t}`, rule]))) : [];
   const known = new Map();
   for (const [name, at] of [...unit.calls || [], ...unit.names || []]) for (const n of [name, name.replace(/(Ex)?[AW]$/, '')]) known.set(n, { text: name, at: inside ? -1 : at, inside: inside || (at < 0 ? 'the unpacked code' : '') });
   for (const key of clues.keys()) if (key.startsWith('calls:') && known.has(key.slice(6))) clues.set(key, known.get(key.slice(6)));
 
   const open = () => [...clues].filter(([k, seen]) => seen === null && !k.startsWith('libs:')).map(([k]) => k);
   const finders = {}; // one for scripts and one for everything else
+  const wanted = new Map(marks), marked = new Map(), code = new Set(unit.layers.filter((l, i) => !i || /the unpacked code$/.test(l.name))); // the words of tools count only in the program itself, not in what is packed in it
+  const inBox = at => unit.ranges?.some(r => r.kind === 'opened' && at > r.at + 64 && at < r.end);
   for (const layer of unit.layers) {
-    const finder = finders[!!layer.script] ||= makeFinder(open(), !!layer.script);
+    const mine = code.has(layer) && wanted.size > 0, finder = mine ? makeFinder([...open(), ...[...wanted.keys()].filter(k => !marked.has(k))], false) : finders[!!layer.script] ||= makeFinder(open(), !!layer.script);
     for (let at = 0; at < layer.bytes.length; at += CHUNK) {
       const part = layer.bytes.subarray(at, at + CHUNK + OVERLAP);
-      finder(plainText(part), (key, text, i) => { clues.get(key) || clues.set(key, { text, at: layer.name ? -1 : at + plainText(part, i), inside: layer.name }); });
+      let tries = 0;
+      finder(plainText(part), (key, text, i, more) => {
+        const rule = wanted.get(key);
+        if (rule) {
+          const words = more(), m = rule.version ? new RegExp(rule.version).exec(words) : [words];
+          if (!m || m.index > 0 && !rule.version) return false;
+          const place = at + plainText(part, i);
+          if (++tries < 200 && layer === unit.layers[0] && inBox(place)) return false;
+          marked.set(key, { version: rule.version ? m[1] || '' : '', text: (rule.version ? m[0] : text).slice(0, 80), at: layer.name ? -1 : place, inside: layer.name });
+          return;
+        }
+        clues.get(key) || clues.set(key, { text, at: layer.name ? -1 : at + plainText(part, i), inside: layer.name });
+      });
       await step(Math.min(CHUNK, layer.bytes.length - at));
     }
   }
 
+  if (about) about.tools = whichTools(tools, marked, about);
   const found = [];
   for (const rule of rules) {
     const seen = [];
@@ -129,6 +155,21 @@ async function hold(unit, rules, step) {
     if (ok) found.push({ rule, expected, seen: seen.filter((s, i) => !seen.some((t, k) => t.text.includes(s.text) && (t.text !== s.text || k < i))) });
   }
   return found;
+}
+
+// The tools that a program was made with: [{ rule, version, seen }]
+function whichTools(tools, marked, { parts, exe }) {
+  const sections = new Set(exe.sections.map(s => s.name));
+  const out = tools.map((rule, i) => {
+    const seen = [];
+    const ok = rule.find.every(line => {
+      const hits = [...(line.text || []).map(t => marked.get(`tool:${i}:${t}`)), ...(line.libs || []).map(l => { const real = hasLib(parts, l); return real && { text: real, at: -1, how: 'lib' }; }), ...(line.sections || []).map(s => sections.has(s) && { text: s, at: -1, how: 'section' })].filter(Boolean);
+      seen.push(...hits);
+      return hits.length >= (line.need || 1);
+    });
+    return ok && { rule, version: seen.find(s => s.version)?.version || '', seen: seen.slice(0, 4) };
+  }).filter(Boolean);
+  return out.filter(t => !t.rule.unless?.some(id => out.some(o => o.rule.id === id)));
 }
 
 // Keeps the readable letters. Windows often stores text as two bytes per letter: those become one.
@@ -156,7 +197,7 @@ function makeFinder(keys, inside) {
   const drawer = (a, b, c) => (a & 31) << 10 | (b & 31) << 5 | c & 31; // & 31 also makes A and a the same
   const drawers = new Array(32768).fill(null);
   for (const key of keys) {
-    const cut = key.indexOf(':'), clue = key.slice(cut + 1), kind = key.slice(0, cut), exact = kind !== 'text', call = kind === 'calls';
+    const cut = key.indexOf(':'), kind = key.slice(0, cut), clue = key.slice(kind === 'tool' ? key.indexOf(':', cut + 1) + 1 : cut + 1), exact = kind !== 'text', call = kind === 'calls';
     if (call && !inside && clue.length < 12) continue; // short function names appear in text by luck
     const want = Array.from(exact ? clue : clue.toLowerCase(), c => c.charCodeAt(0));
     (drawers[drawer(...want)] ||= []).push({ key, clue, exact, call, want });
@@ -178,7 +219,7 @@ function makeFinder(keys, inside) {
         if (c.call && !inside && (letter(text[i - 1]) || !/^(Ex)?[AW]?(\W|$)/.test(latin1(text.subarray(i + size, i + size + 4))))) continue;
         // The lists of Windows Update ask whether a setting is there. They do not change it.
         if (text[i + size] === 34 && latin1(text.subarray(i + size, i + size + 14)) === '" Comparison="') continue;
-        hit(c.key, c.call ? c.clue : around(text, i, size), i);
+        if (hit(c.key, c.call ? c.clue : around(text, i, size), i, () => latin1(text.subarray(i, i + size + 80)).split('\n')[0]) === false) continue;
         list.splice(list.indexOf(c), 1);
       }
       if (!list.length) drawers[drawer(text[i], text[i + 1], text[i + 2])] = null;

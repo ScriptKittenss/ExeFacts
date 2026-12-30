@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "libcurl",
+  "says": "Downloads and uploads things.",
+  "find": [
+    { "libs": ["libcurl.dll", "libcurl-x64.dll", "libcurl-4.dll"] }
+  ],
+  "unless": ["libcurl"]
+}

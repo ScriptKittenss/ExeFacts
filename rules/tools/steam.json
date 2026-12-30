@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "Steam",
+  "says": "Talks to the Steam app, for friends, saves and achievements.",
+  "find": [
+    { "libs": ["steam_api.dll", "steam_api64.dll", "Steamworks.NET"] }
+  ]
+}

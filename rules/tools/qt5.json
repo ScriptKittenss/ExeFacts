@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Qt 5",
+  "says": "A set of parts for windows and buttons, used by many big programs.",
+  "find": [
+    { "libs": ["Qt5Core.dll"] }
+  ]
+}

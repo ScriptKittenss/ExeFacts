@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Dear ImGui",
+  "says": "Draws menus on top of games and tools. Game tools and cheats use it, and so do normal programs.",
+  "find": [
+    { "text": ["Dear ImGui"] }
+  ]
+}

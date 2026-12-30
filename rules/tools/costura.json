@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Costura",
+  "says": "Puts all parts of a .NET program into one file.",
+  "find": [
+    { "libs": ["Costura"] }
+  ]
+}

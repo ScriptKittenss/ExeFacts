@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "compiler",
+  "name": "Clang",
+  "says": "A free tool that turns C and C++ into programs.",
+  "find": [
+    { "text": ["clang version "] }
+  ],
+  "version": "clang version (\\d+\\.\\d+\\.\\d+)",
+  "unless": ["gcc"]
+}

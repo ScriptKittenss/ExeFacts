@@ -1,0 +1,11 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "Inno Setup",
+  "says": "A free tool that makes installers.",
+  "find": [
+    { "text": ["Inno Setup Setup Data ("] }
+  ],
+  "version": "Inno Setup Setup Data \\((\\d+\\.\\d+\\.\\d+)",
+  "newer": true
+}

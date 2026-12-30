@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "libpng",
+  "says": "Reads PNG pictures.",
+  "find": [
+    { "text": ["libpng version "] }
+  ],
+  "version": "libpng version (\\d+\\.\\d+\\.\\d+)"
+}

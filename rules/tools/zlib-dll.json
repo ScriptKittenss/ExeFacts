@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "zlib",
+  "says": "Packs and unpacks data.",
+  "find": [
+    { "libs": ["zlib1.dll", "zlib.dll", "zlibwapi.dll", "libz-1.dll"] }
+  ],
+  "unless": ["zlib"]
+}

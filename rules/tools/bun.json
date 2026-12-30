@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Bun",
+  "says": "Runs JavaScript without a browser.",
+  "find": [
+    { "text": ["Bun version: "] },
+    { "text": ["BUN_CONFIG_", "bun.lock"] }
+  ]
+}

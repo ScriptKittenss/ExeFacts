@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "Swift",
+  "says": "Apple’s language. It works on Windows too.",
+  "find": [
+    { "libs": ["swiftCore.dll"] }
+  ]
+}

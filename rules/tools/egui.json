@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "egui",
+  "says": "Draws the windows and buttons by itself. Made for Rust.",
+  "find": [
+    { "libs": ["egui"] }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "PyInstaller",
+  "says": "Puts a Python script and Python itself into one .exe.",
+  "find": [
+    { "text": ["pyi-runtime-tmpdir", "_MEIPASS2", "_PYI_APPLICATION_HOME_DIR"] }
+  ],
+  "language": "Python"
+}

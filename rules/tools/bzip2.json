@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "bzip2",
+  "says": "Packs and unpacks data.",
+  "find": [
+    { "text": ["bzip2/libbzip2: internal error"] }
+  ]
+}

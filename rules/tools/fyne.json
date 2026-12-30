@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Fyne",
+  "says": "A set of parts for windows and buttons, made for Go.",
+  "find": [
+    { "libs": ["fyne.io/fyne"] }
+  ]
+}

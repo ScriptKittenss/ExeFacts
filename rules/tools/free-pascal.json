@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "Free Pascal",
+  "says": "A free Pascal compiler. The Lazarus tool uses it.",
+  "find": [
+    { "text": ["FPC "] }
+  ],
+  "version": "FPC (\\d+\\.\\d+\\.\\d+) \\["
+}

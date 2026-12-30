@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "Squirrel",
+  "says": "Installs an app and keeps it up to date.",
+  "find": [
+    { "text": ["SquirrelTemp", "SquirrelInstall"] }
+  ]
+}

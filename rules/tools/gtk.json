@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "GTK",
+  "says": "A set of parts for windows and buttons that came from Linux.",
+  "find": [
+    { "libs": ["libgtk-win32-2.0-0.dll", "libgtk-3-0.dll", "gtk-3-3.0.dll", "libgtk-4-1.dll", "gtk-4-1.dll"] }
+  ]
+}

@@ -1,6 +1,10 @@
-# Add a warning sign
+# Add a rule
 
-One warning sign is one small file. You can make one in Notepad. Rules for programs are in `rules/files`, and rules for pasted commands are in `rules/commands`.
+One rule is one small file. You can make one in Notepad. There are three kinds:
+
+- `rules/files`: a warning sign or an ability of a program
+- `rules/commands`: the same for a pasted command
+- `rules/tools`: a tool that programs are [made with](#a-rule-for-a-tool), like Unity or Electron. These are the easiest to start with, because they never change the answer.
 
 1. Copy a rule that is close to your idea.
 2. Give it a new name with small letters and dashes, like `reads-minecraft-login.json`.
@@ -64,6 +68,38 @@ It works the same way, with three differences:
 - **find:** only has `text`. Three dots mean "anything in between". Two dots mean the same, but inside one command only, so `nc .. -e` does not match `nc; echo -e`. A clue must be a whole word, so `| sh` does not match `| sha256sum`. A space at the end means that the word must end there.
 
 You don't need to think about coded or cut-up words. The checker opens those first, and your rule sees the plain command.
+
+## A rule for a tool
+
+It says what a program was made with, or which well-known part is in it.
+
+```json
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "Electron",
+  "says": "A desktop app made of web pages. It brings its own copy of the Chrome browser.",
+  "find": [
+    { "text": ["Electron/"] }
+  ],
+  "version": "Electron/(\\d+\\.\\d+\\.\\d+)"
+}
+```
+
+- **for:** always `tool`.
+- **kind:** `language`, `framework`, `engine` (for games), `compiler`, `installer` or `library`.
+- **name, says:** the name, and one short line for someone who has never heard of it.
+- **find:** every line must be found, like in the other rules. Big and small letters must match.
+  - `text` is words in the program itself. Files that are packed in it don't count.
+  - `libs` is a library that the program names: a `.dll`, a .NET namespace, a Go module or a Rust crate. A star at the end means any ending, like `avcodec-*`.
+  - `sections` is the name of a part of the file, like `.wixburn`.
+- **version:** you can leave it out. It is a [pattern](https://developer.mozilla.org/docs/Web/JavaScript/Guide/Regular_expressions) that starts at the word from `text`. What is in the round brackets is shown as the version. With a pattern, the word only counts where the pattern fits.
+- **names:** you can leave it out. It turns a version into the name that people know, like `{ "35.0": "11" }`.
+- **newer:** you can leave it out. `true` means that the real version can be newer than the one in the file.
+- **language:** you can leave it out. It is the language of the programs that are made with this tool.
+- **unless:** you can leave it out. It is a list of other tool rules. If one of them was found, this one is not shown.
+
+Many programs only talk about a tool. A list of file types can say "Godot Engine", and that program is not a game. So look for words that only the tool itself writes, and try your rule on a few programs that are not made with it.
 
 ## Good rules
 

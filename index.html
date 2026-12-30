@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zhV7iGnHoBM4cVWFxH1YvV3y1qT/hs9V+C3GW1Bmi6E='; style-src 'sha256-ve1fanH4GjkMWe2ZdSZUCJmOk+rb/vgj01jI9wBQRiw='; font-src data:; img-src data:; media-src 'self'; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EqQC2fmwF+alnXM1mwIfbelIh/TlD8A3i2QlVGw8j6U='; style-src 'sha256-YS8U0r9LLwYtIGFtw3Rce/4E/C7J349Nfs/Rf+nyvcI='; font-src data:; img-src data:; media-src 'self'; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
@@ -171,6 +171,25 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 progress:indeterminate::-moz-progress-bar { background: none; }
 
 /* report */
+.about .app { display: flex; align-items: center; gap: 18px; margin: 20px 0; }
+.about .icon { width: 56px; height: 56px; flex: none; object-fit: contain; }
+.about .app h3 { font-size: 22px; line-height: 1.25; }
+.about .app p { margin: 2px 0 0; color: var(--soft); }
+.about .tools { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.about .tools li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 20px; border-top: 1px solid var(--line); padding: 11px 0; }
+.about .kind, .about-facts dt { color: var(--soft); font-size: 16px; }
+.about .tools p { margin: 0; font-size: 16px; }
+.about .from { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; color: var(--soft); }
+.about-facts { display: block; border-top: 0; margin-bottom: 16px; }
+.about-facts div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 20px; padding: 11px 0; }
+.about-facts dd { font-weight: 400; }
+.about .programs { margin-top: 0; }
+.about .programs + .programs { border-top: 0; }
+.about .programs ul { list-style: none; padding: 0 8px 0 0; }
+.about .programs li { padding: 5px 0; }
+.about li > .note { margin-left: 10px; }
+.programs .programs { margin-top: 0; border-bottom: 0; }
+.about table { margin-bottom: 20px; }
 #report, #problem { overflow-wrap: anywhere; }
 .command { font: 15px/1.55 "Cascadia Mono", Consolas, "Roboto Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; background: #14171d; color: #eef0f4; border: 1px solid light-dark(#14171d, #333843); border-radius: 8px; padding: 16px 18px; margin: 0; }
 .hidden-part { margin-top: 28px; }
@@ -218,7 +237,7 @@ dd code { font-weight: 400; }
 .key { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 16px; }
 .key i { display: inline-block; width: 14px; height: 14px; margin-right: 9px; vertical-align: -1px; }
 .programs { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); margin-top: 14px; }
-.programs ul { margin: 0 0 18px; padding: 0 0 0 20px; max-height: 320px; overflow: auto; font-size: 16px; overflow-wrap: anywhere; }
+.programs ul { margin: 0 0 18px; padding: 0 0 0 20px; font-size: 16px; overflow-wrap: anywhere; }
 .items ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
 .items li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 20px; border-top: 1px solid var(--line); padding: 11px 0; }
 .items .title { font-size: 17px; font-weight: 600; min-width: 0; }
@@ -270,7 +289,7 @@ td { font-size: 16px; }
   .main-part, .side, .second { grid-column: 1; grid-row: auto; }
   .side:first-child { margin-bottom: 40px; }
   .side.urgent, .second, .main-part:first-child + .second { margin-top: 44px; }
-  dl { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 36px; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
   dl div:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 800px) {
@@ -294,14 +313,13 @@ td { font-size: 16px; }
 }
 @media (max-width: 560px) {
   .title { font-size: 17px; }
+  .about .tools li, .about-facts div { grid-template-columns: minmax(0, 1fr); }
   .signs summary { flex-wrap: wrap; row-gap: 0; }
   .signs summary::after { order: 1; }
   .signs .level { order: 2; flex-basis: 100%; margin: -4px 0 4px 44px; }
   .more { padding-left: 0; }
   .parts li { padding-left: calc(var(--depth) * 14px); }
   .terminal .button { align-self: stretch; }
-  dl { grid-template-columns: auto minmax(0, 1fr); }
-  dl div:nth-child(3) { grid-column: 1 / -1; }
   nav { font-size: 15px; }
   nav .link { text-decoration-color: currentcolor; }
   #home { font-size: 20px; gap: 8px; }
@@ -402,6 +420,7 @@ td { font-size: 16px; }
         <p><strong>Files:</strong> an .exe holds code, text, and a list of the Windows functions that the program wants to use. The checker reads the text and that list. If something is packed inside, like in an installer, it opens that first and reads it too.</p>
         <p><strong>Commands:</strong> it cuts the command into steps, opens the parts that are written in code, and says what each step does. Programs that it has no words for are explained with the <a href="https://github.com/tldr-pages/tldr" target="_blank" rel="noreferrer noopener">tldr pages</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer noopener">CC BY 4.0</a>, shortened).</p>
         <p>Each sign is a small rule. For example, the path of Chrome’s folder, the words <code>Login Data</code> and the function that unlocks them together mean that the program can probably read your Chrome passwords.</p>
+        <p><strong>About the app:</strong> tools leave traces in the programs that they make, so the report can say what an app was made with, who says they made it, and which libraries are in it. All of this can be faked, so it never changes the answer.</p>
       </div>
       <div>
         <h2>What it can’t do</h2>
@@ -5716,6 +5735,334 @@ function unpacksItself(b, exe) {
   return !!home && (home.writes || !home.code) && exe.sections.some(x => dense(b, x) > 7 || x.code && !x.size && x.vsize >= 4096 && x.rva < home.rva);
 }
 
+// Reads what a program says about itself: its name, its maker, its icon, its signature and the tools that made it.
+// All of this can be faked, so none of it changes the answer of the report. How the tools are found by their words is in rules/tools.
+
+const wordsAt = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
+const u16text = b => new TextDecoder('utf-16le').decode(b);
+/** Text from a file, made fit to show: one line, not too long, and without hidden marks that turn it around. */
+const clean = (s, max = 200) => {
+  const t = String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufffd]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
+};
+
+/** Goes through all places where a text is, up to a limit. */
+function* each(b, text, from = 0, most = 20000) {
+  for (let at = from; most-- > 0;) {
+    const i = indexOf(b.subarray(at), text);
+    if (i < 0) return;
+    yield at + i;
+    at += i + text.length;
+  }
+}
+
+// ---- resources: the version, the icon and the form for Windows
+/** Lists the resources of a program: [{ type, name, at, size }]. type and name are a number or a text. */
+function resources(b, exe) {
+  const [rva, all] = exe.dir(2), top = rva && all ? exe.where(rva) : -1, list = [], v = wordsAt(b);
+  if (top < 0) return list;
+  let left = 60000;
+  const label = n => {
+    if (!(n & 0x80000000)) return n;
+    const at = top + (n & 0x7fffffff), size = v.getUint16(at, true);
+    return u16text(b.subarray(at + 2, at + 2 + Math.min(size, 200) * 2));
+  };
+  const walk = (at, path) => {
+    const count = v.getUint16(at + 12, true) + v.getUint16(at + 14, true);
+    for (let i = 0; i < count && left-- > 0; i++) {
+      const row = at + 16 + i * 8, next = v.getUint32(row + 4, true), place = top + (next & 0x7fffffff), here = [...path, label(v.getUint32(row, true))];
+      if (next & 0x80000000) { if (here.length < 3) walk(place, here); continue; }
+      const from = exe.where(v.getUint32(place, true)), size = v.getUint32(place + 4, true);
+      if (from >= 0 && from + size <= b.length) list.push({ type: here[0], name: here[1], at: from, size });
+    }
+  };
+  try { walk(top, []); } catch { /* a damaged list: what was read so far still counts */ }
+  return list;
+}
+
+/** The texts that the maker wrote into the program, like CompanyName */
+function versionTexts(b, list) {
+  const r = list.find(r => r.type === 16), out = {};
+  if (!r) return out;
+  const part = b.subarray(r.at, r.at + r.size), v = wordsAt(part), even = n => (n + 3) & ~3;
+  const block = (at, end, deep) => {
+    while (at + 6 <= end) {
+      const size = v.getUint16(at, true), count = v.getUint16(at + 2, true), isText = v.getUint16(at + 4, true);
+      if (size < 6) return;
+      const stop = Math.min(at + size, end);
+      let i = at + 6, key = '';
+      for (; i + 1 < stop && v.getUint16(i, true); i += 2) key += String.fromCharCode(v.getUint16(i, true));
+      i = even(i + 2);
+      if (deep === 3) {
+        // The length is in letters, but some tools write it in bytes, so it goes to the end of the text
+        let to = i; while (to + 1 < stop && v.getUint16(to, true)) to += 2;
+        if (isText || count) out[key] ??= clean(u16text(part.subarray(i, to)));
+      } else if (deep || key === 'VS_VERSION_INFO') block(deep ? i : even(i + count), stop, deep + 1);
+      at = even(at + size);
+    }
+  };
+  try { block(0, part.length, 0); } catch { /* damaged */ }
+  return out;
+}
+
+/** The icon as { type, bytes }, or null. The page shows it as a picture and nothing else. */
+function iconOf(b, list) {
+  try {
+    const group = list.find(r => r.type === 14);
+    if (!group || group.size < 20) return null;
+    const v = wordsAt(b.subarray(group.at, group.at + group.size)), all = [];
+    for (let i = 0; i < Math.min(v.getUint16(4, true), 60) && 20 + i * 14 <= group.size; i++) {
+      const at = 6 + i * 14, id = v.getUint16(at + 12, true), r = list.find(r => r.type === 3 && r.name === id);
+      if (r) all.push({ w: v.getUint8(at) || 256, h: v.getUint8(at + 1) || 256, bits: v.getUint16(at + 6, true), head: b.subarray(group.at + at, group.at + at + 12), data: b.subarray(r.at, r.at + r.size) });
+    }
+    const fine = all.filter(i => i.data.length > 40 && i.data.length < 400000 && i.w === i.h && (!isPng(i.data) || wordsAt(i.data).getUint32(16) <= 512 && wordsAt(i.data).getUint32(20) <= 512));
+    // The smallest one that is still sharp, with the most colours
+    fine.sort((x, y) => (x.w < 48) - (y.w < 48) || (x.w < 48 ? y.w - x.w : x.w - y.w) || y.bits - x.bits);
+    const best = fine[0];
+    if (!best) return null;
+    if (isPng(best.data)) return { type: 'image/png', bytes: best.data.slice() };
+    const ico = new Uint8Array(22 + best.data.length); // an .ico file with one picture
+    ico.set([0, 0, 1, 0, 1, 0]); ico.set(best.head, 6);
+    wordsAt(ico).setUint32(14, best.data.length, true); wordsAt(ico).setUint32(18, 22, true);
+    ico.set(best.data, 22);
+    return { type: 'image/x-icon', bytes: ico };
+  } catch { return null; }
+}
+const isPng = d => d[0] === 0x89 && d[1] === 0x50 && d[2] === 0x4e && d[3] === 0x47;
+
+// ---- the signature. Only the names and dates in it are read. Whether it is real is not checked here.
+const node = (b, at) => { // one piece of ASN.1: a kind, a length and what is in it
+  let size = b[at + 1], from = at + 2;
+  if (size & 0x80) { let n = size & 0x7f; if (!n || n > 4) throw new Error('length'); size = 0; while (n--) size = size * 256 + b[from++]; }
+  if (from + size > b.length) throw new Error('too long');
+  return { kind: b[at], from, end: from + size, all: b.subarray(at, from + size), in: b.subarray(from, from + size) };
+};
+const parts = n => { const out = []; for (let at = 0; at < n.in.length && out.length < 500;) { const x = node(n.in, at); out.push(x); at = x.end; } return out; };
+const hexOf = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+const OID = { name: '550403', org: '55040a', country: '550406', signedAt: '2a864886f70d010905', stamp: '2b060104018237030301', counter: '2a864886f70d010906' };
+const textIn = n => clean(n.kind === 0x1e ? new TextDecoder('utf-16be').decode(n.in) : new TextDecoder(n.kind === 0x14 ? 'latin1' : 'utf-8').decode(n.in), 120);
+const namesIn = n => { const out = {}; for (const set of parts(n)) for (const pair of parts(set)) { const [id, value] = parts(pair); out[hexOf(id.in)] ??= textIn(value); } return out; };
+const dateIn = n => {
+  const m = (n.kind === 0x17 ? /^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)?/ : /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)?/).exec(latin1(n.in));
+  if (!m || (n.kind !== 0x17 && n.kind !== 0x18)) return 0;
+  const y = m[1].length === 4 ? +m[1] : +m[1] + (+m[1] < 50 ? 2000 : 1900);
+  return Date.UTC(y, m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+};
+function signedData(n) {
+  const [, , , ...rest] = parts(n), certs = rest.find(x => x.kind === 0xa0), signers = rest.findLast(x => x.kind === 0x31);
+  return { certs: certs ? parts(certs) : [], signer: signers && parts(signers)[0] };
+}
+
+/** { by, issuer, own, date } from the signature, or null. own: it was not given out by anyone else. date: when, says the stamp. */
+function signerOf(b, exe) {
+  const [at, size] = exe.signature;
+  if (!size || at + size > b.length || size < 16) return null;
+  try {
+    const whole = node(b.subarray(at + 8, at + size), 0), data = parts(parts(whole)[1])[0], { certs, signer } = signedData(data);
+    const [, who, , ...more] = parts(signer), [issuer, serial] = parts(who);
+    for (const c of certs) {
+      const top = parts(parts(c)[0]), i = top[0].kind === 0xa0 ? 1 : 0;
+      if (hexOf(top[i].in) !== hexOf(serial.in) || hexOf(top[i + 2].all) !== hexOf(issuer.all)) continue;
+      const subject = namesIn(top[i + 4]), from = namesIn(top[i + 2]);
+      let date = 0;
+      for (const list of more.filter(x => x.kind === 0xa1 || x.kind === 0xa0).reverse()) for (const a of parts(list)) {
+        const [id, set] = parts(a), kind = hexOf(id.in);
+        if (date) break;
+        try {
+          if (kind === OID.stamp) { // a box in a box: the time is in the text that was signed
+            const content = parts(parts(parts(node(set.in, 0))[1])[0])[2], text = node(parts(parts(content)[1])[0].all, 0);
+            date = dateIn(parts(node(text.in, 0)).find(x => x.kind === 0x18));
+          } else if (kind === OID.counter) {
+            const own = parts(parts(set)[0]).find(x => x.kind === 0xa0);
+            for (const x of parts(own)) { const [k, v] = parts(x); if (hexOf(k.in) === OID.signedAt) date = dateIn(parts(v)[0]); }
+          } else if (kind === OID.signedAt) date = dateIn(parts(set)[0]);
+        } catch { /* a stamp of another kind */ }
+      }
+      return { by: subject[OID.name] || subject[OID.org] || '', org: subject[OID.org] || '', issuer: from[OID.name] || from[OID.org] || '', own: hexOf(top[i + 2].all) === hexOf(top[i + 4].all), date };
+    }
+  } catch { /* damaged, or of a kind that is not known here */ }
+  return { by: '', org: '', issuer: '', own: false, date: 0 };
+}
+
+// ---- what the tools leave in every program they make
+const VISUAL_STUDIO = [[14.5, 'Visual Studio 2026'], [14.3, 'Visual Studio 2022'], [14.2, 'Visual Studio 2019'], [14.1, 'Visual Studio 2017'], [14, 'Visual Studio 2015'], [12, 'Visual Studio 2013'],
+  [11, 'Visual Studio 2012'], [10, 'Visual Studio 2010'], [9, 'Visual Studio 2008'], [8, 'Visual Studio 2005'], [7.1, 'Visual Studio 2003'], [7, 'Visual Studio 2002'], [6, 'Visual Studio 6']];
+const visualStudio = (major, minor) => VISUAL_STUDIO.find(([v]) => major + minor / 100 >= v && major < 15)?.[1];
+
+/** The dates, the name of the project file and the linker, from the headers and the notes for debuggers */
+function headerFacts(b, exe) {
+  const v = wordsAt(b), pe = v.getUint32(0x3c, true), opt = pe + 24, out = { stamp: v.getUint32(pe + 8, true), linker: [b[opt + 2], b[opt + 3]], console: v.getUint16(opt + 68, true) === 3, driver: v.getUint16(opt + 68, true) === 1,
+    windows: [v.getUint16(opt + 48, true), v.getUint16(opt + 50, true)], pdb: '', repeat: false };
+  try {
+    const [rva, size] = exe.dir(6), at = exe.where(rva);
+    for (let i = at; rva && at >= 0 && i + 28 <= Math.min(at + size, at + 28 * 20, b.length); i += 28) {
+      const kind = v.getUint32(i + 12, true), n = v.getUint32(i + 16, true), place = v.getUint32(i + 24, true);
+      if (kind === 16) out.repeat = true;
+      if (kind === 2 && !out.pdb && zText(b, place, 4) === 'RSDS') { let end = place + 24; while (end < place + n && b[end]) end++; out.pdb = clean(new TextDecoder().decode(b.subarray(place + 24, end)), 260); }
+    }
+  } catch { /* damaged */ }
+  // Microsoft's linker writes a hidden list of its tools between the old header and the new one
+  out.rich = indexOf(b.subarray(0x40, Math.min(pe, 4096)), 'Rich') >= 0;
+  if (out.rich && visualStudio(...out.linker)) out.studio = visualStudio(...out.linker);
+  return out;
+}
+
+/** What Go writes into every program: { version, path, module, libs: [{ name, version }], from, when } */
+function goInfo(b, exe) {
+  for (const at of each(b, '\xff Go buildinf:', 0, 50)) {
+    try {
+      const wide = b[at + 14], flags = b[at + 15];
+      let i = at + 32;
+      const v = wordsAt(b), far = place => exe.where((wide === 8 ? v.getUint32(place, true) + v.getUint32(place + 4, true) * 2 ** 32 : v.getUint32(place, true)) - exe.base);
+      // Before Go 1.18 it was a list of places
+      const old = place => { const spot = far(place), from = far(spot), n = v.getUint32(spot + wide, true); if (spot < 0 || from < 0 || n > 1e6) throw new Error('place'); return new TextDecoder().decode(b.subarray(from, from + n)); };
+      const text = () => { if (!(flags & 2)) return old(at + (i++ === at + 32 ? 16 : 16 + wide)); let n = 0, k = 0; for (;;) { const c = b[i++]; n += (c & 127) * 2 ** k; if (!(c & 128)) break; if ((k += 7) > 28) throw new Error('length'); } const s = new TextDecoder().decode(b.subarray(i, i + n)); i += n; return s; };
+      const first = text(), version = clean(first.replace(/^(go|devel )/, ''), 60), out = { version, libs: [] };
+      if (!/^(go|devel )/.test(first)) continue;
+      for (const line of text().slice(16, -16).split('\n')) {
+        const [kind, name, ver] = line.split('\t');
+        if (kind === 'path') out.path = clean(name);
+        if (kind === 'mod') { out.module = clean(name); out.release = ver && ver !== '(devel)' ? clean(ver, 60) : ''; }
+        if (kind === 'dep') out.libs.push({ name: clean(name, 100), version: clean(ver, 60) });
+        if (kind === 'build' && /^vcs\.time=/.test(name)) out.when = Date.parse(name.slice(9)) || 0;
+      }
+      return out;
+    } catch { /* it only looked like it */ }
+  }
+  // Some makers cut that part out
+  if (indexOf(b, 'runtime: goroutine stack exceeds') < 0) return null;
+  for (const at of each(b, 'go1.', 0, 60)) { const m = /^go(1\.\d+(?:\.\d+)?)[^\w.]/.exec(latin1(b.subarray(at, at + 12))); if (m) return { version: m[1], libs: [] }; }
+  return { version: '', libs: [] };
+}
+
+/** What Rust leaves behind: { version, libs }. The libraries come from the paths in its error messages. */
+function rustInfo(b, versions) {
+  let hash = '';
+  for (const at of each(b, 'rustc/', 0, 400)) { const m = /^rustc[\\/]([0-9a-f]{40})[\\/]/.exec(latin1(b.subarray(at, at + 48))); if (m) { hash = m[1]; break; } }
+  if (!hash) return null;
+  const libs = new Map(), take = s => { const m = /^[\\/]([a-zA-Z][\w-]*?)-(\d+\.\d+\.\d+[\w.+-]*)[\\/]/.exec(s); if (m) libs.set(m[1] + ' ' + m[2], { name: m[1], version: m[2] }); };
+  for (const mark of ['registry\\src', 'registry/src']) for (const at of each(b, mark)) {
+    const s = latin1(b.subarray(at + 13, at + 200)), cut = s.search(/[\\/]/);
+    if (cut > 0) take(s.slice(cut));
+  }
+  return { version: versions[hash.slice(0, 8)] || '', libs: [...libs.values()].sort((x, y) => x.name < y.name ? -1 : 1) };
+}
+
+/** For .NET programs: which .NET they need, and in which language they were written */
+function netInfo(b, exe) {
+  if (!exe.names.has('(.NET)')) return null;
+  const m = /\.(NETFramework|NETCoreApp|NETStandard),Version=v(\d+(?:\.\d+)*)/.exec(latin1(b.subarray(Math.max(0, indexOf(b, ',Version=v') - 20), indexOf(b, ',Version=v') + 24)));
+  const has = n => exe.names.has(n), any = re => { for (const n of exe.names.keys()) if (re.test(n)) return true; return false; };
+  const language = has('FSharpInterfaceDataVersionAttribute') || has('CompilationMappingAttribute') ? 'F#' : any(/^_Closure\$__|^__StaticArrayInitTypeSize$|^\$STATIC\$/) && any(/^_Closure\$__|^\$STATIC\$/) || has('StandardModuleAttribute') || has('MyGroupCollectionAttribute') ? 'Visual Basic'
+    : any(/^<Module>\{|^gcroot|^\?A0x/) || has('_CorExeMain2') || has('__CxxDetectRethrow') ? 'C++ for .NET' : any(/^<>c|^<PrivateImplementationDetails>|>[bdg]__\d|>k__BackingField$/) ? 'C#' : '';
+  // Old programs only name the .NET that they were made with
+  const at = m ? -1 : indexOf(b, 'BSJB'), old = at < 0 ? '' : zText(b, at + 16, 12);
+  return m ? { language, kind: m[1], version: m[2] } : { language, kind: has('mscorlib') ? 'NETFramework' : '', version: { v2: '2 or 3', v4: '4', v1: '1' }[old.slice(0, 2)] || '' , old };
+}
+
+// ---- putting it together
+// The first letters of the number of each Rust release, as Rust writes it into its programs. From the tags of github.com/rust-lang/rust
+const RUST = Object.fromEntries('da5f414c:30.0 1433507e:30.1 abe02cef:31.0 b6c32da9:31.1 9fda7c22:32.0 2aa4c46c:33.0 91856ed5:34.0 fc50f328:34.1 6c2484dc:34.2 3c235d56:35.0 a53f9df3:36.0 eae3437d:37.0 625451e3:38.0 4560ea78:39.0 73528e33:40.0 5e1a7998:41.0 f3e1a954:41.1 b8cedc00:42.0 4fb7144e:43.0 8d69840a:43.1 49cae557:44.0 c7087fe0:44.1 5c1f21c3:45.0 c367798c:45.1 d3fb005a:45.2 04488afe:46.0 18bf6b4f:47.0 7eac88ab:48.0 e1884a8e:49.0 cb75ad5d:50.0 2fd73fab:51.0 88f19c6d:52.0 9bc8c42b:52.1 53cb7b09:53.0 a178d032:54.0 c8dfcfe0:55.0 09c42c45:56.0 59eed8a2:56.1 f1edd042:57.0 02072b48:58.0 db9d1b20:58.1 9d1b2106:59.0 7737e0b5:60.0 fe5b13d6:61.0 a8314ef7:62.0 e092d0b6:62.1 4b91a6ea:63.0 a55dd71d:64.0 897e3755:65.0 69f9c33d:66.0 90743e72:66.1 fc594f15:67.0 d5a82bbd:67.1 2c8cc343:68.0 8460ca82:68.1 9eb3afe9:68.2 84c898d6:69.0 90c54180:70.0 8ede3aae:71.0 eb26296b:71.1 5680fa18:72.0 d5c2e9c3:72.1 cc66ad46:73.0 79e9716c:74.0 a28077b2:74.1 82e1608d:75.0 07dca489:76.0 aedd173a:77.0 7cf61ebd:77.1 25ef9e3d:77.2 9b00956e:78.0 129f3b99:79.0 05147895:80.0 3f5fd8dd:80.1 eeb90cda:81.0 f6e511ee:82.0 90b35a62:83.0 9fc6b431:84.0 e71f9a9a:84.1 4d91de4e:85.0 4eb16125:85.1 05f9846f:86.0 17067e9a:87.0 6b00bc38:88.0 29483883:89.0 1159e78c:90.0 f8297e35:91.0 ed61e7d7:91.1 ded5c06c:92.0 254b5960:93.0 01f6ddf7:93.1 4a4ef493:94.0 e408947b:94.1 59807616:95.0 ac68faa2:96.0 31fca3ad:96.1 2d8144b7:97.0 8bab26f4:97.1 88d9e12a:98.0 48a229ce:98.1 b940084d:99.0 58cf8f9c:99.1 0ef1bc38:100.0 20ddd017:100.1 4fe83d83:101.0'.split(' ').map(x => [x.slice(0, 8), '1.' + x.slice(9)]));
+const PYTHON_OWN = new Set('abc antigravity argparse array ast asyncio atexit base64 bdb binascii bisect builtins bz2 cProfile calendar cmath cmd code codecs codeop collections colorsys compileall concurrent configparser contextlib contextvars copy copyreg csv ctypes curses dataclasses datetime dbm decimal difflib dis doctest email encodings ensurepip enum errno faulthandler fcntl filecmp fileinput fnmatch fractions ftplib functools gc genericpath getopt getpass gettext glob graphlib grp gzip hashlib heapq hmac html http idlelib imaplib importlib inspect io ipaddress itertools json keyword linecache locale logging lzma mailbox marshal math mimetypes mmap modulefinder msvcrt multiprocessing netrc nt ntpath nturl2path numbers opcode operator optparse os pathlib pdb pickle pickletools pkgutil platform plistlib poplib posix posixpath pprint profile pstats pty pwd py_compile pyclbr pydoc pydoc_data pyexpat queue quopri random re readline reprlib resource rlcompleter runpy sched secrets select selectors shelve shlex shutil signal site smtplib socket socketserver sqlite3 sre_compile sre_constants sre_parse ssl stat statistics string stringprep struct subprocess symtable sys sysconfig syslog tabnanny tarfile tempfile termios textwrap this threading time timeit tkinter token tokenize tomllib trace traceback tracemalloc tty turtle turtledemo types typing unicodedata unittest urllib uuid venv warnings wave weakref webbrowser winreg winsound wsgiref xml xmlrpc zipapp zipfile zipimport zlib zoneinfo'.split(' ')); // the parts that every Python has
+
+/** The libraries that a Python program brought along, from the names of the files in it */
+function pythonLibs(exe) {
+  const libs = new Map();
+  for (const l of exe.layers.slice(1)) {
+    const top = l.name.split(/[\\/]/)[0].replace(/\.py$/, ''), info = /^([\w.-]+?)-(\d[\w.]*)\.(?:dist|egg)-info/.exec(l.name);
+    if (info) libs.set(info[1].toLowerCase().replaceAll('-', '_'), { name: info[1], version: info[2] });
+    else if (!l.script && /^[a-zA-Z]\w+$/.test(top) && l.name !== top && !PYTHON_OWN.has(top) && !/^pyi|^encodings$/.test(top) && !libs.has(top.toLowerCase())) libs.set(top.toLowerCase(), { name: top, version: '' });
+  }
+  return [...libs.values()].sort((x, y) => x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1);
+}
+
+const bare = name => isType(name, 'program', 'programPart', 'archive', 'windowsInstaller') ? cutEnding(name) : name; // without .exe
+const letters = s => bare(String(s || '').toLowerCase()).replace(/[^a-z0-9]/g, '').replace(/(setup|installer|install|x64|x86|win64|win32|windows|64bit|32bit|portable)/g, '').replace(/\d+$/, '');
+const fileOf = name => name.split(/[\\/›]/).at(-1).trim();
+const HELPER = /unins|setup|install|redist|elevate|crash|updat|helper|service|7z|dotnet|webview|python|notif|report|diag|launcher_|squirrel|createdump|msi|register|maintenance|^(node|curl|git|ffmpeg|ffprobe|cmd|java|javaw)$/i;
+const NAMELESS = /(^|› )(program|packed part|file) \d+$/, runs = p => !p.exe.library && (isType(p.name, 'program') || NAMELESS.test(p.name) || !/\.\w{1,5}$/.test(p.name) || !p.exe.names.size && isType(p.name, 'programPart'));
+/** An installer or a ZIP holds other programs. This picks the one that people most likely mean: { name, exe, sure }, or null */
+function pickApp(exe, fileName) {
+  if (exe.made === 'python' || !exe.archive && !exe.opened.some(o => /^(ZIP|7-Zip|CAB|MSI|NSIS|Inno Setup)$/.test(o.by) && o.files)) return null;
+  const outer = exe.archive ? {} : versionTexts(exe.layers[0].bytes, resources(exe.layers[0].bytes, exe)), want = [outer.ProductName, fileName.replace(/[-_ v]*\d+[._]\d.*$/, '')].map(letters).filter(n => n.length > 1);
+  let best = null;
+  for (const p of exe.programs) {
+    if (!runs(p) || /unins/i.test(fileOf(p.name))) continue;
+    const b = p.exe.layers[0].bytes, v = versionTexts(b, resources(b, p.exe)), file = NAMELESS.test(p.name) ? v.OriginalFilename || v.InternalName || '' : fileOf(p.name), own = [file, v.ProductName].map(letters), deep = p.name.split(/[\\/]/).length;
+    const like = Math.max(...want.flatMap(w => own.map((o, i) => !o ? 0 : o === w ? 4 - i : o.length > 2 && (o.startsWith(w) || w.startsWith(o)) ? 2 - i / 2 : 0)), 0);
+    const score = like * 100 - (HELPER.test(bare(file)) ? 150 : 0) - deep * 5 + Math.log2(b.length);
+    if (!best || score > best.score) best = { name: p.name, exe: p.exe, sure: like >= 1.5, like, score };
+  }
+  const only = exe.programs.filter(runs).length === 1;
+  return best && best.score > 0 && (best.like || only || !exe.full) ? { name: best.name, exe: best.exe, sure: best.sure || only } : null;
+}
+
+// Small .NET programs are often only a starter. The real one is the .dll with the same name.
+function partner(exe, name, programs) {
+  const b = exe.layers[0].bytes, v = versionTexts(b, resources(b, exe));
+  const want = [name, v.InternalName, v.OriginalFilename].filter(Boolean).map(n => bare(fileOf(n)).toLowerCase() + '.dll');
+  return programs.find(p => want.includes(fileOf(p.name).toLowerCase()) && p.exe.names.size)?.exe;
+}
+
+/** Reads the parts of a program that the rules in rules/tools need: { go, rust, net, libs, ... }. libs: every library that it names */
+function toolParts(exe, name, programs) {
+  const code = exe.layers.filter((l, i) => !i || /the unpacked code$/.test(l.name)).map(l => l.bytes), first = f => { for (const b of code) { const x = f(b); if (x) return x; } return null; };
+  const twin = exe.names.size ? null : partner(exe, name, [...exe.programs, ...programs]), net = exe.names.size ? exe : twin;
+  const go = first(b => goInfo(b, exe)), rust = go || net ? null : first(b => rustInfo(b, RUST)), python = exe.python || null;
+  if (rust) rust.main = code.some(b => indexOf(b, 'std\\src\\rt.rs') >= 0 || indexOf(b, 'std/src/rt.rs') >= 0); // the part that starts a program written in Rust
+  const libs = new Map();
+  for (const l of [...exe.libs.keys(), ...go?.libs.map(l => l.name) || [], ...rust?.libs.map(l => l.name) || [], ...exe.programs.map(p => fileOf(p.name)), ...net ? net.names.keys() : []]) libs.set(l.toLowerCase().replace(/\/v\d+$/, ''), l);
+  return { go, rust, python, net: net && netInfo(net.layers[0].bytes, net), libs };
+}
+/** Which of these library names does the program have? A star at the end means any ending. */
+function hasLib(parts, name) {
+  const want = name.toLowerCase(), star = want.indexOf('*');
+  if (star < 0) return parts.libs.get(want);
+  for (const [l, real] of parts.libs) if (l.startsWith(want.slice(0, star)) && l.endsWith(want.slice(star + 1))) return real;
+}
+
+const DAY = 864e5;
+/** Everything the report says about one program. tools: what the rules found. role: app, installer or file */
+function describe(exe, name, role, parts, tools, now = Date.now()) {
+  const b = exe.layers[0].bytes, list = resources(b, exe), v = versionTexts(b, list), head = headerFacts(b, exe), signer = exe.signed ? signerOf(b, exe) : null;
+  const has = kind => tools.filter(t => t.rule.kind === kind), seenText = text => [{ text, at: indexOf(b, text) }];
+  const built = [], add = (kind, name, version, says, seen, guess = false) => built.push({ kind, name, version, says, seen, guess });
+  const { go, rust, net, python } = parts, maker = has('installer')[0], locked = exe.blind && /packed|likely|wrapped|hidden|scrambled/.test(exe.blind.why);
+  const from = has('framework').find(t => t.rule.language);
+  const starter = /[\\/](apphost|singlefilehost)\.pdb$/.test(head.pdb);
+  if (maker) role = role === 'file' ? 'installer' : role;
+  if (role !== 'installer' || !maker) {
+    if (go) add('language', 'Go', go.version, 'A language from Google. It puts everything into one file.', seenText('Go buildinf:'));
+    else if (net) {
+      if (net.language) add('language', net.language, '', { 'C#': 'Microsoft’s main language for .NET programs.', 'F#': 'A language for .NET programs.', 'Visual Basic': 'An easy Microsoft language for .NET programs.' }[net.language] || 'C++ that can use .NET.', [{ text: 'Names in the .NET tables', at: -1 }], true);
+      add('framework', net.kind === 'NETFramework' ? '.NET Framework' : '.NET', net.version, net.kind === 'NETFramework' ? 'The .NET that is part of Windows.' : 'Microsoft’s set of parts for programs.', net.old ? seenText(net.old) : net.kind ? seenText(`.${net.kind},Version=v${net.version}`) : [{ text: '.NET header', at: -1 }]);
+    } else if (python) add('language', 'Python', python, 'An easy script language.', [{ text: 'PyInstaller header', at: -1 }]);
+    else if (rust?.main && !has('framework').some(t => /^nodejs|^electron|^bun$/.test(t.rule.id))) add('language', 'Rust', rust.version, 'A newer language for fast programs.', seenText('rustc'), !rust.libs.length && b.length > 3e7);
+    else if (has('language').length) for (const t of has('language')) built.push(shown(t));
+    else if (from) add('language', from.rule.language, '', `Programs made with ${from.rule.name} are written in it.`, from.seen);
+    else if (starter) add('framework', '.NET', '', 'This is only a small starter. The program itself is in a .dll file next to it.', [{ text: head.pdb.split(/[\\/]/).at(-1), at: -1 }]);
+    else if (!locked && (head.rich || rust || has('compiler').length || [...exe.libs.keys()].some(l => /^(msvc|vcruntime|libstdc|libgcc)/.test(l)))) add('language', 'C or C++', '', 'The most used languages for Windows programs.', [{ text: head.rich ? 'Hidden list of Microsoft’s tools' : 'The compiler’s name', at: -1 }], true);
+    if (rust && !from && !built.some(x => x.name === 'Rust')) add('language', 'Rust', rust.version, 'Only for some parts of it.', seenText('rustc'));
+    built.push(...has('framework').map(shown), ...has('engine').map(shown));
+    if (built.some(x => x.name === 'C or C++')) {
+      if (head.studio) add('compiler', head.studio, '', 'Microsoft’s tool for making programs.', [{ text: `Linker ${head.linker[0]}.${String(head.linker[1]).padStart(2, '0')}`, at: -1 }]);
+      else built.push(...has('compiler').slice(0, 1).map(shown));
+    }
+  } else built.push(...has('installer').map(shown));
+  if (exe.opened.some(o => o.by === 'UPX')) add('packer', 'UPX', '', 'Makes programs smaller. It was opened here.', [{ text: 'UPX!', at: indexOf(b, 'UPX!') }]);
+  else if (exe.blind && /packed|likely|boxed/.test(exe.blind.why)) add('packer', exe.blind.by, '', 'Locks a program so that nobody can look inside.', [{ text: 'How the file is built', at: -1 }], exe.blind.why === 'likely');
+  const libs = go ? { by: 'Go', list: go.libs } : rust?.libs.length ? { by: 'Rust', list: rust.libs } : python ? { by: 'Python', list: pythonLibs(exe) } : null;
+  const linkDate = head.stamp * 1000, signedDate = signer?.date || 0;
+  const date = head.repeat ? 'same' : !head.stamp ? 'none' : head.stamp === 0x2a425e19 ? 'delphi' : maker && role === 'installer' ? 'tool' : /[\\/](apphost|singlefilehost|comhost)\.pdb$/.test(head.pdb) ? 'tool'
+    : linkDate > now + DAY || linkDate < Date.UTC(1993, 0) || signedDate && linkDate > signedDate + 2 * DAY ? 'odd' : 'fine';
+  return {
+    role, file: name, name: v.ProductName || v.FileDescription || '', what: v.FileDescription || '', version: (v.ProductVersion || v.FileVersion || go?.release || '').replace(/^v(?=\d)/, '').replace(/\+[0-9a-f]{12,}$/, ''), company: v.CompanyName || '', copyright: v.LegalCopyright || '', comments: v.Comments || '',
+    first: v.OriginalFilename || v.OriginalFileName || v.InternalName || '', icon: iconOf(b, list), signer, date, built: linkDate, codeDate: go?.when || 0, source: go?.module || go?.path || '', project: /apphost|singlefilehost/.test(head.pdb) ? '' : head.pdb,
+    console: head.console, windows: head.windows, linker: head.linker, arch: exe.arch, tools: built, libs, parts: role === 'installer' ? [] : has('library').map(shown), dlls: [...exe.libs.keys()], size: b.length,
+  };
+}
+function shown({ rule, seen, version }) { return { kind: rule.kind, name: rule.name, version: (rule.names?.[version] || version || '') + (version && rule.newer ? ' or newer' : ''), says: rule.says, seen, guess: !!rule.guess }; }
+
 // Opens a Windows program (.exe) as plain bytes and lists what is inside.
 // Nothing here ever runs the program. Parts of this come from patchspy (loader.py).
 
@@ -5749,7 +6096,7 @@ async function readExe(bytes, help = new Help(), depth = 0, path = '') {
   exe.blind = null; // why we cannot see inside, if we cannot
 
   const python = await openPython(bytes, help);
-  if (python) exe.made = 'python';
+  if (python) { exe.made = 'python'; exe.python = python.version; }
   const inside = await lookInside(bytes, exe, python ? [python] : [], help, depth, path);
   exe.ranges = inside.ranges;
   exe.unread = inside.unread / bytes.length; // the share that nobody can read here
@@ -5840,10 +6187,10 @@ function readHeaders(bytes) {
     } catch { /* damaged table: the text search still works */ }
     names.set('(.NET)', net);
   }
-  const mine = net >= 0 ? v.getUint32(net + 24, true) : 0; // where a .NET program keeps its resources
+  const mine = net >= 0 && net + 32 <= bytes.length ? v.getUint32(net + 24, true) : 0; // where a .NET program keeps its resources
   const entry = v.getUint32(opt + 16, true);
   return {
-    start: entry ? where(entry) : -1, where, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
+    start: entry ? where(entry) : -1, where, dir, wide, base: wide ? v.getUint32(opt + 24, true) + v.getUint32(opt + 28, true) * 2 ** 32 : v.getUint32(opt + 28, true),
     end: Math.max(0, ...sections.map(s => s.at + s.size)), signature: dir(4),
     net: mine && where(mine) >= 0 ? { at: where(mine), size: v.getUint32(net + 28, true) } : null,
     library: !!(v.getUint16(pe + 22, true) & 0x2000),
@@ -5859,7 +6206,7 @@ async function openPython(bytes, help) {
   if (mark < 0 || mark + 88 > bytes.length) return null;
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const start = mark + 88 - v.getUint32(mark + 8);
-  const files = [], later = [];
+  const files = [], later = [], number = v.getUint32(mark + 20); // 38, 308 or 311
   const open = async (raw, packed) => packed ? (await help.unpack(sink => inflate(raw, 2, sink)))?.bytes : raw;
   let scripts = 0, failed = 0, entries = 0, locked = false;
   try {
@@ -5895,7 +6242,7 @@ async function openPython(bytes, help) {
     const data = help.over ? null : await open(raw, packed);
     files.push(data ? { name, bytes: data } : { name, bytes: raw, locked: true });
   }
-  return { by: 'PyInstaller', at: Math.max(0, start), end: mark + 88, files, locked: locked || !help.over && (!scripts || failed > scripts) };
+  return { by: 'PyInstaller', version: number > 200 ? `${Math.floor(number / 100)}.${number % 100}` : number > 20 ? `${Math.floor(number / 10)}.${number % 10}` : '', at: Math.max(0, start), end: mark + 88, files, locked: locked || !help.over && (!scripts || failed > scripts) };
 }
 
 function listPyz(box) {
@@ -5981,21 +6328,25 @@ function lastIndexOf(bytes, text) {
 const CHUNK = 8 << 20, OVERLAP = 512;
 
 /** Returns { answer, blind, partly, found: [{ rule, seen: [{ text, at, inside }] }], exe }.
- * commandRules are for the scripts and shortcuts that are packed inside. answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
-async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, commandRules = []) {
+ * commandRules are for the scripts and shortcuts that are packed inside. tools are the rules that say what a program was made with: they fill about, and never change the answer. answer: stop, blind, careful, partly or none. at: place in the file, or -1. inside: the name of the packed file it was in. */
+async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, commandRules = [], tools = []) {
   const help = new Help({ pause: () => tick(null, start - help.files), ...limits }), start = help.files, kind = archiveKind(bytes, fileName);
   const exe = kind ? await readArchive(bytes, kind, help) : await readExe(bytes, help);
   // Signs must come together in one program, or in files that were packed next to each other
   const parts = [exe, ...exe.programs.map(p => p.exe), ...exe.groups].filter(u => u.layers.length), code = parts.filter(u => u.code), warnings = rules.filter(r => r.level !== 'info');
   const units = parts.filter(u => !u.code);
   for (let i = 0; i < code.length; i += 64) units.push({ code: true, many: code.slice(i, i + 64), layers: code.slice(i, i + 64).flatMap(u => u.layers) });
+  let app = null;
+  try { app = pickApp(exe, fileName); } catch { /* odd programs in it: then it is only about the file itself */ }
+  const about = [app && { ...app, role: 'app' }, !kind && { name: fileName, exe, role: app ? 'installer' : 'file' }].filter(Boolean);
+  for (const a of about) try { a.parts = toolParts(a.exe, a.name, exe.programs); } catch { a.parts = { libs: new Map() }; }
   const total = units.reduce((n, u) => n + u.layers.reduce((n, l) => n + l.bytes.length, 0), 0);
   let done = 0, rest = Date.now();
   const step = async n => { done += n; if (Date.now() - rest > 30) { await tick(done / total); rest = Date.now(); } };
   const all = new Map(), stop = Math.max(help.until, Date.now()) + 60000; // rule -> what was seen
   for (const unit of units) {
     if (Date.now() > stop) { exe.full = true; break; }
-    for (const { rule: whole, seen, expected } of unit.code ? await holdMany(unit.many, warnings, step) : await hold(unit, rules, step)) {
+    for (const { rule: whole, seen, expected } of unit.code ? await holdMany(unit.many, warnings, step) : await hold(unit, rules, step, about.find(a => a.exe === unit), tools)) {
       const rule = expected ? mild(whole, expected) : whole, before = all.get(rule);
       if (before) before.push(...seen.filter(s => !before.some(t => t.text === s.text && t.inside === s.inside))); else all.set(rule, seen);
     }
@@ -6011,6 +6362,11 @@ async function scan(bytes, fileName, rules, tick = async () => {}, limits = {}, 
   }
   const scripts = commandRules.length ? await badScripts(units, commandRules, () => step(0), new Set(exe.files?.map(f => f.name))) : [];
   if (scripts.length) found.push({ rule: BAD_SCRIPT, seen: scripts });
+  for (const a of about) try { a.text = describe(a.exe, a.name, a.role, a.parts, a.tools || []); a.text.sure = a.sure !== false; } catch { /* odd headers: the rest of the report still works */ }
+  // Many programs hold small helpers. Only an installer or a file that unpacks itself is about the program in it.
+  const outer = about.find(a => a.exe === exe), wraps = kind || outer?.text?.role === 'installer' && outer.tools?.some(t => t.rule.kind === 'installer') || exe.ranges.some(r => r.kind === 'opened' && r.at >= exe.end && r.end - r.at > bytes.length / 2);
+  if (outer?.text && !wraps) outer.text.role = 'file';
+  exe.about = about.filter(a => wraps || a === outer).map(a => a.text).filter(Boolean);
   const trick = nameTrick(fileName);
   if (trick) found.unshift({ rule: trick, seen: [{ text: showMarks(fileName), at: -1, inside: '' }] });
   // Real programs are not mostly empty. Some malware is, because big files are too large for many scanners.
@@ -6064,7 +6420,7 @@ async function holdMany(units, rules, step) {
 }
 
 // Holds the rules against one program, or against one group of files
-async function hold(unit, rules, step) {
+async function hold(unit, rules, step, about = null, tools = []) {
   const clues = new Map(), main = unit.layers[0], inside = main.name; // clue -> what we saw, or null
   for (const r of rules) for (const line of r.find) {
     for (const t of line.text || []) clues.set('text:' + t, null);
@@ -6073,21 +6429,37 @@ async function hold(unit, rules, step) {
     for (const e of r.expected || []) for (const t of e.text) clues.set('text:' + t, null);
     for (const l of line.libs || []) { const at = unit.libs?.get(l.toLowerCase()); clues.set('libs:' + l, at === undefined ? null : { text: l, at: inside ? -1 : at, inside }); }
   }
+  const marks = about ? tools.flatMap((rule, i) => rule.find.flatMap(line => (line.text || []).map(t => [`tool:${i}:${t}`, rule]))) : [];
   const known = new Map();
   for (const [name, at] of [...unit.calls || [], ...unit.names || []]) for (const n of [name, name.replace(/(Ex)?[AW]$/, '')]) known.set(n, { text: name, at: inside ? -1 : at, inside: inside || (at < 0 ? 'the unpacked code' : '') });
   for (const key of clues.keys()) if (key.startsWith('calls:') && known.has(key.slice(6))) clues.set(key, known.get(key.slice(6)));
 
   const open = () => [...clues].filter(([k, seen]) => seen === null && !k.startsWith('libs:')).map(([k]) => k);
   const finders = {}; // one for scripts and one for everything else
+  const wanted = new Map(marks), marked = new Map(), code = new Set(unit.layers.filter((l, i) => !i || /the unpacked code$/.test(l.name))); // the words of tools count only in the program itself, not in what is packed in it
+  const inBox = at => unit.ranges?.some(r => r.kind === 'opened' && at > r.at + 64 && at < r.end);
   for (const layer of unit.layers) {
-    const finder = finders[!!layer.script] ||= makeFinder(open(), !!layer.script);
+    const mine = code.has(layer) && wanted.size > 0, finder = mine ? makeFinder([...open(), ...[...wanted.keys()].filter(k => !marked.has(k))], false) : finders[!!layer.script] ||= makeFinder(open(), !!layer.script);
     for (let at = 0; at < layer.bytes.length; at += CHUNK) {
       const part = layer.bytes.subarray(at, at + CHUNK + OVERLAP);
-      finder(plainText(part), (key, text, i) => { clues.get(key) || clues.set(key, { text, at: layer.name ? -1 : at + plainText(part, i), inside: layer.name }); });
+      let tries = 0;
+      finder(plainText(part), (key, text, i, more) => {
+        const rule = wanted.get(key);
+        if (rule) {
+          const words = more(), m = rule.version ? new RegExp(rule.version).exec(words) : [words];
+          if (!m || m.index > 0 && !rule.version) return false;
+          const place = at + plainText(part, i);
+          if (++tries < 200 && layer === unit.layers[0] && inBox(place)) return false;
+          marked.set(key, { version: rule.version ? m[1] || '' : '', text: (rule.version ? m[0] : text).slice(0, 80), at: layer.name ? -1 : place, inside: layer.name });
+          return;
+        }
+        clues.get(key) || clues.set(key, { text, at: layer.name ? -1 : at + plainText(part, i), inside: layer.name });
+      });
       await step(Math.min(CHUNK, layer.bytes.length - at));
     }
   }
 
+  if (about) about.tools = whichTools(tools, marked, about);
   const found = [];
   for (const rule of rules) {
     const seen = [];
@@ -6100,6 +6472,21 @@ async function hold(unit, rules, step) {
     if (ok) found.push({ rule, expected, seen: seen.filter((s, i) => !seen.some((t, k) => t.text.includes(s.text) && (t.text !== s.text || k < i))) });
   }
   return found;
+}
+
+// The tools that a program was made with: [{ rule, version, seen }]
+function whichTools(tools, marked, { parts, exe }) {
+  const sections = new Set(exe.sections.map(s => s.name));
+  const out = tools.map((rule, i) => {
+    const seen = [];
+    const ok = rule.find.every(line => {
+      const hits = [...(line.text || []).map(t => marked.get(`tool:${i}:${t}`)), ...(line.libs || []).map(l => { const real = hasLib(parts, l); return real && { text: real, at: -1, how: 'lib' }; }), ...(line.sections || []).map(s => sections.has(s) && { text: s, at: -1, how: 'section' })].filter(Boolean);
+      seen.push(...hits);
+      return hits.length >= (line.need || 1);
+    });
+    return ok && { rule, version: seen.find(s => s.version)?.version || '', seen: seen.slice(0, 4) };
+  }).filter(Boolean);
+  return out.filter(t => !t.rule.unless?.some(id => out.some(o => o.rule.id === id)));
 }
 
 // Keeps the readable letters. Windows often stores text as two bytes per letter: those become one.
@@ -6127,7 +6514,7 @@ function makeFinder(keys, inside) {
   const drawer = (a, b, c) => (a & 31) << 10 | (b & 31) << 5 | c & 31; // & 31 also makes A and a the same
   const drawers = new Array(32768).fill(null);
   for (const key of keys) {
-    const cut = key.indexOf(':'), clue = key.slice(cut + 1), kind = key.slice(0, cut), exact = kind !== 'text', call = kind === 'calls';
+    const cut = key.indexOf(':'), kind = key.slice(0, cut), clue = key.slice(kind === 'tool' ? key.indexOf(':', cut + 1) + 1 : cut + 1), exact = kind !== 'text', call = kind === 'calls';
     if (call && !inside && clue.length < 12) continue; // short function names appear in text by luck
     const want = Array.from(exact ? clue : clue.toLowerCase(), c => c.charCodeAt(0));
     (drawers[drawer(...want)] ||= []).push({ key, clue, exact, call, want });
@@ -6149,7 +6536,7 @@ function makeFinder(keys, inside) {
         if (c.call && !inside && (letter(text[i - 1]) || !/^(Ex)?[AW]?(\W|$)/.test(latin1(text.subarray(i + size, i + size + 4))))) continue;
         // The lists of Windows Update ask whether a setting is there. They do not change it.
         if (text[i + size] === 34 && latin1(text.subarray(i + size, i + size + 14)) === '" Comparison="') continue;
-        hit(c.key, c.call ? c.clue : around(text, i, size), i);
+        if (hit(c.key, c.call ? c.clue : around(text, i, size), i, () => latin1(text.subarray(i, i + size + 80)).split('\n')[0]) === false) continue;
         list.splice(list.indexOf(c), 1);
       }
       if (!list.length) drawers[drawer(text[i], text[i + 1], text[i + 2])] = null;
@@ -6602,6 +6989,7 @@ function checkRule(id, rule) {
   const isText = x => typeof x === 'string' && x.trim().length > 0;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad.push(`The file name "${id}" can only use small letters, numbers and dashes.`);
   if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return [...bad, 'The file must start with { and end with }.'];
+  if (rule.for === 'tool') return [...bad, ...checkTool(id, rule)];
   for (const k of Object.keys(rule)) if (!['level', 'title', 'why', 'normal', 'find', ...(command ? ['for', 'example'] : ['expected', 'unless'])].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
   if (!RULE_LEVELS.includes(rule.level)) bad.push(`"level" must be one of: ${RULE_LEVELS.join(', ')}.`);
   for (const part of ['title', 'why', 'normal']) {
@@ -6646,9 +7034,47 @@ function checkRule(id, rule) {
   return bad;
 }
 
+const TOOL_KINDS = ['language', 'framework', 'engine', 'compiler', 'installer', 'library'];
+
+// Rules that say what a program was made with. They never change the answer of the report.
+function checkTool(id, rule) {
+  const bad = [], isText = x => typeof x === 'string' && x.trim().length > 0;
+  for (const k of Object.keys(rule)) if (!['for', 'kind', 'name', 'says', 'find', 'version', 'names', 'unless', 'language', 'guess', 'newer'].includes(k)) bad.push(`I don't know the word "${k}". Is it a typo?`);
+  if (!TOOL_KINDS.includes(rule.kind)) bad.push(`"kind" must be one of: ${TOOL_KINDS.join(', ')}.`);
+  for (const [part, most] of [['name', 40], ['says', 110]]) {
+    if (!isText(rule[part])) bad.push(`It needs a "${part}".`);
+    else if (rule[part].length > most) bad.push(`"${part}" is too long (${rule[part].length} letters). Keep it short.`);
+    else if (/\bsafe\b/i.test(rule[part])) bad.push(`"${part}" must never say that something is safe.`);
+  }
+  if (!Array.isArray(rule.find) || !rule.find.length) return [...bad, '"find" needs at least one line.'];
+  rule.find.forEach((line, i) => {
+    const say = t => bad.push(`"find" line ${i + 1}: ${t}`);
+    if (!line || typeof line !== 'object') return say('must look like { "text": ["..."] }.');
+    for (const k of Object.keys(line)) if (!['text', 'libs', 'sections', 'need'].includes(k)) say(`I don't know the word "${k}".`);
+    const clues = ['text', 'libs', 'sections'].flatMap(k => {
+      if (line[k] === undefined) return [];
+      if (!Array.isArray(line[k]) || !line[k].every(isText)) { say(`"${k}" must be a list of words in quotes.`); return []; }
+      return line[k];
+    });
+    if (!clues.length) say('needs a "text", "libs" or "sections" list with something in it.');
+    for (const t of Array.isArray(line.text) ? line.text : []) if (typeof t === 'string') {
+      if (t.length < (rule.version ? 4 : 5)) say(`"${t}" is too short. It would match by luck in many files.`);
+      if (/[^\x20-\x7e]/.test(t)) say(`"${t}" can only use plain English letters and signs.`);
+    }
+    const need = line.need ?? 1;
+    if (!Number.isInteger(need) || need < 1 || need > clues.length) say(`"need" must be a number from 1 to ${clues.length}.`);
+  });
+  if (rule.version !== undefined) try { new RegExp(rule.version); } catch { bad.push('"version" is not a correct pattern.'); }
+  if (rule.names !== undefined && (!rule.names || typeof rule.names !== 'object' || !Object.values(rule.names).every(isText))) bad.push('"names" must look like { "35.0": "11" }.');
+  if (rule.unless !== undefined && (!Array.isArray(rule.unless) || !rule.unless.every(u => isText(u) && u !== id))) bad.push('"unless" must be a list of file names of other rules.');
+  if (rule.language !== undefined && !isText(rule.language)) bad.push('"language" must be a word.');
+  for (const k of ['guess', 'newer']) if (rule[k] !== undefined && rule[k] !== true) bad.push(`"${k}" can only be true.`);
+  return bad;
+}
+
 // Makes a tiny pretend program in memory: a real .exe shape with a list of functions and some words in it.
 // It holds no working code. The page uses it for the sample report and the tests use it for every rule.
-function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null } = {}) {
+function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null, version = null, icon = null } = {}) {
   const at = 0x400, rva = 0x1000, parts = new Uint8Array(1 << 16), v = new DataView(parts.buffer);
   let end = 0;
   const put = s => { const p = end; for (const c of s) parts[end++] = c.charCodeAt(0); end++; return p; };
@@ -6666,6 +7092,23 @@ function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null } = 
     v.setUint32(d + 16, rva + slots, true);
   });
   for (const t of text) { end += 2; put(t); }
+  const about = version || icon ? putResources() : null;
+  // The part of a program that holds its name and its icon: a small tree with a branch for each kind
+  function putResources() {
+    const top = end = (end + 7) & ~7, kinds = [icon && [3, icon.slice()], icon && [14, iconList(icon)], version && [16, versionPart(version)]].filter(Boolean);
+    const table = (at, rows) => { v.setUint16(at + 14, rows.length, true); rows.forEach(([id, to], i) => { v.setUint32(at + 16 + i * 8, id, true); v.setUint32(at + 20 + i * 8, to, true); }); };
+    const deep = i => 16 + kinds.length * 8 + i * 64, start = top + deep(kinds.length);
+    end = start;
+    table(top, kinds.map(([id], i) => [id, 0x80000000 + deep(i)]));
+    kinds.forEach(([, bytes], i) => {
+      table(top + deep(i), [[1, 0x80000000 + deep(i) + 24]]);
+      table(top + deep(i) + 24, [[1033, deep(i) + 48]]);
+      end = (end + 7) & ~7;
+      v.setUint32(top + deep(i) + 48, rva + end, true); v.setUint32(top + deep(i) + 52, bytes.length, true);
+      parts.set(bytes, end); end += bytes.length;
+    });
+    return [top, end - top];
+  }
   const size = Math.ceil((end + 1) / 512) * 512;
   const out = new Uint8Array(at + size + (glue?.length || 0)), h = new DataView(out.buffer);
   out.set([0x4d, 0x5a]);
@@ -6679,6 +7122,7 @@ function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null } = 
   h.setUint32(0x98 + 16, rva, true);
   h.setUint32(0x98 + 108, 16, true);
   if (libs.length) h.setUint32(0x98 + 112 + 8, rva + list, true);
+  if (about) { h.setUint32(0x98 + 112 + 16, rva + about[0], true); h.setUint32(0x98 + 112 + 20, about[1], true); }
   sections.forEach((name, i) => {
     const s = 0x98 + 240 + i * 40;
     for (let k = 0; k < name.length; k++) out[s + k] = name.charCodeAt(k);
@@ -6691,6 +7135,16 @@ function makeExe({ calls = {}, text = [], sections = ['.text'], glue = null } = 
   out.set(parts.subarray(0, size), at);
   if (glue) out.set(glue, at + size);
   return out;
+}
+
+const iconList = icon => { const b = new Uint8Array(20), v = new DataView(b.buffer); b.set([0, 0, 1, 0, 1, 0, 48, 48]); v.setUint16(12, 32, true); v.setUint32(14, icon.length, true); v.setUint16(18, 1, true); return b; };
+
+// { ProductName: 'My app' } the way that Windows keeps it: boxes in boxes, each with its size, and a name with two bytes per letter
+function versionPart(texts) {
+  const wide = s => [...s, '\0'].flatMap(c => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]), pad = a => { while (a.length & 3) a.push(0); return a; };
+  const box = (key, value, inside, isText, count) => { const b = pad([0, 0, count & 255, count >> 8, isText, 0, ...wide(key)]); b.push(...value); pad(b); for (const i of inside) { b.push(...i); pad(b); } b[0] = b.length & 255; b[1] = b.length >> 8; return b; };
+  const list = Object.entries(texts).map(([k, t]) => box(k, wide(t), [], 1, t.length + 1));
+  return Uint8Array.from(box('VS_VERSION_INFO', new Array(52).fill(0), [box('StringFileInfo', [], [box('040904b0', [], list, 1, 0)], 1, 0)], 0, 52));
 }
 
 // Harmless: the hidden part only names example.com, which belongs to nobody's project.
@@ -6709,6 +7163,8 @@ function makeExample() {
   for (const [at, text] of words) glue.set(Uint8Array.from('\0' + text.replaceAll('~', '') + '\0', c => c.charCodeAt(0)), at);
   return makeExe({
     calls: { 'KERNEL32.dll': ['CreateProcessW'], 'WINHTTP.dll': ['WinHttpOpen'], 'CRYPT32.dll': ['CryptUnprotectData'], 'USER32.dll': ['GetClipboardData', 'GetAsyncKeyState'] },
+    text: ['pyi-runtime~-tmpdir'.replace('~', '')],
+    version: { ProductName: 'Free Skins Mod', ProductVersion: '2.4.1', CompanyName: 'Skins Team', FileDescription: 'Unlocks all skins', LegalCopyright: 'Copyright 2026 Skins Team' },
     glue,
   });
 }
@@ -6984,20 +7440,20 @@ const VERY_BAD_SCRIPT = { ...BAD_SCRIPT, id: 'very-bad-script', level: 'stop', t
 
 // The slow part of checking a file. It runs in a worker, so that the page never freezes, or in the page itself if there is no worker.
 
-/** job: { file or bytes, name, rules, commandRules, limits, sample }. say(share, files) tells how far it is: share is null while it opens packed files.
+/** job: { file or bytes, name, rules, commandRules, tools, limits, sample }. say(share, files) tells how far it is: share is null while it opens packed files.
  * Gives { r, hash }, or { trouble } from PROBLEMS, or { what } when it is not a program. */
-async function examine({ file, bytes, name, rules, commandRules, limits, sample }, say) {
+async function examine({ file, bytes, name, rules, commandRules, tools, limits, sample }, say) {
   try { bytes ||= new Uint8Array(await file.arrayBuffer()); } catch { return { trouble: 'memory' }; }
   let r;
-  try { r = await scan(bytes, name, rules, say, limits, commandRules); } catch (e) {
+  try { r = await scan(bytes, name, rules, say, limits, commandRules, tools); } catch (e) {
     if (e.stopped) throw e;
     if (e instanceof RangeError && /alloc|memory|array length/i.test(e.message)) return { trouble: 'memory' };
     return e.why === 'empty' ? { trouble: 'empty' } : { what: whatIsIt(bytes, name) };
   }
   const hash = sample || !globalThis.crypto?.subtle ? '' : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   // Only what the report shows goes back, not the bytes
-  const { size, opened, full, unread, map, made, library, arch, signed, programs, archive, items, files } = r.exe;
-  return { hash, r: { ...r, exe: { size, opened, full, unread, map, made, library, arch, signed, archive, items, files: files?.length, programs: programs.map(p => ({ name: p.name, blind: p.exe.blind })) } } };
+  const { size, opened, full, unread, map, made, library, arch, signed, programs, archive, items, files, about } = r.exe;
+  return { hash, r: { ...r, exe: { size, opened, full, unread, map, made, library, arch, signed, archive, items, about, files: files?.length, programs: programs.map(p => ({ name: p.name, blind: p.exe.blind })) } } };
 }
 
 // Everything the report can say. {by} is the tool that packed the file.
@@ -7070,6 +7526,31 @@ const SHORTCUT_ANSWERS = {
   described: { title: 'Can’t judge this shortcut', say: () => 'You can see below what the program is for, but this page has no warning signs for it. To check the program, drop the .exe itself here.' },
   none: { title: 'No warning signs found', say: () => 'That does not mean it is safe. Open it only if you know what it is for. To check the program that it starts, drop the .exe itself here.' },
 };
+
+// ---- the part about the app
+const TOOL_KINDS_SAY = { language: 'Language', framework: 'Made with', engine: 'Game parts', compiler: 'Compiler', installer: 'Installer tool', packer: 'Packed with' };
+
+const BUILD_DATES = {
+  fine: date => `${date}, says the file`,
+  odd: date => `The file says ${date}. That can’t be right, so the date is made up`,
+  same: () => 'Not in the file. The maker left it out, and many do',
+  none: () => 'Not in the file',
+  delphi: () => 'Not in the file. Old Delphi tools always write June 19, 1992',
+  tool: () => 'Only the date of the tool is in the file, not the date of the app',
+};
+
+const WINDOWS_NAMES = { '5.0': '2000 or newer', '5.1': 'XP or newer', '5.2': 'XP or newer', '6.0': 'Vista or newer', '6.1': '7 or newer', '6.2': '8 or newer', '6.3': '8.1 or newer', '10.0': '10 or newer' };
+
+// What the files of Windows are for
+const WINDOWS_PARTS = [
+  [/^(kernel32|ntdll|kernelbase|api-ms-win-core)/, 'The base of Windows'], [/^(user32|win32u)\./, 'Windows, buttons, mouse and keyboard'], [/^(gdi32|gdiplus|msimg32)/, 'Drawing'],
+  [/^advapi32\./, 'Registry, services and user rights'], [/^(shell32|shlwapi|shcore)/, 'Files, folders and starting things'], [/^(ole32|oleaut32|combase|oleacc|rpcrt4|olepro32|oledlg)\./, 'Lets programs talk to each other'],
+  [/^(ws2_32|wsock32|mswsock)/, 'Network connections'], [/^(wininet|winhttp|urlmon)/, 'Web addresses and downloads'], [/^(iphlpapi|dnsapi|netapi32|wlanapi|dhcpcsvc)/, 'Facts about the network'],
+  [/^(crypt32|bcrypt|ncrypt|cryptbase|bcryptprimitives|cryptui|wintrust)/, 'Locking data and checking signatures'], [/^(secur32|sspicli|credui)/, 'Signing in'], [/^(comctl32|comdlg32|uxtheme|dwmapi|usp10)/, 'The look of windows and boxes'],
+  [/^(d3d|dxgi|dxva|d2d1|dwrite|dcomp|opengl32|glu32|vulkan)/, 'Graphics, often for games'], [/^(winmm|dsound|xaudio|mmdevapi|avrt|msacm32)/, 'Sound'], [/^(xinput|dinput|hid\.|setupapi|cfgmgr32)/, 'Controllers and other devices'],
+  [/^(mf|avicap32|msvfw32|avifil32)/, 'Video and camera'], [/^(imm32|msctf)/, 'Typing in other languages'], [/^(version|imagehlp|dbghelp|psapi)\./, 'Facts about files and programs'], [/^(userenv|wtsapi32|profapi|powrprof)/, 'Users and power'],
+  [/^(vcruntime|msvcp|msvcr|ucrtbase|api-ms-win-crt|concrt|vcomp)/, 'The base of C and C++ programs'], [/^(libstdc|libgcc|libwinpthread|libc\+\+)/, 'The base of C and C++ programs'], [/^mscoree\./, 'Starts .NET'], [/^(winspool)/, 'Printing'], [/^msi\./, 'Installing programs'],
+];
 
 const RULES = [
  {
@@ -8818,10 +9299,11 @@ const COMMAND_RULES = [
   ]
  }
 ];
+const TOOL_RULES = [{"id":"advanced-installer","for":"tool","kind":"installer","name":"Advanced Installer","says":"A tool that makes installers.","find":[{"text":["Advanced Installer External UI"]}]},{"id":"autohotkey","for":"tool","kind":"language","name":"AutoHotkey","says":"A script language for hotkeys and for pressing keys by itself.","find":[{"text":[">AUTOHOTKEY SCRIPT<","AUTOHOTKEY SCRIPT"]}]},{"id":"autoit","for":"tool","kind":"language","name":"AutoIt","says":"A script language that can press keys and buttons by itself.","find":[{"text":["AU3!EA06","AU3!EA05"]}]},{"id":"avalonia","for":"tool","kind":"framework","name":"Avalonia","says":"A set of parts for windows and buttons in .NET.","find":[{"libs":["Avalonia.Controls"]}]},{"id":"bun","for":"tool","kind":"framework","name":"Bun","says":"Runs JavaScript without a browser.","find":[{"text":["Bun version: "]},{"text":["BUN_CONFIG_","bun.lock"]}]},{"id":"bzip2","for":"tool","kind":"library","name":"bzip2","says":"Packs and unpacks data.","find":[{"text":["bzip2/libbzip2: internal error"]}]},{"id":"cef","for":"tool","kind":"framework","name":"Chromium Embedded Framework","says":"Shows web pages inside the app, with its own copy of the Chrome browser.","find":[{"libs":["libcef.dll"]}]},{"id":"clang","for":"tool","kind":"compiler","name":"Clang","says":"A free tool that turns C and C++ into programs.","find":[{"text":["clang version "]}],"version":"clang version (\\d+\\.\\d+\\.\\d+)","unless":["gcc"]},{"id":"costura","for":"tool","kind":"framework","name":"Costura","says":"Puts all parts of a .NET program into one file.","find":[{"libs":["Costura"]}]},{"id":"cx-freeze","for":"tool","kind":"framework","name":"cx_Freeze","says":"Puts a Python script and Python itself into one folder.","find":[{"text":["cx_Freeze Fatal Error","cx_Freeze: "]}],"language":"Python"},{"id":"delphi-family","for":"tool","kind":"language","name":"Delphi or C++Builder","says":"Two tools for Windows programs that share the same parts.","find":[{"text":["DVCLAL"]}],"unless":["delphi","free-pascal"]},{"id":"delphi","for":"tool","kind":"language","name":"Delphi","says":"A language for Windows programs, based on Pascal.","find":[{"text":["Embarcadero Delphi for Win"]}],"version":"compiler version (\\d+\\.\\d)","names":{"33.0":"10.3","34.0":"10.4","35.0":"11","36.0":"12","37.0":"13"}},{"id":"deno","for":"tool","kind":"framework","name":"Deno","says":"Runs JavaScript without a browser.","find":[{"libs":["deno_core"]}]},{"id":"discord-rpc","for":"tool","kind":"library","name":"Discord status","says":"Shows in Discord what you are doing.","find":[{"libs":["discord-rpc.dll","discord_game_sdk.dll","DiscordRPC","discord-rich-presence"]}]},{"id":"egui","for":"tool","kind":"framework","name":"egui","says":"Draws the windows and buttons by itself. Made for Rust.","find":[{"libs":["egui"]}]},{"id":"electron","for":"tool","kind":"framework","name":"Electron","says":"A desktop app made of web pages. It brings its own copy of the Chrome browser.","find":[{"text":["Electron/"]}],"version":"Electron/(\\d+\\.\\d+\\.\\d+)","language":"JavaScript"},{"id":"exe4j","for":"tool","kind":"framework","name":"exe4j","says":"Puts a Java program into an .exe.","find":[{"text":["exe4j_log","EXE4J_JAVA_HOME"]}],"language":"Java"},{"id":"ffmpeg","for":"tool","kind":"library","name":"FFmpeg","says":"Reads and makes video and sound.","find":[{"text":["avcodec_receive_frame","avcodec_alloc_context3","avcodec_decode_video2"],"libs":["avcodec-*"]}]},{"id":"flutter","for":"tool","kind":"framework","name":"Flutter","says":"Google’s set of parts for apps on phones and PCs.","find":[{"libs":["flutter_windows.dll"]}],"language":"Dart"},{"id":"free-pascal","for":"tool","kind":"language","name":"Free Pascal","says":"A free Pascal compiler. The Lazarus tool uses it.","find":[{"text":["FPC "]}],"version":"FPC (\\d+\\.\\d+\\.\\d+) \\["},{"id":"fyne","for":"tool","kind":"framework","name":"Fyne","says":"A set of parts for windows and buttons, made for Go.","find":[{"libs":["fyne.io/fyne"]}]},{"id":"gcc","for":"tool","kind":"compiler","name":"GCC","says":"A free tool that turns C and C++ into programs.","find":[{"text":["GCC: ("]}],"version":"GCC: \\([^)]*\\) (\\d+(?:\\.\\d+)*)"},{"id":"godot","for":"tool","kind":"engine","name":"Godot","says":"A free game engine.","find":[{"text":["Godot Engine v"]}]},{"id":"gtk","for":"tool","kind":"framework","name":"GTK","says":"A set of parts for windows and buttons that came from Linux.","find":[{"libs":["libgtk-win32-2.0-0.dll","libgtk-3-0.dll","gtk-3-3.0.dll","libgtk-4-1.dll","gtk-4-1.dll"]}]},{"id":"haskell","for":"tool","kind":"language","name":"Haskell","says":"A language that is popular at universities.","find":[{"text":["hs_init","stg_ap_v_ret","GHC.Internal.List"]},{"text":["base-4.","GHC.Internal.","ghc-prim"]}]},{"id":"iexpress","for":"tool","kind":"installer","name":"IExpress","says":"The installer maker that is part of Windows.","find":[{"text":["wextract.pdb"]}]},{"id":"imgui","for":"tool","kind":"framework","name":"Dear ImGui","says":"Draws menus on top of games and tools. Game tools and cheats use it, and so do normal programs.","find":[{"text":["Dear ImGui"]}]},{"id":"inno-setup","for":"tool","kind":"installer","name":"Inno Setup","says":"A free tool that makes installers.","find":[{"text":["Inno Setup Setup Data ("]}],"version":"Inno Setup Setup Data \\((\\d+\\.\\d+\\.\\d+)","newer":true},{"id":"install4j","for":"tool","kind":"installer","name":"install4j","says":"Makes installers for Java programs.","find":[{"text":["install4j."]}]},{"id":"installshield","for":"tool","kind":"installer","name":"InstallShield","says":"A tool that makes installers.","find":[{"text":["InstallShield.Setup","InstallShield (R)"]}]},{"id":"launch4j","for":"tool","kind":"framework","name":"Launch4j","says":"Puts a Java program into an .exe.","find":[{"text":["Launch4j"]}],"language":"Java"},{"id":"libcurl-dll","for":"tool","kind":"library","name":"libcurl","says":"Downloads and uploads things.","find":[{"libs":["libcurl.dll","libcurl-x64.dll","libcurl-4.dll"]}],"unless":["libcurl"]},{"id":"libcurl","for":"tool","kind":"library","name":"libcurl","says":"Downloads and uploads things.","find":[{"text":["libcurl/"]}],"version":"libcurl/(\\d+\\.\\d+\\.\\d+)"},{"id":"libpng","for":"tool","kind":"library","name":"libpng","says":"Reads PNG pictures.","find":[{"text":["libpng version "]}],"version":"libpng version (\\d+\\.\\d+\\.\\d+)"},{"id":"lua","for":"tool","kind":"library","name":"Lua","says":"A small script language, used for add-ons.","find":[{"text":["Lua 5."]}],"version":"Lua (5\\.\\d+(?:\\.\\d+)?)  Copyright"},{"id":"maui","for":"tool","kind":"framework","name":".NET MAUI","says":"For apps that run on Windows and on phones.","find":[{"libs":["Microsoft.Maui.Controls","Microsoft.Maui"]}]},{"id":"mfc","for":"tool","kind":"framework","name":"MFC","says":"Microsoft’s old set of parts for windows and buttons in C++.","find":[{"text":["AfxFrameOrView"],"libs":["mfc*.dll"]}]},{"id":"monogame","for":"tool","kind":"engine","name":"MonoGame","says":"A set of parts for games in .NET.","find":[{"libs":["MonoGame.Framework"]}]},{"id":"newtonsoft-json","for":"tool","kind":"library","name":"Json.NET","says":"Reads and writes JSON, a common format for settings and web data.","find":[{"libs":["Newtonsoft.Json"]}]},{"id":"nodejs-app","for":"tool","kind":"framework","name":"Node.js single file","says":"One JavaScript program and its own copy of Node.js, put into one file.","find":[{"text":["NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2:1","pkg/prelude/bootstrap.js"]}],"language":"JavaScript"},{"id":"nodejs","for":"tool","kind":"framework","name":"Node.js","says":"Runs JavaScript without a browser.","find":[{"text":["NODE_PENDING_DEPRECATION"]},{"text":["NODE_EXTRA_CA_CERTS"]}],"unless":["electron"]},{"id":"nsis","for":"tool","kind":"installer","name":"NSIS","says":"A free tool that makes installers.","find":[{"text":["Nullsoft Install System v"]}],"version":"Nullsoft Install System v(\\d+\\.\\d+(?:[a-z]\\d*)?)"},{"id":"nuitka","for":"tool","kind":"framework","name":"Nuitka","says":"Turns a Python program into an .exe.","find":[{"text":["NUITKA_ONEFILE_PARENT","NUITKA_ORIGINAL_ARGV0"]}],"language":"Python"},{"id":"nwjs","for":"tool","kind":"framework","name":"NW.js","says":"A desktop app made of web pages. It brings its own copy of the Chrome browser.","find":[{"libs":["nw_elf.dll"]}],"language":"JavaScript"},{"id":"ocaml","for":"tool","kind":"language","name":"OCaml","says":"A language that is used for compilers and code checkers.","find":[{"text":["OCAMLRUNPARAM"]}]},{"id":"openssl-dll","for":"tool","kind":"library","name":"OpenSSL","says":"Makes private connections and locks data.","find":[{"libs":["libcrypto-*","libssl-*","libeay32.dll","ssleay32.dll"]}],"unless":["openssl"]},{"id":"openssl","for":"tool","kind":"library","name":"OpenSSL","says":"Makes private connections and locks data.","find":[{"text":["OpenSSL "]}],"version":"OpenSSL (\\d+\\.\\d+\\.\\d+[a-z]*)(?:-\\w+)? +\\d+ \\w{3} \\d{4}"},{"id":"py2exe","for":"tool","kind":"framework","name":"py2exe","says":"Puts a Python script and Python itself into one .exe.","find":[{"text":["PY2EXE_VERBOSE"]}],"language":"Python"},{"id":"pyinstaller","for":"tool","kind":"framework","name":"PyInstaller","says":"Puts a Python script and Python itself into one .exe.","find":[{"text":["pyi-runtime-tmpdir","_MEIPASS2","_PYI_APPLICATION_HOME_DIR"]}],"language":"Python"},{"id":"python-launcher","for":"tool","kind":"framework","name":"Python script starter","says":"A small program that only starts a Python script next to it.","find":[{"text":["Fatal error in launcher: ","Python Launcher for Windows ("]}],"language":"Python"},{"id":"qt-inside","for":"tool","kind":"framework","name":"Qt","says":"A set of parts for windows and buttons, used by many big programs.","find":[{"text":["Qt 4.","Qt 5.","Qt 6."]}],"version":"Qt (\\d\\.\\d+\\.\\d+) \\((?:x86_64|i386|arm64)","unless":["qt5","qt6"]},{"id":"qt5","for":"tool","kind":"framework","name":"Qt 5","says":"A set of parts for windows and buttons, used by many big programs.","find":[{"libs":["Qt5Core.dll"]}]},{"id":"qt6","for":"tool","kind":"framework","name":"Qt 6","says":"A set of parts for windows and buttons, used by many big programs.","find":[{"libs":["Qt6Core.dll"]}]},{"id":"raylib","for":"tool","kind":"engine","name":"raylib","says":"A small set of parts for games.","find":[{"text":["Initializing raylib"],"libs":["raylib.dll"]}]},{"id":"sdl","for":"tool","kind":"engine","name":"SDL","says":"Handles the picture, the sound and the controller for games.","find":[{"libs":["SDL.dll","SDL2.dll","SDL3.dll"]}]},{"id":"sentry","for":"tool","kind":"library","name":"Sentry","says":"Sends a report to the maker when the program crashes.","find":[{"libs":["sentry","github.com/getsentry/sentry-go","Sentry","sentry.dll"]}]},{"id":"seven-zip-sfx","for":"tool","kind":"installer","name":"7-Zip","says":"A 7-Zip file that unpacks itself.","find":[{"text":[";!@Install@!UTF-8","7-Zip SFX","7z SFX","7z Setup SFX"]}]},{"id":"sfml","for":"tool","kind":"engine","name":"SFML","says":"Handles the picture and the sound for games.","find":[{"libs":["sfml-graphics-2.dll","sfml-window-2.dll","sfml-graphics-3.dll"]}]},{"id":"sqlite","for":"tool","kind":"library","name":"SQLite","says":"A small database in one file.","find":[{"text":["SQLite format 3"]}]},{"id":"squirrel","for":"tool","kind":"installer","name":"Squirrel","says":"Installs an app and keeps it up to date.","find":[{"text":["SquirrelTemp","SquirrelInstall"]}]},{"id":"steam","for":"tool","kind":"library","name":"Steam","says":"Talks to the Steam app, for friends, saves and achievements.","find":[{"libs":["steam_api.dll","steam_api64.dll","Steamworks.NET"]}]},{"id":"stride","for":"tool","kind":"engine","name":"Stride","says":"A free game engine in .NET.","find":[{"libs":["Stride.Engine"]}]},{"id":"swift","for":"tool","kind":"language","name":"Swift","says":"Apple’s language. It works on Windows too.","find":[{"libs":["swiftCore.dll"]}]},{"id":"tauri","for":"tool","kind":"framework","name":"Tauri","says":"A desktop app made of web pages, with a part in Rust behind it.","find":[{"libs":["tauri"]}]},{"id":"tk","for":"tool","kind":"framework","name":"Tk","says":"A simple set of parts for windows and buttons. Many Python programs use it.","find":[{"libs":["tk86t.dll","tk86.dll","tcl86t.dll","tk90.dll"]}]},{"id":"unity","for":"tool","kind":"engine","name":"Unity","says":"A game engine. Many small and big games use it.","find":[{"libs":["UnityPlayer.dll"]}]},{"id":"unreal","for":"tool","kind":"engine","name":"Unreal Engine","says":"A game engine for big games.","find":[{"text":["++UE4+Release-","++UE5+Release-"]}],"version":"\\+\\+UE\\d\\+Release-(\\d+\\.\\d+)"},{"id":"velopack","for":"tool","kind":"installer","name":"Velopack","says":"Installs an app and keeps it up to date.","find":[{"libs":["velopack","Velopack"]}]},{"id":"visual-basic-6","for":"tool","kind":"language","name":"Visual Basic 6","says":"An old Microsoft language from 1998.","find":[{"libs":["msvbvm60.dll","msvbvm50.dll"]}]},{"id":"wails","for":"tool","kind":"framework","name":"Wails","says":"A desktop app made of web pages, with a part in Go behind it.","find":[{"libs":["github.com/wailsapp/wails"]}]},{"id":"webview2","for":"tool","kind":"framework","name":"WebView2","says":"Shows web pages inside the app, with the Edge browser that is part of Windows.","find":[{"libs":["WebView2Loader.dll","Microsoft.Web.WebView2.Core","Microsoft.Web.WebView2.WinForms","Microsoft.Web.WebView2.Wpf","webview2-com","webview2-com-sys","github.com/wailsapp/go-webview2"]}]},{"id":"windows-forms","for":"tool","kind":"framework","name":"Windows Forms","says":"The simple way to make windows and buttons in .NET.","find":[{"libs":["System.Windows.Forms"]}]},{"id":"winrar-sfx","for":"tool","kind":"installer","name":"WinRAR","says":"A RAR file that unpacks itself.","find":[{"text":["WinRAR SFX"]}]},{"id":"winui","for":"tool","kind":"framework","name":"WinUI","says":"The look of Windows 11 apps.","find":[{"libs":["Microsoft.UI.Xaml"]}]},{"id":"wix","for":"tool","kind":"installer","name":"WiX","says":"A free tool that makes installers.","find":[{"sections":[".wixburn"]}]},{"id":"wpf","for":"tool","kind":"framework","name":"WPF","says":"Microsoft’s newer way to make windows and buttons in .NET.","find":[{"libs":["PresentationFramework"]}]},{"id":"wxwidgets","for":"tool","kind":"framework","name":"wxWidgets","says":"A set of parts for windows and buttons.","find":[{"text":["wxWindowNR"],"libs":["wxbase*","wxmsw*"]}]},{"id":"zlib-dll","for":"tool","kind":"library","name":"zlib","says":"Packs and unpacks data.","find":[{"libs":["zlib1.dll","zlib.dll","zlibwapi.dll","libz-1.dll"]}],"unless":["zlib"]},{"id":"zlib","for":"tool","kind":"library","name":"zlib","says":"Packs and unpacks data.","find":[{"text":[" deflate 1."," inflate 1."]}],"version":"[di][en]flate (\\d+\\.\\d+(?:\\.\\d+)*) Copyright"}];
 // ==== The page starts here. Everything above also runs in the worker.
 
 const $ = id => document.getElementById(id);
-const rules = [...RULES], commandRules = [...COMMAND_RULES];
+const rules = [...RULES], commandRules = [...COMMAND_RULES], toolRules = [...TOOL_RULES];
 let busy = false;
 
 /** el('p.note', 'text') or el('ul', {}, child, child). Text is always added as text, never as HTML. */
@@ -8829,7 +9311,7 @@ function el(what, ...rest) {
   const [tag, ...classes] = what.split('.');
   const node = document.createElement(tag);
   if (classes.length) node.className = classes.join(' ');
-  for (const r of rest.flat()) {
+  for (const r of rest.flat(Infinity)) {
     if (r == null || r === false) continue;
     if (r instanceof Node || typeof r !== 'object') node.append(r);
     else for (const [k, v] of Object.entries(r)) k.startsWith('on') ? node.addEventListener(k.slice(2), v) : node.setAttribute(k, v);
@@ -8849,7 +9331,7 @@ const wrongForm = kind => { $('wrong').href = kind ? `${FORMS}?template=wrong-${
 function report(r, name, hash, sample) {
   wrongForm('file');
   const signs = r.found.filter(f => f.rule.level !== 'info'), common = r.found.filter(f => f.rule.level === 'info');
-  const { archive, items } = r.exe, worst = items[0] && signs.some(f => f.seen.some(s => s.inside)) ? items[0].name : name;
+  const { archive, items, about } = r.exe, main = about[0], outer = about.find(a => a.role !== 'app'), built = main?.tools.filter(t => t.kind !== 'compiler').map(t => toolName(t) + (t.guess ? ' (likely)' : '')) || [], worst = items[0] && signs.some(f => f.seen.some(s => s.inside)) ? items[0].name : name;
   const fill = text => text.replace('{what}', ARCHIVES[archive]).replace('{file}', () => shownName(worst));
   // The number of strong signs of the worst file only, because the answer names that file
   const strong = signs.filter(f => f.rule.level === 'stop' && (!archive || worst === name || f.seen.some(s => s.inside === worst || s.inside.startsWith(worst + ' › ')))).length;
@@ -8866,17 +9348,20 @@ function report(r, name, hash, sample) {
       el('p.file', name),
     ]),
     el('div.wide.columns', el('div.side', el('h2.facts', 'File Facts'), el('dl',
+        main?.name && fact(main.role === 'app' ? 'App in it' : 'App', cutText([main.name, !main.name.includes(main.version) && main.version].filter(Boolean).join(' '), 60)),
+        built.length > 0 && fact('Built with', cutText(built.slice(0, 3).join(', '), 60)),
         fact('Size', size(r.exe.size)), fact('Type', archive ? `${ARCHIVES[archive][0].toUpperCase()}${ARCHIVES[archive].slice(1)}, ${count(r.exe.files, 'file')}` : `${r.exe.library && r.exe.made === 'normal' ? 'Windows library (.dll)' : MADE[r.exe.made]}, ${r.exe.arch}`),
         !archive && r.exe.opened.length > 0 && fact('Opened inside', insideWords(r)),
-        !archive && fact('Signature', r.exe.signed ? 'Has one, not verified here' : 'None'),
+        !archive && fact('Signature', !r.exe.signed ? 'None' : outer?.signer?.by ? `Says ${outer.signer.by}. Not verified here` : 'Has one, not verified here'),
         fact('Fingerprint (SHA-256)', hash ? el('code', hash) : sample ? 'None, this is a sample' : 'This browser can’t make one here'),
-      )),
+      ), main && el('a.link', { href: '#about' }, main.role === 'app' ? 'More about the app in it' : 'More about the app')),
       el('div.main-part', items.length > 0 && itemsView(items), ...archive && r.exe.unread < 0.03 ? [] : mapView(r, signs),
       (r.answer === 'stop' || r.answer === 'careful') && (blind || r.partly) && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind || notRead(r)),
       r.answer !== 'blind' && r.shut.length > 0 && el('section', el('h2', 'Files in it that can’t be read'), el('ul.shut', r.shut.slice(0, 8).map(s => el('li', el('strong', s.name), el('br'), say(s).replace(WHY_LOCKED, '')))),
         r.shut.length > 8 && el('p.note', `And ${r.shut.length - 8} more.`)),
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => sign(f, i + 1, wherePart)))),
       common.length > 0 && el('section', el('h2', 'What else it can do'), el('p.note', 'Most normal programs can do these things too.'), el('ul.signs', common.map(f => sign(f, 0, wherePart)))),
+      main && aboutView(main, about[1]),
       ),
       hash && el('section.second', el('div', el('h2', 'Get a second opinion'),
         el('p', 'VirusTotal compares a file with the results of many antivirus tools. This opens their site with the fingerprint only, and your file is not uploaded. If they have never seen it, be extra careful.')),
@@ -8885,11 +9370,50 @@ function report(r, name, hash, sample) {
   );
 }
 
+// ---- what the program says about itself, and what it was made with
+const toolName = t => t.name + (t.version ? ` ${t.version}` : '');
+const cutText = (s, most) => s.length > most ? s.slice(0, most - 1).trimEnd() + '…' : s;
+const day = ms => new Date(ms).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function aboutView(a, around) {
+  const rows = (...list) => { const shown = list.filter(x => x && x[1]); return shown.length > 0 && el('dl.about-facts', shown.map(([name, value]) => el('div', el('dt', name), el('dd', value)))); };
+  const more = (title, ...inside) => el('details.programs', el('summary', el('span.title', title)), inside);
+  const date = BUILD_DATES[a.date], sign = a.signer;
+  const picture = a.icon && el('img.icon', { alt: '', width: 56, height: 56, src: `data:${a.icon.type};base64,${btoa(Array.from(a.icon.bytes, c => String.fromCharCode(c)).join(''))}`, onerror: e => e.target.remove() });
+  const windows = WINDOWS_NAMES[a.windows.join('.')], libs = [...a.libs?.list || []], known = a.dlls.map(d => [d, WINDOWS_PARTS.find(([re]) => re.test(d))?.[1]]), seen = [...a.tools, ...a.parts].flatMap(t => t.seen.map(s => ({ ...s, tool: t })));
+  const title = a.role === 'app' ? 'About the app in it' : a.role === 'installer' ? 'About the installer' : a.dll ? 'About this library' : 'About the app';
+  const inside = [
+    a.role === 'app' && !a.sure && el('p.note', 'There are several programs in it. This one looks like the main one.'),
+    el('div.app', picture, el('div', el('h3', a.name || fileName(a.file)), el('p', [a.version && `Version ${a.version}`, a.company].filter(Boolean).join(', ') || 'It does not say who made it.'))),
+    el('ul.tools', a.tools.map(t => el('li', el('span.kind', TOOL_KINDS_SAY[t.kind]), el('div', el('strong', toolName(t)), t.guess && el('span.from', 'likely'), el('p', t.says)))),
+      !a.tools.length && el('li', el('span.kind', 'Built with'), el('div', el('p', 'Could not tell. It uses a tool that is not known here, or it hides it.')))),
+    rows(a.what && a.what !== a.name && ['What it is', a.what],
+      ['Signed by', sign ? sign.by ? `${sign.by}${sign.own ? '. It made this signature itself, so nobody checked the name' : `. Name checked by ${sign.issuer || 'an unknown company'}, says the signature`}` : 'It has a signature that can’t be read here' : 'Nobody'],
+      sign?.date > 0 && ['Signed on', `${day(sign.date)}, says the signature`], ['Built on', date(day(a.built))], a.codeDate > 0 && ['Its code is from', day(a.codeDate)], ['Copyright', a.copyright]),
+    el('p.note', 'The file says this about itself, and all of it can be faked. ', sign?.by ? 'This page does not verify signatures. In Windows, right-click the file and open Properties, then Digital Signatures.' : 'A known name here does not prove who made it.'),
+    libs.length + a.parts.length > 0 && more(count(libs.length + a.parts.length, 'library').replace('librarys', 'libraries') + ' in it',
+      el('p.note', 'Ready-made parts by other people. A list like this is normal.'),
+      longList([...a.parts.map(p => [toolName(p), p.says]), ...libs.map(l => [`${l.name} ${l.version}`.trim(), ''])].map(([name, says]) => el('li', name, says && el('span.note', ` ${says}`))))),
+    a.dlls.length > 0 && more(`${count(a.dlls.length, 'file')} it loads from Windows or its own folder`, longList(known.sort((x, y) => !x[1] - !y[1]).map(([d, says]) => el('li', d, says && el('span.note', ` ${says}`))))),
+    more('More details, and how this was found',
+      rows(['File', a.file], ['First name of the file', a.first !== a.file && a.first], ['Made for', `${a.arch === '?' ? 'an unknown kind of' : a.arch} Windows${windows ? `, ${windows}` : ''}`], ['Opens', a.console ? 'A black text window' : a.role === 'installer' ? '' : 'Normal windows, or nothing you can see'], ['Comment', a.comments],
+        ['Code it was made from', a.source], ['Project file on the maker’s PC', a.project], ['Linker', a.linker.map((n, i) => i ? String(n).padStart(2, '0') : n).join('.')]),
+      seen.length > 0 && el('table', el('thead', el('tr', ['It is', 'Because of', 'Where'].map(t => el('th', { scope: 'col' }, t)))),
+        el('tbody', seen.map(s => el('tr', el('td', toolName(s.tool)), el('td', el('code', s.text)), el('td', s.how === 'lib' ? 'List of libraries' : s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) : 'How it is built')))))),
+  ];
+  // The installer around an app is one more line to open, so that the page stays short
+  return a.around ? more(`${title}${a.tools[0] ? `, made with ${toolName(a.tools[0])}` : ''}`, inside) : el('section.about', { id: 'about' }, el('h2', title), inside, around && aboutView({ ...around, around: true }));
+}
+// Every line of a list. A long one goes on behind one more line to open, so nothing is hidden without a word
+const LIST = 40;
+const longList = lines => lines.length <= LIST + 10 ? el('ul', lines) : [el('ul', lines.slice(0, LIST)), el('details.programs', el('summary', el('span.title', `Show the other ${(lines.length - LIST).toLocaleString('en')}`)), el('ul', lines.slice(LIST)))];
+const fileName = path => path.split(/[\\/›]/).at(-1).trim();
+
 // The files of an archive that can start something, the worst one first
 function itemsView(items) {
   const row = i => el(`li.${i.answer}`, el('span.title', i.name), el('span.level', FILE_LEVELS[i.answer]));
   return el('section.items', el('h2', 'What can run in it'), el('ul', items.slice(0, 12).map(row)),
-    items.length > 12 && el('details.programs', el('summary', el('span.title', `${items.length - 12} more`)), el('ul', items.slice(12, 300).map(row))),
+    items.length > 12 && el('details.programs', el('summary', el('span.title', `${items.length - 12} more`)), longList(items.slice(12, 300).map(row))),
     items.length > 300 && el('p.note', `And ${(items.length - 300).toLocaleString('en')} more.`));
 }
 
@@ -9017,7 +9541,7 @@ function mapView(r, signs) {
     el('p.note', 'Each bar is a piece of the file. Taller bars hold denser data.', opened + media + packed === 0 && ' No packed pieces were seen.',
       pins.length > 0 && ' The numbers show where the warning signs are.'),
     !r.exe.archive && r.exe.programs.length > 0 && el('details.programs', el('summary', el('span.title', count(r.exe.programs.length, 'program') + ' found inside')),
-      el('ul', r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
+      longList(r.exe.programs.slice(0, 200).map(p => el('li', p.name, p.blind && el('strong', ' (can’t be read)')))), r.exe.programs.length > 200 && el('p.note', `And ${r.exe.programs.length - 200} more.`)))];
 }
 
 function open(number) {
@@ -9089,7 +9613,7 @@ async function look(name, data, sample) {
   };
   // Phones have less memory, so they open less
   const small = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
-  const job = { ...data, name, rules, commandRules, sample, limits: small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {} };
+  const job = { ...data, name, rules, commandRules, tools: toolRules, sample, limits: small ? { out: 192 << 20, ms: 40000 } : navigator.deviceMemory >= 8 ? { out: 768 << 20, ms: 90000 } : {} };
   let result;
   try { result = await inWorker(job, say).catch(() => inPage(job, say)); } catch { result = { trouble: 'odd' }; }
   stopWork = null;
@@ -9124,9 +9648,9 @@ async function tryRule(file) {
   let rule, bad;
   try { rule = JSON.parse(await file.text()); bad = checkRule(id, rule); } catch (e) { bad = [`This is not valid JSON: ${e.message}`]; }
   if (bad.length) return problem(el('strong', 'This rule is not right yet'), el('ul', bad.map(b => el('li', b))));
-  const list = rule.for === 'command' ? commandRules : rules, old = list.findIndex(r => r.id === id);
+  const list = rule.for === 'command' ? commandRules : rule.for === 'tool' ? toolRules : rules, old = list.findIndex(r => r.id === id);
   list.splice(old < 0 ? list.length : old, old < 0 ? 0 : 1, { id, ...rule });
-  problem(`Rule added until you close this page: ${rule.title}`);
+  problem(`Rule added until you close this page: ${rule.title || rule.name}`);
 }
 
 for (const b of document.querySelectorAll('.choose')) b.addEventListener('click', () => busy || $('file').click());

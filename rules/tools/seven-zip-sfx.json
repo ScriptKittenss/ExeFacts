@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "7-Zip",
+  "says": "A 7-Zip file that unpacks itself.",
+  "find": [
+    { "text": [";!@Install@!UTF-8", "7-Zip SFX", "7z SFX", "7z Setup SFX"] }
+  ]
+}

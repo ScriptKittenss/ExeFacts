@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "engine",
+  "name": "SFML",
+  "says": "Handles the picture and the sound for games.",
+  "find": [
+    { "libs": ["sfml-graphics-2.dll", "sfml-window-2.dll", "sfml-graphics-3.dll"] }
+  ]
+}

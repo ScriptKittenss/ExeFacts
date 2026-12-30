@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "zlib",
+  "says": "Packs and unpacks data.",
+  "find": [
+    { "text": [" deflate 1.", " inflate 1."] }
+  ],
+  "version": "[di][en]flate (\\d+\\.\\d+(?:\\.\\d+)*) Copyright"
+}

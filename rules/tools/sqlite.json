@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "library",
+  "name": "SQLite",
+  "says": "A small database in one file.",
+  "find": [
+    { "text": ["SQLite format 3"] }
+  ]
+}

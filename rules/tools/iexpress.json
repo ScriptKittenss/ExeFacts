@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "installer",
+  "name": "IExpress",
+  "says": "The installer maker that is part of Windows.",
+  "find": [
+    { "text": ["wextract.pdb"] }
+  ]
+}

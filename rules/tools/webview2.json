@@ -1,0 +1,9 @@
+{
+  "for": "tool",
+  "kind": "framework",
+  "name": "WebView2",
+  "says": "Shows web pages inside the app, with the Edge browser that is part of Windows.",
+  "find": [
+    { "libs": ["WebView2Loader.dll", "Microsoft.Web.WebView2.Core", "Microsoft.Web.WebView2.WinForms", "Microsoft.Web.WebView2.Wpf", "webview2-com", "webview2-com-sys", "github.com/wailsapp/go-webview2"] }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "for": "tool",
+  "kind": "language",
+  "name": "Haskell",
+  "says": "A language that is popular at universities.",
+  "find": [
+    { "text": ["hs_init", "stg_ap_v_ret", "GHC.Internal.List"] },
+    { "text": ["base-4.", "GHC.Internal.", "ghc-prim"] }
+  ]
+}

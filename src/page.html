@@ -6,50 +6,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{name}}</title>
 <meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
+<link rel="icon" type="image/svg+xml" href="{{icon}}">
+<link rel="apple-touch-icon" href="{{phone}}">
+<meta name="theme-color" content="#1b48cc">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{name}}: know what it does before you run it">
+<meta property="og:description" content="Free check for a downloaded .exe or a pasted command. It runs in your browser and nothing is uploaded.">
+<meta property="og:url" content="https://scriptkittenss.github.io/ExeFacts/">
+<meta property="og:image" content="https://scriptkittenss.github.io/ExeFacts/docs/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>{{style}}</style>
 </head>
 <body data-view="start">
 <header><div class="wide">
-  <button id="home" type="button">{{name}}</button>
+  <button id="home" type="button"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="sheet" d="M2 4a3 3 0 0 1 3-3h16l9 9v18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><path class="fold" d="M21 1l9 9h-7a2 2 0 0 1-2-2z"/><path class="letter" d="M8 10h16v4H12v8h12v4H8z"/><path class="fact" d="M12 16h9v4h-9z"/></svg>{{name}}</button>
+  <a id="code" class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">Code on GitHub</a>
   <button id="back" class="button" type="button">Check something else</button>
 </div></header>
 
 <main>
   <div id="start">
-    <div class="hero wide">
-      <h1>Know what it does before you run it</h1>
-      <p class="lead">Check a program you downloaded, or a command that a website told you to paste. You get a plain report with the evidence.</p>
-      <p class="private"><strong>Nothing leaves this device.</strong> Files and commands are read here in the page. They are not uploaded and never run.<span id="locked"> The page is blocked from connecting to the internet.</span></p>
-    </div>
+    <div class="hero"><div class="wide">
+      <div class="words">
+        <h1>Know what it does before you run it</h1>
+        <p class="lead">Check a program you downloaded, or a command that a website told you to paste. You get the facts in plain English.</p>
+        <p class="private"><strong>Nothing leaves this device.</strong> Files and commands are read here in the page. They are not uploaded and never run.<span id="locked"> The page is blocked from connecting to the internet.</span></p>
+      </div>
+      <button id="peek" type="button" aria-label="See a sample report on a file">
+        <span class="facts">Program Facts</span>
+        <span class="row name"><b>free-skins-mod.exe</b><span>422 KB</span></span>
+        <span class="row stop"><b>May read the passwords saved in your browser</b><i></i></span>
+        <span class="row stop"><b>May steal your Discord login</b><i></i></span>
+        <span class="row careful"><b>Can send things to a private chat</b><i></i></span>
+        <span class="row"><span>Can use the internet</span></span>
+        <span class="row"><span>Can start by itself with Windows</span></span>
+      </button>
+    </div></div>
     <div class="boxes wide">
       <section class="box" aria-labelledby="file-title">
         <h2 id="file-title">Check a file</h2>
-        <p class="note">An .exe, like a game mod or an installer.</p>
+        <p class="note">An .exe or a .dll, like a game mod or an installer.</p>
         <div id="problem" class="problem" role="alert" hidden></div>
-        <div class="drop"><p>Drop an .exe here</p><button class="choose button" type="button">Choose a file</button></div>
+        <div class="drop"><svg viewBox="0 0 72 84" aria-hidden="true"><path d="M8 2h38l24 24v50a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/><path d="M46 2v18a6 6 0 0 0 6 6h18"/><path class="arrow" d="M36 36v28M24 52l12 12 12-12"/></svg><p>Drop it here</p><button class="choose button main" type="button">Choose a file</button></div>
         <button id="sample" class="link" type="button">See a sample report</button>
       </section>
       <section class="box" aria-labelledby="command-title">
         <h2 id="command-title"><label for="command">Check a command</label></h2>
         <p class="note">For Windows, Mac or Linux. Paste it here, not in your terminal.</p>
         <div id="command-problem" class="problem" role="alert" hidden></div>
-        <textarea id="command" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="powershell -c ..."></textarea>
-        <button id="check" class="button main" type="button">Check the command</button>
+        <div class="terminal"><textarea id="command" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="powershell -c ..."></textarea><button id="check" class="button main" type="button">Check the command</button></div>
         <button id="command-sample" class="link" type="button">See a sample report</button>
       </section>
     </div>
-    <p class="wide tip"><strong>A website asks you to paste a command to prove that you are human?</strong> That is always a trick. No real website does this.</p>
+    <div class="wide"><p class="tip"><strong>A website asks you to paste a command to prove that you are human?</strong> That is always a trick. No real website does this.</p></div>
+    <section class="wide">
+      <h2>Tested on normal things first</h2>
+      <p>A checker that cries wolf is useless, so it was run on programs and commands that people really use.</p>
+      <div class="figures">
+        <div><b>0 of 521</b><p>normal Windows programs got “Don’t run”. 10 got “Be careful”, and 9 could not be read.</p></div>
+        <div><b>0 of 8,216</b><p>blocks from the guides of 3,900 real packages got “Don’t run”. 254 got “Be careful”.</p></div>
+        <div><b id="count"></b><p>warning signs and abilities that it knows. Each one is a small rule that anyone can read.</p></div>
+      </div>
+      <p class="note">Checked on December 30, 2026. It has not been tried on real malware yet.</p>
+    </section>
     <section class="wide">
       <h2>What it looks for</h2>
-      <details class="looks"><summary><span class="title">In a file</span></summary><div class="lists">
-        <div><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
-        <div><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li></ul></div>
-        <div><h3>Common abilities</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="list-info"></ul></div>
+      <details class="looks"><summary><span class="title">In a file</span><span id="file-count" class="note"></span></summary><div class="lists">
+        <div class="stop"><h3>Strong signs</h3><p class="note">Normal programs almost never have these.</p><ul id="list-stop"><li>Name pretends to be another kind of file</li></ul></div>
+        <div class="careful"><h3>Weaker signs</h3><p class="note">Some normal programs have these too.</p><ul id="list-careful"><li>Made much bigger with empty data</li></ul></div>
+        <div class="info"><h3>Common abilities</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="list-info"></ul></div>
       </div></details>
-      <details class="looks"><summary><span class="title">In a command</span></summary><div class="lists">
-        <div><h3>Strong signs</h3><p class="note">Install guides almost never have these.</p><ul id="command-stop"></ul></div>
-        <div><h3>Weaker signs</h3><p class="note">Some real install guides have these too.</p><ul id="command-careful"></ul></div>
-        <div><h3>Common things</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="command-info"></ul></div>
+      <details class="looks"><summary><span class="title">In a command</span><span id="command-count" class="note"></span></summary><div class="lists">
+        <div class="stop"><h3>Strong signs</h3><p class="note">Install guides almost never have these.</p><ul id="command-stop"></ul></div>
+        <div class="careful"><h3>Weaker signs</h3><p class="note">Some real install guides have these too.</p><ul id="command-careful"></ul></div>
+        <div class="info"><h3>Common things</h3><p class="note">Listed so that you know, not as a warning.</p><ul id="command-info"></ul></div>
       </div></details>
     </section>
     <section class="wide how">
@@ -63,7 +93,6 @@
         <h2>What it can’t do</h2>
         <p>It finds clues, not proof. It can’t look inside packed or encrypted programs, and it does not open web addresses, so it can’t see what a command downloads. A clever file or command can still hide from it.</p>
         <p>It is not an antivirus. Keep yours on, and use the VirusTotal links in the reports as a second opinion.</p>
-        <p>The code is free and open. <a class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">See it on GitHub</a></p>
       </div>
     </section>
   </div>
@@ -73,6 +102,10 @@
   </div>
   <article id="report"></article>
 </main>
+<footer><div class="wide">
+  <p><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="sheet" d="M2 4a3 3 0 0 1 3-3h16l9 9v18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><path class="fold" d="M21 1l9 9h-7a2 2 0 0 1-2-2z"/><path class="letter" d="M8 10h16v4H12v8h12v4H8z"/><path class="fact" d="M12 16h9v4h-9z"/></svg><strong>{{name}}</strong> Free, with open code under the MIT licence.</p>
+  <p><a class="link" href="https://github.com/ScriptKittenss/ExeFacts" target="_blank" rel="noreferrer noopener">Code on GitHub</a> <a class="link" href="https://github.com/ScriptKittenss/ExeFacts/issues" target="_blank" rel="noreferrer noopener">Report a wrong result</a></p>
+</div></footer>
 <input id="file" type="file" aria-label="File to check" tabindex="-1">
 <script type="module">{{script}}</script>
 </body>

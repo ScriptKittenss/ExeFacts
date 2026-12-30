@@ -17,10 +17,8 @@ export const BLIND = {
 
 export const PROBLEMS = {
   empty: 'This file is empty. The download probably failed.',
-  zip: 'This is a ZIP or a similar archive. Take the .exe out first, without running it, then check that.',
-  type: 'This is not a Windows program. Only .exe files can be checked for now.',
-  broken: 'This .exe is damaged or built in a strange way, and it could not be read. Don’t run it.',
   big: 'This file is over 700 MB, which is too big to check here.',
+  folder: 'This is a folder. Open it and drop the .exe that is inside.',
   memory: 'This device could not open the file. It may be too big for the memory that is free.',
 };
 

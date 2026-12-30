@@ -1,6 +1,7 @@
 import { checkRule } from './check-rule.js';
 import { BUILT_IN, readCommand, showHidden } from './command.js';
 import { makeExample, SAMPLE_COMMAND } from './example.js';
+import { whatIsIt } from './kinds.js';
 import { scan } from './scan.js';
 import { ANSWERS, BLIND, COMMAND_ANSWERS, LEVELS, MADE, PROBLEMS } from './words.js';
 import { COMMAND_RULES, RULES } from './rules-list.js';
@@ -33,28 +34,36 @@ function report(r, name, hash, sample) {
   const blind = r.blind && BLIND[r.blind.why].replace('{by}', r.blind.by);
   const fact = (name, ...value) => el('div', el('dt', name), el('dd', value));
   $('report').replaceChildren(
-    el(`div.verdict.${r.answer}`, el('div.wide',
+    verdict(r.answer, signs, common, [
       sample && el('p.sample', 'Sample report for a made-up file'),
       el('h1', { tabindex: '-1' }, answer.title),
       r.answer === 'blind' && el('p', blind),
       el('p', answer.say(strong)),
       el('p.file', name),
-    )),
-    el('div.wide',
-      el('dl',
-        fact('Size', size(r.exe.size)), fact('Type', `${MADE[r.exe.made]}, ${r.exe.arch}`),
+    ]),
+    el('div.wide.columns', el('div.side', el('h2.facts', 'File Facts'), el('dl',
+        fact('Size', size(r.exe.size)), fact('Type', `${r.exe.library && r.exe.made === 'normal' ? 'Windows library (.dll)' : MADE[r.exe.made]}, ${r.exe.arch}`),
         fact('Signature', r.exe.signed ? 'Has one, not verified here' : 'None'),
         fact('Fingerprint (SHA-256)', hash ? el('code', hash) : sample ? 'None, this is a sample' : 'This browser can’t make one here'),
-      ),
-      ...mapView(r, signs),
+      )),
+      el('div.main-part', ...mapView(r, signs),
       r.answer === 'stop' && blind && el('p.also-blind', el('strong', 'Part of it can’t be read. '), blind),
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => sign(f, i + 1, wherePart)))),
       common.length > 0 && el('section', el('h2', 'What else it can do'), el('p.note', 'Most normal programs can do these things too.'), el('ul.signs', common.map(f => sign(f, 0, wherePart)))),
+      ),
       hash && el('section.second', el('div', el('h2', 'Get a second opinion'),
         el('p', 'VirusTotal compares a file with the results of many antivirus tools. This opens their site with the fingerprint only, and your file is not uploaded. If they have never seen it, be extra careful.')),
         el('a.button', { href: `https://www.virustotal.com/gui/file/${hash}`, target: '_blank', rel: 'noreferrer noopener' }, 'Look it up on VirusTotal')),
     ),
   );
+}
+
+// The coloured band on top: the answer, and how many signs there are.
+function verdict(answer, signs, common, words) {
+  const tally = (n, what) => el('div', el('b', n), el('span', what));
+  const kind = (level, what) => { const n = signs.filter(f => f.rule.level === level).length; return tally(n, n === 1 ? what : what + 's'); };
+  return el(`div.verdict.${answer}`, el('div.wide', el('div', words),
+    el('div.tally', kind('stop', 'Strong sign'), kind('careful', 'Weaker sign'), tally(common.length, 'Common'))));
 }
 
 const wherePart = s => s.inside ? s.inside : s.at >= 0 ? el('code', hex(s.at)) : 'File name';
@@ -77,13 +86,13 @@ function commandReport(r, sample) {
   const list = (f, i) => sign(f, i, where, 'Found in the command');
   const ran = r.found.some(f => f.rule.id === 'download-and-run' || f.rule.id === 'hidden-window' || f.rule.id === 'runs-a-web-page');
   $('report').replaceChildren(
-    el(`div.verdict.${r.answer}`, el('div.wide',
+    verdict(r.answer, signs, common, [
       sample && el('p.sample', 'Sample report for a made-up command'),
       el('h1', { tabindex: '-1' }, answer.title),
       el('p', answer.say(signs.filter(f => f.rule.level === 'stop').length)),
       signs.some(f => f.rule.id === 'fake-human-check') && el('p', 'No real website asks you to run a command to prove that you are human.'),
-    )),
-    el('div.wide',
+    ]),
+    el('div.wide.columns', el('div.main-part',
       signs.length > 0 && el('section', el('h2', 'Warning signs'), el('ol.signs', signs.map((f, i) => list(f, i + 1)))),
       el('section', el('h2', 'What it does, step by step'),
         r.layers.map((l, i) => [
@@ -95,7 +104,8 @@ function commandReport(r, sample) {
         r.unknown.length > 0 && el('p', el('strong', 'Not known here: '), r.unknown.slice(0, 6).join(', ') + '. This page can’t say what that does.'),
       ),
       common.length > 0 && el('section', el('h2', 'What else it does'), el('p.note', 'Many normal commands do these things too.'), el('ul.signs', common.map(f => list(f, 0)))),
-      r.answer === 'stop' && el('section', el('h2', 'If you already ran it'), el('ol.steps',
+      ),
+      r.answer === 'stop' && el('div.side.urgent', el('h2', 'If you already ran it'), el('ol.steps',
         el('li', 'Turn off the internet on that computer.'),
         el('li', 'From another device, change your passwords, starting with your email. Sign out of all other devices there.'),
         el('li', 'Run a full scan with your antivirus. The only way to be sure is to set the computer up again from scratch.'))),
@@ -165,7 +175,7 @@ function show(view) {
 function problem(...content) {
   busy = false;
   show('start');
-  $('problem').replaceChildren(...content);
+  $('problem').replaceChildren(...content.filter(Boolean));
   $('problem').hidden = false;
 }
 
@@ -178,7 +188,12 @@ async function look(name, bytes, sample) {
   let r;
   try {
     r = await scan(bytes, name, rules, async share => { bar.value = share; await wait(0); });
-  } catch (e) { return problem(PROBLEMS[e.why] || PROBLEMS.broken); }
+  } catch (e) {
+    if (PROBLEMS[e.why]) return problem(PROBLEMS[e.why]);
+    const { is, next, script } = whatIsIt(bytes, name);
+    return problem(el('strong', `${name} is ${is}.`), el('p', next),
+      script && el('button.button', { type: 'button', onclick: () => { $('problem').hidden = true; $('command').value = script; check(script); } }, 'Check the script'));
+  }
   const hash = sample || !globalThis.crypto?.subtle ? '' : Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   bar.value = 1;
   await wait(350 - (Date.now() - started)); // so that the screen does not flash
@@ -212,7 +227,7 @@ async function tryRule(file) {
 
 for (const b of document.querySelectorAll('.choose')) b.addEventListener('click', () => busy || $('file').click());
 $('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
-$('sample').addEventListener('click', () => { if (!busy) { busy = true; look('free-skins-mod.exe', makeExample(), true); } });
+for (const id of ['sample', 'peek']) $(id).addEventListener('click', () => { if (!busy) { busy = true; look('free-skins-mod.exe', makeExample(), true); } });
 $('check').addEventListener('click', () => check($('command').value));
 $('command').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) check($('command').value); });
 $('command-sample').addEventListener('click', () => check(SAMPLE_COMMAND, true));
@@ -220,12 +235,20 @@ $('back').addEventListener('click', () => { if (!busy) { $('problem').hidden = t
 $('home').addEventListener('click', () => { if (!busy) { $('problem').hidden = true; show('start'); } });
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
-addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); take(e.dataTransfer.files[0]); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); 
+  const folder = e.dataTransfer.items?.[0]?.webkitGetAsEntry?.()?.isDirectory;
+  if (folder) return busy || problem(PROBLEMS.folder);
+  take(e.dataTransfer.files[0]);
+});
 
 const builtIn = Object.values(BUILT_IN);
 for (const level of ['stop', 'careful', 'info']) {
   $(`list-${level}`).append(...rules.filter(r => r.level === level).map(r => el('li', r.title)));
   $(`command-${level}`).append(...[...commandRules, ...builtIn].filter(r => r.level === level).map(r => el('li', r.title)));
 }
+const inFile = document.querySelectorAll('[id^=list-] li').length, inCommand = document.querySelectorAll('[id^=command-] li').length;
+$('file-count').textContent = `${inFile} things`;
+$('command-count').textContent = `${inCommand} things`;
+$('count').textContent = inFile + inCommand;
 // Only the page you open from your own disk carries this lock, so only that one says so.
 $('locked').hidden = !document.querySelector('meta[http-equiv="Content-Security-Policy"]');

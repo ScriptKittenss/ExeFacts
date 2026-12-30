@@ -1,4 +1,4 @@
-# ExeFacts
+# <img src="icons/icon.svg" width="30" alt=""> ExeFacts
 
 Know what it does before you run it.
 
@@ -17,6 +17,8 @@ Check an `.exe` you downloaded, or a command that a website told you to paste. Y
 An `.exe` holds code, text, and a list of the Windows functions that the program wants to use. ExeFacts reads the text and that list. It never runs the file.
 
 It also opens Python programs packed with PyInstaller and reads the scripts inside.
+
+It reads `.dll` files too. If you drop something else, like a ZIP, a shortcut or an `.msi`, it tells you what that is and what to do next. The text of a script, like a `.bat` or a `.ps1`, can go straight to the command checker.
 
 ## Commands
 
@@ -65,6 +67,7 @@ node --test       runs the tests
 
 - `src/reader.js` opens the `.exe`, and `src/scan.js` holds the rules against it
 - `src/command.js` reads a command, and `src/programs.js` says what well-known programs do
+- `src/kinds.js` says what a file is when it is not an `.exe`
 - `src/app.js`, `src/words.js`, `src/page.html` and `src/style.css` are the page
 
 The tests use pretend programs that only hold words, and made-up commands that only point at example.com. There is no malware here, so please don't add any.

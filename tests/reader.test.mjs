@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deflateSync } from 'node:zlib';
 import { makeExample, makeExe } from '../src/example.js';
+import { whatIsIt } from '../src/kinds.js';
 import { scan } from '../src/scan.js';
 import { loadRules } from '../tools/rules.mjs';
 
@@ -128,3 +129,21 @@ function python(name, words) {
   end.writeUInt32BE(50, 16);
   return Buffer.concat([data, entry, title, end]);
 }
+
+test('a file that is not an .exe is named, with a next step', () => {
+  const is = (start, name) => whatIsIt(Uint8Array.from(Buffer.from(start, 'latin1')), name).is;
+  const old = Buffer.alloc(0x90); old.write('MZ'); old[0x3c] = 0x80; old.write('NE', 0x80);
+  const disc = Buffer.alloc(0x8010); disc.write('CD001', 0x8001);
+  for (const [start, name, what] of [
+    ['PK\x03\x04', 'mod.zip', /ZIP/], ['PK\x03\x04', 'mod.jar', /Java/], ['PK\x03\x04', 'game.apk', /Android/], ['PK\x03\x04', 'bill.docx', /Office/], ['PK\x03\x04', 'app.msix', /app package/],
+    ['7z\xbc\xaf\x27\x1c', 'mod.7z', /7-Zip/], ['Rar!\x1a\x07\x01', 'mod.rar', /RAR/], ['MSCF', 'a.cab', /CAB/], ['\x1f\x8b\x08', 'a.tar.gz', /GZIP/],
+    ['\xd0\xcf\x11\xe0\xa1\xb1', 'setup.msi', /\.msi/], ['\xd0\xcf\x11\xe0', 'old.doc', /Office/],
+    ['L\0\0\0\x01\x14\x02\0', 'Game.lnk', /shortcut/], ['[InternetShortcut]\r\nURL=steam://rungameid/1', 'Game.url', /web address/],
+    ['\x7fELF', 'tool', /Linux/], ['\xcf\xfa\xed\xfe', 'tool', /Mac/], ['xxxx', 'app.dmg', /Mac/], [disc.toString('latin1'), 'game.iso', /disc/],
+    ['<!DOCTYPE html><html>', 'setup.exe', /web page/], ['%PDF-1.7', 'a.pdf', /PDF/], ['\x89PNG', 'a.png', /picture/], ['\0\0\0\x20ftypisom', 'a.mp4', /video/],
+    ['MZ', 'a.exe', /damaged/], [old.toString('latin1'), 'a.exe', /very old Windows/], ['hello', 'a.txt', /not a Windows program/],
+  ]) { assert.match(is(start, name), what, name); }
+  for (const name of ['a.bat', 'a.ps1', 'a.vbs', 'a.js']) assert.equal(whatIsIt(Uint8Array.from(Buffer.from('echo hi')), name).script, 'echo hi');
+  assert.match(whatIsIt(Uint8Array.from(Buffer.from('\ufeffecho hi', 'utf16le')), 'a.ps1').script, /^echo hi$/);
+  assert.equal(whatIsIt(Uint8Array.from(Buffer.from('MZ', 'latin1')), 'a.bat').script, undefined);
+});

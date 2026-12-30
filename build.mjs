@@ -14,13 +14,15 @@ const name = JSON.parse(read('package.json')).displayName; // to rename the page
 let rules, commandRules;
 try { rules = loadRules('files'); commandRules = loadRules('commands'); } catch (e) { console.error('Some rules need a fix:' + e.message); process.exit(1); }
 
-const code = ['reader', 'scan', 'programs', 'command', 'check-rule', 'example', 'words'].map(f => read(`src/${f}.js`));
+const code = ['reader', 'scan', 'programs', 'command', 'check-rule', 'example', 'kinds', 'words'].map(f => read(`src/${f}.js`));
 code.push(`const RULES = ${JSON.stringify(rules, null, 1)};`, `const COMMAND_RULES = ${JSON.stringify(commandRules, null, 1)};`, read('src/app.js'));
 const script = '\n' + code.join('\n').replace(/^import .*\n/gm, '').replace(/^export (?=const|function|class|async)/gm, '').replaceAll('</script', '<\\/script');
 const style = read('src/style.css').replace(/url\((\S+?\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(at('fonts/' + f)).toString('base64')})`);
 // The browser itself enforces this line: no connections out, and no code except ours.
-const lock = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${hash(script)}; style-src ${hash(style)}; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
-const page = csp => read('src/page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ csp, name, style, script })[k]);
+const lock = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${hash(script)}; style-src ${hash(style)}; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
+const icon = 'data:image/svg+xml,' + encodeURIComponent(read('icons/icon.svg').trim());
+const phone = 'data:image/png;base64,' + readFileSync(at('icons/phone.png')).toString('base64');
+const page = csp => read('src/page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ csp, name, icon, phone, style, script })[k]);
 
 const [flag, file] = process.argv.slice(2);
 if (flag === '--web') {

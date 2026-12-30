@@ -119,6 +119,7 @@ function readHeaders(bytes) {
     names.set('(.NET)', net);
   }
   return {
+    library: !!(v.getUint16(pe + 22, true) & 0x2000),
     arch: { 0x8664: '64-bit', 0x14c: '32-bit', 0xaa64: 'ARM' }[machine] || '?',
     sections, calls, libs, names, signed: dir(4)[1] > 0,
   };

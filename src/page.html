@@ -4,16 +4,21 @@
 <meta charset="utf-8">
 {{csp}}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{name}}</title>
-<meta name="description" content="Check a downloaded .exe or a pasted command before you run it. It runs in your browser and nothing is uploaded.">
+<title>{{name}}: check an .exe or a pasted command before you run it</title>
+<meta name="description" content="See what a downloaded .exe can do before you run it, or what a command from a “prove you are human” page really does. Free, in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://scriptkittenss.github.io/ExeFacts/">
 <link rel="icon" type="image/svg+xml" href="{{icon}}">
 <link rel="apple-touch-icon" href="{{phone}}">
 <meta name="theme-color" content="#1b48cc">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
 <meta property="og:title" content="{{name}}: know what it does before you run it">
 <meta property="og:description" content="Free check for a downloaded .exe or a pasted command. It runs in your browser and nothing is uploaded.">
 <meta property="og:url" content="https://scriptkittenss.github.io/ExeFacts/">
 <meta property="og:image" content="https://scriptkittenss.github.io/ExeFacts/docs/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sample ExeFacts report that lists what a program can do">
 <meta name="twitter:card" content="summary_large_image">
 <style>{{style}}</style>
 </head>
@@ -99,6 +104,13 @@
         <p>It finds clues, not proof. It opens most packed files, like ZIP, 7-Zip, UPX and most installers, but not locked or encrypted ones. It does not open web addresses, so it can’t see what a command downloads. A clever file or command can still hide from it.</p>
         <p>It is not an antivirus. Keep yours on, and use the VirusTotal links in the reports as a second opinion.</p>
       </div>
+    </section>
+    <section id="questions" class="wide">
+      <h2>Questions people ask</h2>
+      <details class="looks"><summary><span class="title">How can I check an .exe before I run it?</span></summary><p>Drop it on this page and read what it can do. Then use the VirusTotal link in the report, and ask yourself if you got it from its maker’s own site. If one of the three looks wrong, don’t run it.</p></details>
+      <details class="looks"><summary><span class="title">A website told me to paste a command to prove that I am human. What is that?</span></summary><p>It is a trick called ClickFix, or a fake CAPTCHA. The command brings in malware. Close the page. If you already ran it, disconnect that PC from the internet, scan it with your antivirus, and change your passwords from another device.</p></details>
+      <details class="looks"><summary><span class="title">How is this different from VirusTotal?</span></summary><p>VirusTotal asks many antivirus tools if they know a file. This page shows what a file can do, also when nobody has seen it before. Use both.</p></details>
+      <details class="looks"><summary><span class="title">Do you get my file?</span></summary><p>No. The page reads it on your own device. You can turn off your internet first and it still works.</p></details>
     </section>
   </div>
   <div id="busy" class="wide">

@@ -134,6 +134,7 @@ textarea::placeholder { color: #9aa2b1; opacity: 1; }
 .looks { border-top: 1px solid var(--line); }
 .looks:last-child { border-bottom: 1px solid var(--line); }
 .looks .note { font-size: 16px; }
+.looks > p { padding: 4px 0 20px; }
 .looks .lists { padding: 8px 0 32px; }
 .lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 40px); }
 .lists h3::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; background: var(--bar); }

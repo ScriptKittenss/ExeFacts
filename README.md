@@ -6,11 +6,13 @@
 
 **Know what it does before you run it.**
 
-Check an `.exe` you downloaded, or a command that a website told you to paste.<br>You get the facts in plain English, with the evidence.
+See what a downloaded `.exe` can do, or what a command from a "prove you are human" page (ClickFix) really does.<br>You get the facts in plain English, with the evidence.
 
 ### [Open ExeFacts](https://scriptkittenss.github.io/ExeFacts/)
 
-Free. Nothing to install. Nothing leaves your PC.
+Free and open source. Nothing to install. Nothing leaves your PC.
+
+**New to open source?** Pick a [good first issue](https://github.com/ScriptKittenss/ExeFacts/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Many need no code.
 
 <a href="https://scriptkittenss.github.io/ExeFacts/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png"><img src="docs/home.png" width="860" alt="The ExeFacts page: a box to check a file, a box to check a command, and a label with the facts about a sample program"></picture></a>
 

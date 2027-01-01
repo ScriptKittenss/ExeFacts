@@ -1,0 +1,13 @@
+{
+  "for": "command",
+  "level": "careful",
+  "title": "May send your internet through someone else",
+  "why": "It changes which computer your traffic goes through, or which one looks up websites for you. That computer may see the sites you visit, or send you to a fake one.",
+  "normal": "People do this to use a faster or private DNS, or at work or school.",
+  "example": "netsh interface ip set dns \"Wi-Fi\" static 203.0.113.5",
+  "find": [
+    {
+      "text": ["netsh .. set dns .. static", "netsh .. set dns .. source=static", "netsh .. set dnsserver .. static", "netsh .. set dnsserver .. source=static", "netsh .. set dnsservers .. static", "netsh .. set dnsservers .. source=static", "netsh .. add dns", "netsh .. add dnsserver", "netsh .. add dnsservers", "netsh .. winhttp set proxy", "set-dnsclientserveraddress .. -serveraddress", "set-dnsclientserveraddress .. -serveraddresses", "reg add .. proxyserver", "reg add .. autoconfigurl", "set-itemproperty .. proxyserver", "set-itemproperty .. autoconfigurl", "new-itemproperty .. proxyserver", "new-itemproperty .. autoconfigurl", "networksetup .. -setwebproxy", "networksetup .. -setsecurewebproxy", "networksetup .. -setsocksfirewallproxy", "networksetup .. -setautoproxyurl", "networksetup .. -setdnsservers"]
+    }
+  ]
+}

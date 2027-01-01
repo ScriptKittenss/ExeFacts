@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z11HWhBwsce1DiN8P4j0xUOU/zrOSu05eQsotDeL/8I='; style-src 'sha256-SMbpP315KSiSWzwrR7VMqK580h3w3QWkW+JLUJaYVwo='; font-src data:; img-src data:; media-src 'self'; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m3idmI7sX0e/+EhgDaXQTxYRk3ng0NLULiPlWoftsoE='; style-src 'sha256-SMbpP315KSiSWzwrR7VMqK580h3w3QWkW+JLUJaYVwo='; font-src data:; img-src data:; media-src 'self'; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExeFacts: check an .exe or a pasted command before you run it</title>
 <meta name="description" content="See what a downloaded .exe can do before you run it, or what a command from a “prove you are human” page really does. Free, in your browser, nothing is uploaded.">
@@ -6672,10 +6672,10 @@ const PROGRAMS = {
   // system
   'reg set-itemproperty new-itemproperty sp get-itemproperty remove-itemproperty regedit': 'Reads or changes Windows settings in the registry.', 'schtasks register-scheduledtask new-scheduledtask crontab at launchctl': 'Sets a program to run by itself later.',
   'sc systemctl service net start-service stop-service set-service get-service': 'Controls background services, users or shared folders.', 'taskkill stop-process kill pkill killall spps': 'Closes a program that is running.', 'tasklist get-process ps top': 'Lists the programs that are running.',
-  'set-executionpolicy': 'Changes which PowerShell scripts are allowed to run.', 'add-mppreference set-mppreference': 'Changes the settings of Windows Defender, your antivirus.', 'netsh new-netfirewallrule ufw iptables set-netfirewallprofile': 'Changes network or firewall settings.',
+  'set-executionpolicy': 'Changes which PowerShell scripts are allowed to run.', 'add-mppreference set-mppreference': 'Changes the settings of Windows Defender, your antivirus.', 'netsh new-netfirewallrule ufw iptables set-netfirewallprofile set-dnsclientserveraddress networksetup': 'Changes network or firewall settings.',
   'vssadmin wbadmin bcdedit': 'Changes Windows backups or how Windows starts.', 'shutdown reboot restart-computer stop-computer': 'Turns off or restarts the computer.', 'xattr': 'Changes hidden labels on a Mac file, like the one that says it came from the internet.', 'spctl csrutil': 'Changes the security checks of a Mac.',
   'defaults': 'Changes Mac settings.', 'security': 'Works with the saved passwords and certificates on a Mac.', 'cmdkey': 'Works with passwords saved in Windows.', 'dscl': 'Works with the users on a Mac.', 'history clear-history': 'Works with the list of commands you ran.',
-  'ipconfig ifconfig ip ping tracert traceroute netstat nslookup dig host test-netconnection': 'Shows or tests network information{to}.', 'finger': 'An old tool that asks another computer for text{to}. Almost nothing uses it today except malware.', 'nc ncat netcat telnet socat': 'Opens a direct connection to another computer.', 'ssh': 'Signs in to another computer.',
+  'ipconfig ifconfig ip ping tracert traceroute netstat nslookup dig host test-netconnection get-dnsclientserveraddress get-netadapter': 'Shows or tests network information{to}.', 'finger': 'An old tool that asks another computer for text{to}. Almost nothing uses it today except malware.', 'nc ncat netcat telnet socat': 'Opens a direct connection to another computer.', 'ssh': 'Signs in to another computer.',
   'whoami hostname systeminfo uname get-computerinfo ver id': 'Shows information about this computer or user.', 'sleep timeout start-sleep wait pause': 'Waits.', 'cls clear exit clear-host return': 'Clears or closes the window.',
   'export set setx alias unset declare': 'Keeps a value or a setting for later.', 'new-object': 'Makes a helper object, often to download something{to}.', 'add-type': 'Adds extra code to PowerShell.', 'foreach-object % foreach for while if then else fi do done where-object ? select-object select try catch trap test [ [[ true': 'Repeats, checks or picks something.',
   'slmgr': 'Changes how Windows is activated.', 'msg': 'Shows a message window.', 'wsl': 'Starts Linux inside Windows.',
@@ -8981,6 +8981,44 @@ const COMMAND_RULES = [
      "sockets.tcpclient",
      "mkfifo ... nc",
      "socat ... exec"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "reroutes-your-internet",
+  "for": "command",
+  "level": "careful",
+  "title": "May send your internet through someone else",
+  "why": "It changes which computer your traffic goes through, or which one looks up websites for you. That computer may see the sites you visit, or send you to a fake one.",
+  "normal": "People do this to use a faster or private DNS, or at work or school.",
+  "example": "netsh interface ip set dns \"Wi-Fi\" static 203.0.113.5",
+  "find": [
+   {
+    "text": [
+     "netsh .. set dns .. static",
+     "netsh .. set dns .. source=static",
+     "netsh .. set dnsserver .. static",
+     "netsh .. set dnsserver .. source=static",
+     "netsh .. set dnsservers .. static",
+     "netsh .. set dnsservers .. source=static",
+     "netsh .. add dns",
+     "netsh .. add dnsserver",
+     "netsh .. add dnsservers",
+     "netsh .. winhttp set proxy",
+     "set-dnsclientserveraddress .. -serveraddress",
+     "set-dnsclientserveraddress .. -serveraddresses",
+     "reg add .. proxyserver",
+     "reg add .. autoconfigurl",
+     "set-itemproperty .. proxyserver",
+     "set-itemproperty .. autoconfigurl",
+     "new-itemproperty .. proxyserver",
+     "new-itemproperty .. autoconfigurl",
+     "networksetup .. -setwebproxy",
+     "networksetup .. -setsecurewebproxy",
+     "networksetup .. -setsocksfirewallproxy",
+     "networksetup .. -setautoproxyurl",
+     "networksetup .. -setdnsservers"
     ]
    }
   ]

@@ -4,6 +4,9 @@
 
 # ExeFacts
 
+[![tests](https://github.com/ScriptKittenss/ExeFacts/actions/workflows/tests.yml/badge.svg)](https://github.com/ScriptKittenss/ExeFacts/actions/workflows/tests.yml)
+[![license](https://img.shields.io/github/license/ScriptKittenss/ExeFacts)](LICENSE)
+
 **Know what it does before you run it.**
 
 See what a downloaded `.exe` can do, or what a command from a "prove you are human" page (ClickFix) really does.<br>You get the facts in plain English, with the evidence.
